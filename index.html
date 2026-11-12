@@ -9,13 +9,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <!-- Google Fonts & System Fonts: Nunito, Times New Roman, Be Vietnam Pro, Inter, Roboto, Arial -->
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,700&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
     <script>
         (function(){
             try {
                 var f = localStorage.getItem('azota_font_choice');
                 var fm = {
-                    'playfair': '"Playfair Display", Georgia, "Times New Roman", serif',
                     'times': '"Times New Roman", Times, "Be Vietnam Pro", Georgia, serif',
                     'bvp': '"Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
                     'inter': '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
@@ -468,158 +467,6 @@
             width: 14px; height: 14px; border-radius: 50%;
             background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
             flex-shrink: 0; border: 1px solid rgba(255,255,255,0.8);
-        }
-
-        /* ================= COZY DAYPART THEMES (4 BUỔI TRONG NGÀY) ================= */
-        .daypart-picker-bar {
-            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-            padding: 8px 14px; background: rgba(var(--accent-rgb), 0.05);
-            border: 1px solid var(--panel-border); border-radius: 16px; margin-bottom: 12px;
-        }
-        .daypart-btn {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 7px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
-            background: var(--panel-bg); color: var(--text-color);
-            border: 1px solid var(--panel-border); cursor: pointer; user-select: none;
-            box-shadow: 0 3px 0 rgba(0,0,0,0.1), 0 3px 8px rgba(0,0,0,0.04);
-            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .daypart-btn:hover {
-            transform: translateY(-1.5px);
-            border-color: var(--accent-color);
-            box-shadow: 0 4px 0 rgba(0,0,0,0.12), 0 6px 14px rgba(0,0,0,0.06);
-        }
-        .daypart-btn:active {
-            transform: translateY(1.5px);
-            box-shadow: 0 1px 0 rgba(0,0,0,0.1);
-        }
-        .daypart-btn.active {
-            background: var(--accent-color); color: #ffffff !important;
-            border-color: var(--accent-color);
-            box-shadow: 0 3px 0 rgba(0,0,0,0.25), 0 4px 12px rgba(var(--accent-rgb), 0.35);
-        }
-
-        /* 3D Tactile Keycap Buttons (Cảm giác phím cơ nhựa nổi) */
-        .btn-3d-tactile {
-            position: relative;
-            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14), 0 4px 8px rgba(0, 0, 0, 0.05);
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-        }
-        .btn-3d-tactile:active {
-            transform: translateY(2px) !important;
-            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14) !important;
-        }
-
-        /* Option Item 3D Depth & Editorial Polish */
-        .option-item {
-            box-shadow: 0 2px 0 rgba(0,0,0,0.04), 0 2px 6px rgba(0,0,0,0.02);
-            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-        }
-        .option-item:hover {
-            transform: translateY(-1.5px);
-            box-shadow: 0 3px 0 rgba(0,0,0,0.06), 0 4px 10px rgba(0,0,0,0.04);
-        }
-        .option-item:active {
-            transform: translateY(1px);
-            box-shadow: 0 1px 0 rgba(0,0,0,0.04);
-        }
-        .option-item.tactile-pulse {
-            animation: optionPulse 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        @keyframes optionPulse {
-            0% { transform: scale(0.98); }
-            50% { transform: scale(1.02); }
-            100% { transform: scale(1); }
-        }
-
-        /* ================= RESIZABLE SPLITTER (CHIA ĐÔI MÀN HÌNH KÉO THẢ) ================= */
-        .quiz-resizable-splitter {
-            display: none; width: 14px; margin: 0 -4px;
-            cursor: col-resize; z-index: 20; user-select: none;
-            align-items: center; justify-content: center;
-            border-radius: 8px; transition: background 0.2s ease;
-            flex-shrink: 0;
-        }
-        @media (min-width: 900px) {
-            .quiz-resizable-splitter { display: flex; }
-        }
-        .quiz-resizable-splitter:hover, .quiz-resizable-splitter.is-dragging {
-            background: rgba(var(--accent-rgb), 0.15);
-        }
-        .splitter-grip-bar {
-            width: 4px; height: 42px; border-radius: 99px;
-            background: var(--text-muted); opacity: 0.45;
-            transition: all 0.2s ease;
-        }
-        .quiz-resizable-splitter:hover .splitter-grip-bar, .quiz-resizable-splitter.is-dragging .splitter-grip-bar {
-            opacity: 1; height: 56px; background: var(--accent-color);
-        }
-
-        /* ================= DINO PIXEL ART PROGRESS RUNNER ================= */
-        .dino-track-wrap {
-            position: relative; width: 100%; height: 26px;
-            background: rgba(150, 150, 150, 0.12); border-radius: 99px;
-            margin: 10px 0 14px; overflow: visible !important;
-            border: 1px solid var(--panel-border);
-            display: flex; align-items: center;
-        }
-        .dino-track-wrap .progress-bar-fill {
-            height: 100%; width: 0%;
-            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
-            border-radius: 99px;
-            transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .dino-runner-avatar {
-            position: absolute; top: -14px; left: 0%;
-            transform: translateX(-50%);
-            width: 34px; height: 34px; z-index: 15;
-            cursor: pointer; user-select: none;
-            transition: left 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s ease;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
-        }
-        .dino-runner-avatar:hover {
-            transform: translateX(-50%) scale(1.2);
-        }
-        .dino-track-flag {
-            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-            font-size: 15px; line-height: 1; z-index: 12; user-select: none;
-        }
-        @keyframes dinoBob {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-3px); }
-        }
-        .dino-runner-avatar.dino-walking svg {
-            animation: dinoBob 0.35s ease-in-out infinite;
-        }
-        @keyframes dinoCelebrate {
-            0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
-            25% { transform: translateX(-50%) translateY(-6px) rotate(-8deg); }
-            75% { transform: translateX(-50%) translateY(-6px) rotate(8deg); }
-        }
-        .dino-runner-avatar.dino-celebrate {
-            animation: dinoCelebrate 0.6s ease-in-out infinite !important;
-        }
-
-        /* ================= FLOATING KEYBOARD SHORTCUTS HINT PILL ================= */
-        .quiz-keyboard-hint-pill {
-            position: fixed; bottom: 18px; right: 18px; z-index: 999;
-            background: rgba(15, 23, 42, 0.92); color: #f8fafc;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 99px; padding: 7px 16px;
-            font-size: 12px; font-weight: 600;
-            display: flex; align-items: center; gap: 8px;
-            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5), 0 0 15px rgba(56, 189, 248, 0.2);
-            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            animation: fadeInView 0.3s ease; user-select: none;
-        }
-        .quiz-keyboard-hint-pill b { color: #38bdf8; font-weight: 800; }
-        .kbh-close {
-            background: none; border: none; color: #94a3b8; font-size: 13px;
-            cursor: pointer; padding: 0 0 0 4px; line-height: 1; transition: color 0.15s;
-        }
-        .kbh-close:hover { color: #f8fafc; }
-        @media (max-width: 768px) {
-            .quiz-keyboard-hint-pill { display: none !important; }
         }
 
         /* CÂU HỎI & BÀI THI */
@@ -2134,13 +1981,6 @@
                         </div>
                         <span class="font-active-badge">✓ Đang dùng</span>
                     </div>
-                    <div class="font-dropdown-item" data-font="playfair" onclick="changeFontFamily('playfair', true)">
-                        <div class="font-item-text" style="font-family: 'Playfair Display', serif;">
-                            <span class="font-item-name">Playfair Display</span>
-                            <span class="font-item-sub">Tạp chí cao cấp (Editorial)</span>
-                        </div>
-                        <span class="font-active-badge">✓ Đang dùng</span>
-                    </div>
                     <div class="font-dropdown-item" data-font="times" onclick="changeFontFamily('times', true)">
                         <div class="font-item-text" style="font-family: 'Times New Roman', serif;">
                             <span class="font-item-name">Times New Roman</span>
@@ -2241,15 +2081,6 @@
                 <input type="text" id="deck-search-input" placeholder="Tìm kiếm bộ đề ôn tập..." oninput="filterDeckList(this.value)">
             </div>
 
-            <!-- Thanh chọn 4 Buổi trong ngày (Cozy Daypart Themes) -->
-            <div class="daypart-picker-bar">
-                <span class="theme-picker-label">4 Buổi:</span>
-                <button class="daypart-btn btn-3d-tactile" data-part="morning" onclick="applyDaypartTheme('morning')" title="Sáng tươi mới (Năng lượng, trong trẻo)">🌅 Sáng</button>
-                <button class="daypart-btn btn-3d-tactile" data-part="afternoon" onclick="applyDaypartTheme('afternoon')" title="Chiều nắng vàng (Ấm áp, điềm tĩnh)">☀️ Chiều</button>
-                <button class="daypart-btn btn-3d-tactile" data-part="sunset" onclick="applyDaypartTheme('sunset')" title="Hoàng hôn Cozy Paper (Giấy sách cổ điển, thư giãn)">🌇 Hoàng hôn</button>
-                <button class="daypart-btn btn-3d-tactile" data-part="night" onclick="applyDaypartTheme('night')" title="Đêm sao Midnight (Dịu mắt, tập trung tuyệt đối)">🌙 Đêm sao</button>
-            </div>
-
             <div class="theme-picker-bar">
                 <span class="theme-picker-label">Màu:</span>
                 <div class="color-dot" data-color="#2563eb" style="background: #2563eb;" title="Xanh Dương (Ocean Blue)" onclick="changeThemeColor('#2563eb')"></div>
@@ -2281,7 +2112,6 @@
             <div class="font-picker-bar">
                 <span class="theme-picker-label">Phông:</span>
                 <button class="font-preset-btn active" data-font="default" onclick="changeFontFamily('default')">Nunito (Mặc định)</button>
-                <button class="font-preset-btn" data-font="playfair" onclick="changeFontFamily('playfair')" style="font-family: 'Playfair Display', serif;">Playfair (Editorial)</button>
                 <button class="font-preset-btn" data-font="times" onclick="changeFontFamily('times')" style="font-family: 'Times New Roman', serif;">Times New Roman</button>
                 <button class="font-preset-btn" data-font="bvp" onclick="changeFontFamily('bvp')" style="font-family: 'Be Vietnam Pro', sans-serif;">Be Vietnam Pro</button>
                 <button class="font-preset-btn" data-font="inter" onclick="changeFontFamily('inter')" style="font-family: 'Inter', sans-serif;">Inter</button>
@@ -2603,18 +2433,12 @@
 
         <div class="quiz-layout-wrapper">
             <!-- Cột trái: Nội dung câu hỏi -->
-            <div class="quiz-main-content" id="quiz-main-content">
+            <div class="quiz-main-content">
                 <div id="quiz-container"></div>
             </div>
 
             <!-- Cột phải: Sidebar điều hướng -->
-            <!-- Resizable Splitter kéo chuột thay đổi tỷ lệ 2 cột -->
-            <div class="quiz-resizable-splitter" id="quiz-resizable-splitter" title="Kéo chuột sang trái/phải để điều chỉnh tỷ lệ câu hỏi và bảng điều hướng">
-                <div class="splitter-grip-bar"></div>
-            </div>
-
-            <!-- Cột phải: Sidebar điều hướng -->
-            <div class="quiz-sidebar" id="quiz-sidebar">
+            <div class="quiz-sidebar">
                 <div class="quiz-sidebar-top-bar">
                     <button class="btn btn-secondary exit-quiz-btn" onclick="exitQuiz()" title="Thoát bài thi">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
@@ -2636,30 +2460,7 @@
                         <span>Tiến độ:</span>
                         <span id="progress-counter" style="font-size: 12.5px; color: var(--text-muted);">Đã làm: 0/0</span>
                     </div>
-                    <div class="progress-bar-wrap dino-track-wrap" id="dino-track-wrap">
-                        <div class="dino-runner-avatar" id="dino-runner-avatar" title="Dino Cử nhân: Cố lên bạn ơi!">
-                            <!-- Dino Pixel Art SVG -->
-                            <svg class="dino-pixel-svg" viewBox="0 0 32 32" width="30" height="30" shape-rendering="crispEdges">
-                                <polygon points="16,2 6,6 16,10 26,6" fill="#1e293b"/>
-                                <rect x="13" y="6" width="6" height="3" fill="#0f172a"/>
-                                <rect x="23" y="6" width="1" height="5" fill="#fbbf24"/>
-                                <circle cx="23.5" cy="11.5" r="1" fill="#f59e0b"/>
-                                <rect x="12" y="8" width="10" height="8" fill="#10b981"/>
-                                <rect x="18" y="10" width="6" height="5" fill="#10b981"/>
-                                <rect x="20" y="10" width="2" height="2" fill="#ffffff"/>
-                                <rect x="21" y="10" width="1" height="1" fill="#0f172a"/>
-                                <rect x="21" y="14" width="3" height="1" fill="#065f46"/>
-                                <rect x="8" y="15" width="12" height="9" fill="#10b981"/>
-                                <rect x="11" y="17" width="6" height="6" fill="#a7f3d0"/>
-                                <rect x="17" y="18" width="3" height="2" fill="#059669"/>
-                                <rect x="19" y="17" width="2" height="4" fill="#fef08a"/>
-                                <rect x="5" y="18" width="4" height="4" fill="#10b981"/>
-                                <rect x="3" y="20" width="2" height="2" fill="#059669"/>
-                                <rect x="9" y="24" width="3" height="4" fill="#047857"/>
-                                <rect x="15" y="24" width="3" height="4" fill="#047857"/>
-                            </svg>
-                        </div>
-                        <div class="dino-track-flag" title="Đích đến hoàn thành bài thi!">🏁</div>
+                    <div class="progress-bar-wrap">
                         <div class="progress-bar-fill" id="progress-bar-fill"></div>
                     </div>
 
@@ -2686,13 +2487,6 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Floating Keyboard Shortcuts Hint Pill -->
-    <div id="quiz-keyboard-hint-pill" class="quiz-keyboard-hint-pill" style="display:none;">
-        <span>⌨️</span>
-        <span>Phím tắt: <b>1-4 / A-D</b>: Chọn • <b>Enter / ↓</b>: Câu tiếp • <b>Space</b>: Gắn cờ</span>
-        <button onclick="this.parentElement.style.display='none'" class="kbh-close" title="Ẩn gợi ý">✕</button>
     </div>
 
     <!-- 4. MÀN HÌNH KẾT QUẢ -->
@@ -3212,10 +3006,7 @@ function hexToRgba(hex, alpha) {
             pastel: 'radial-gradient(circle at 20% 25%, rgba(251, 146, 60, 0.3) 0%, transparent 40%), radial-gradient(circle at 80% 75%, rgba(236, 72, 153, 0.3) 0%, transparent 40%), linear-gradient(135deg, #fffbeb 0%, #fdf2f8 100%)',
             galaxy: 'radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.28) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(217, 70, 239, 0.25) 0%, transparent 50%), linear-gradient(135deg, #0e1026 0%, #17153a 100%)',
             mesh: 'radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.12) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.10) 0px, transparent 50%), #f8fafc',
-            sakura: 'radial-gradient(circle at 15% 15%, rgba(251, 113, 133, 0.32) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(253, 164, 175, 0.35) 0%, transparent 45%), linear-gradient(135deg, #fff5f7 0%, #fdf2f8 100%)',
-            morning: 'radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.28) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.22) 0%, transparent 45%), linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)',
-            afternoon: 'radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.25) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.22) 0%, transparent 45%), linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
-            night: 'radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 40%), radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.12) 0%, transparent 40%), linear-gradient(135deg, #0b101e 0%, #060911 100%)'
+            sakura: 'radial-gradient(circle at 15% 15%, rgba(251, 113, 133, 0.32) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(253, 164, 175, 0.35) 0%, transparent 45%), linear-gradient(135deg, #fff5f7 0%, #fdf2f8 100%)'
         };
 
         const BG_PRESETS_DARK = {
@@ -3227,10 +3018,7 @@ function hexToRgba(hex, alpha) {
             pastel: 'radial-gradient(circle at 20% 25%, rgba(234, 88, 12, 0.22) 0%, transparent 40%), radial-gradient(circle at 80% 75%, rgba(219, 39, 119, 0.22) 0%, transparent 40%), #160d13',
             galaxy: 'radial-gradient(circle at 25% 25%, rgba(99, 102, 241, 0.35) 0%, transparent 55%), radial-gradient(circle at 75% 75%, rgba(217, 70, 239, 0.30) 0%, transparent 55%), #05060f',
             mesh: 'radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.15) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.12) 0px, transparent 50%), #090d16',
-            sakura: 'radial-gradient(circle at 20% 20%, rgba(244, 63, 94, 0.25) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.22) 0%, transparent 45%), #140910',
-            morning: 'radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.25) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.20) 0%, transparent 45%), #071524',
-            afternoon: 'radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.22) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.20) 0%, transparent 45%), #1a1408',
-            night: 'radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.18) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.16) 0%, transparent 45%), linear-gradient(135deg, #0b101e 0%, #060911 100%)'
+            sakura: 'radial-gradient(circle at 20% 20%, rgba(244, 63, 94, 0.25) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.22) 0%, transparent 45%), #140910'
         };
 
         function changeBackgroundStyle(styleKey, customColor = null) {
@@ -3267,58 +3055,11 @@ function hexToRgba(hex, alpha) {
             changeBackgroundStyle(keys[nextIdx]);
         }
 
-        /* ================= QUẢN LÝ THEME 4 BUỔI TRONG NGÀY (DAYPART THEMES) ================= */
-        function applyDaypartTheme(part, showToastMsg = true) {
-            let isDark = document.body.classList.contains('theme-dark');
-            
-            if (part === 'night') {
-                if (!isDark && typeof toggleTheme === 'function') toggleTheme();
-                changeBackgroundStyle('night');
-                document.documentElement.style.setProperty('--card-bg', 'rgba(19, 30, 39, 0.78)');
-                document.documentElement.style.setProperty('--panel-bg', 'rgba(15, 23, 42, 0.88)');
-            } else if (part === 'morning') {
-                if (isDark && typeof toggleTheme === 'function') toggleTheme();
-                changeBackgroundStyle('morning');
-                document.documentElement.style.setProperty('--card-bg', 'rgba(255, 255, 255, 0.85)');
-                document.documentElement.style.setProperty('--panel-bg', 'rgba(248, 250, 252, 0.96)');
-            } else if (part === 'afternoon') {
-                if (isDark && typeof toggleTheme === 'function') toggleTheme();
-                changeBackgroundStyle('afternoon');
-                document.documentElement.style.setProperty('--card-bg', 'rgba(255, 253, 245, 0.88)');
-                document.documentElement.style.setProperty('--panel-bg', 'rgba(254, 252, 243, 0.96)');
-            } else if (part === 'sunset') {
-                if (isDark && typeof toggleTheme === 'function') toggleTheme();
-                changeBackgroundStyle('sunset');
-                // Warm paper book theme for sunset (Giấy sách cổ điển)
-                document.documentElement.style.setProperty('--card-bg', 'rgba(250, 247, 242, 0.94)');
-                document.documentElement.style.setProperty('--panel-bg', 'rgba(250, 247, 242, 0.98)');
-            }
-            
-            localStorage.setItem('azota_daypart_theme', part);
-            document.querySelectorAll('.daypart-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.getAttribute('data-part') === part);
-            });
-            
-            if (showToastMsg && typeof showToast === 'function') {
-                const names = {
-                    morning: '🌅 Sáng tươi mới',
-                    afternoon: '☀️ Chiều nắng vàng',
-                    sunset: '🌇 Hoàng hôn Cozy Paper',
-                    night: '🌙 Đêm sao Midnight'
-                };
-                showToast(`Đã chuyển theme: ${names[part] || part}`);
-            }
-        }
-
         /* ================= CẤU HÌNH & CHUYỂN ĐỔI PHÔNG CHỮ HỆ THỐNG ================= */
         const FONT_MAP = {
             'default': {
                 name: 'Nunito',
                 css: '"Nunito", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
-            },
-            'playfair': {
-                name: 'Playfair Display (Tạp chí cao cấp)',
-                css: '"Playfair Display", Georgia, "Times New Roman", serif'
             },
             'times': {
                 name: 'Times New Roman',
@@ -4792,8 +4533,6 @@ function hexToRgba(hex, alpha) {
             document.getElementById('manage-screen').style.display = 'block';
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'none';
-            let kbh = document.getElementById('quiz-keyboard-hint-pill');
-            if(kbh) kbh.style.display = 'none';
             document.getElementById('result-screen').style.display = 'none';
             renderSetsManager();
         }
@@ -4804,8 +4543,6 @@ function hexToRgba(hex, alpha) {
             if(timerInterval) clearInterval(timerInterval);
             document.getElementById('setup-screen').style.display = 'block';
             document.getElementById('quiz-screen').style.display = 'none';
-            let kbh = document.getElementById('quiz-keyboard-hint-pill');
-            if(kbh) kbh.style.display = 'none';
             document.getElementById('result-screen').style.display = 'none';
             updateLivePreview();
         }
@@ -5422,11 +5159,6 @@ function hexToRgba(hex, alpha) {
             document.getElementById('setup-screen').style.display = 'none';
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'block';
-            let kbh = document.getElementById('quiz-keyboard-hint-pill');
-            if(kbh) kbh.style.display = 'flex';
-            if(typeof initQuizResizableSplitter === 'function') initQuizResizableSplitter();
-            let dinoRunner = document.getElementById('dino-runner-avatar');
-            if(dinoRunner) { dinoRunner.style.left = '0%'; dinoRunner.classList.remove('dino-celebrate'); }
             document.getElementById('result-screen').style.display = 'none';
 
             typesetMath();
@@ -5595,8 +5327,6 @@ function hexToRgba(hex, alpha) {
             if(!confirm('Thoát bài thi? Bài đang làm sẽ bị hủy.')) return;
             if(timerInterval) clearInterval(timerInterval);
             clearSession();
-            let kbh = document.getElementById('quiz-keyboard-hint-pill');
-            if(kbh) kbh.style.display = 'none';
             backToSetup();
         }
 
@@ -5643,25 +5373,9 @@ let counter = document.getElementById('progress-counter');
             }
 
             let barFill = document.getElementById('progress-bar-fill');
-            let dinoRunner = document.getElementById('dino-runner-avatar');
             if(barFill && activeQuizQuestions.length > 0) {
                 let pct = (answeredCount / activeQuizQuestions.length) * 100;
                 barFill.style.width = pct + '%';
-                if(dinoRunner) {
-                    dinoRunner.style.left = pct + '%';
-                    dinoRunner.classList.add('dino-walking');
-                    clearTimeout(dinoRunner._walkTimer);
-                    dinoRunner._walkTimer = setTimeout(function() {
-                        dinoRunner.classList.remove('dino-walking');
-                    }, 500);
-                    if(pct >= 100) {
-                        dinoRunner.classList.add('dino-celebrate');
-                        dinoRunner.title = 'Dino: Hoan hô! Đã hoàn thành 100% bài thi! 🎉';
-                    } else {
-                        dinoRunner.classList.remove('dino-celebrate');
-                        dinoRunner.title = 'Dino: Đã làm ' + answeredCount + '/' + activeQuizQuestions.length + ' câu. Cố lên nhé! 🎓';
-                    }
-                }
             }
         }
 
@@ -5867,8 +5581,6 @@ let counter = document.getElementById('progress-counter');
 
             document.getElementById('submit-btn').style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'none';
-            let kbh = document.getElementById('quiz-keyboard-hint-pill');
-            if(kbh) kbh.style.display = 'none';
             document.getElementById('result-screen').style.display = 'block';
 
             // Hiệu ứng số điểm chạy tăng dần + Huy hiệu danh dự (Chỉ hình ảnh, KHÔNG có âm thanh)
@@ -6219,8 +5931,6 @@ let counter = document.getElementById('progress-counter');
             document.getElementById('manage-screen').style.display = 'none';
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'none';
-            let kbh = document.getElementById('quiz-keyboard-hint-pill');
-            if(kbh) kbh.style.display = 'none';
             document.getElementById('result-screen').style.display = 'none';
             document.getElementById('flashcard-screen').style.display = 'block';
 
@@ -7973,158 +7683,7 @@ let counter = document.getElementById('progress-counter');
             document.addEventListener('touchend', onDragEnd);
         }
 
-        /* ================= COZY EDTECH & ERGONOMIC SHORTCUTS SYSTEM ================= */
-        function initQuizResizableSplitter() {
-            let splitter = document.getElementById('quiz-resizable-splitter');
-            let mainContent = document.getElementById('quiz-main-content');
-            let sidebar = document.getElementById('quiz-sidebar');
-            let wrapper = document.querySelector('.quiz-layout-wrapper');
-            if (!splitter || !mainContent || !sidebar || !wrapper) return;
-
-            let savedRatio = localStorage.getItem('azota_splitter_ratio');
-            if (savedRatio && window.innerWidth >= 900) {
-                let ratio = parseFloat(savedRatio);
-                if (!isNaN(ratio) && ratio >= 25 && ratio <= 75) {
-                    mainContent.style.flex = '0 0 ' + ratio + '%';
-                    sidebar.style.width = 'calc(' + (100 - ratio) + '% - 14px)';
-                }
-            }
-
-            let isDragging = false;
-
-            function onPointerDown(e) {
-                if (window.innerWidth < 900) return;
-                isDragging = true;
-                splitter.classList.add('is-dragging');
-                document.body.style.cursor = 'col-resize';
-                document.body.style.userSelect = 'none';
-                window.addEventListener('pointermove', onPointerMove);
-                window.addEventListener('pointerup', onPointerUp);
-            }
-
-            function onPointerMove(e) {
-                if (!isDragging) return;
-                let rect = wrapper.getBoundingClientRect();
-                let pct = ((e.clientX - rect.left) / rect.width) * 100;
-                pct = Math.max(25, Math.min(75, pct));
-                mainContent.style.flex = '0 0 ' + pct + '%';
-                sidebar.style.width = 'calc(' + (100 - pct) + '% - 14px)';
-                localStorage.setItem('azota_splitter_ratio', pct);
-            }
-
-            function onPointerUp() {
-                if (!isDragging) return;
-                isDragging = false;
-                splitter.classList.remove('is-dragging');
-                document.body.style.cursor = '';
-                document.body.style.userSelect = '';
-                window.removeEventListener('pointermove', onPointerMove);
-                window.removeEventListener('pointerup', onPointerUp);
-            }
-
-            splitter.addEventListener('pointerdown', onPointerDown);
-        }
-
-        function getActiveQuestionInView() {
-            let boxes = document.querySelectorAll('#quiz-container .question-box');
-            if (!boxes || boxes.length === 0) return 0;
-            let midY = window.innerHeight / 2;
-            let closestIdx = 0;
-            let minDiff = Infinity;
-            boxes.forEach((box, idx) => {
-                let rect = box.getBoundingClientRect();
-                let boxCenter = rect.top + rect.height / 2;
-                let diff = Math.abs(boxCenter - midY);
-                if (diff < minDiff) {
-                    minDiff = diff;
-                    closestIdx = idx;
-                }
-            });
-            return closestIdx;
-        }
-
-        function initQuizKeyboardShortcuts() {
-            window.addEventListener('keydown', function(e) {
-                let quizScreen = document.getElementById('quiz-screen');
-                if (!quizScreen || quizScreen.style.display === 'none') return;
-
-                let activeEl = document.activeElement;
-                if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.isContentEditable)) {
-                    if (e.key === 'Escape') activeEl.blur();
-                    return;
-                }
-
-                let key = e.key.toUpperCase();
-                let qIndex = getActiveQuestionInView();
-                let qBox = document.getElementById('q_box_' + qIndex);
-
-                // 1. Phím chọn đáp án A, B, C, D hoặc 1, 2, 3, 4
-                let optMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'A': 0, 'B': 1, 'C': 2, 'D': 3 };
-                if (optMap.hasOwnProperty(key)) {
-                    let optIdx = optMap[key];
-                    let radio = document.querySelector(`input[name="question_${qIndex}"][value="${optIdx}"]`);
-                    if (radio) {
-                        e.preventDefault();
-                        radio.checked = true;
-                        radio.dispatchEvent(new Event('change', { bubbles: true }));
-                        let optLabel = radio.closest('.option-item');
-                        if (optLabel) {
-                            optLabel.classList.add('tactile-pulse');
-                            setTimeout(() => optLabel.classList.remove('tactile-pulse'), 300);
-                        }
-                    }
-                    return;
-                }
-
-                // 2. Phím chuyển câu tiếp theo (Enter, Mũi tên xuống, Mũi tên phải)
-                if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-                    if (activeQuizQuestions && qIndex < activeQuizQuestions.length - 1) {
-                        e.preventDefault();
-                        let nextBox = document.getElementById('q_box_' + (qIndex + 1));
-                        if (nextBox) {
-                            nextBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }
-                    }
-                    return;
-                }
-
-                // 3. Phím lùi về câu trước (Mũi tên lên, Mũi tên trái)
-                if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-                    if (qIndex > 0) {
-                        e.preventDefault();
-                        let prevBox = document.getElementById('q_box_' + (qIndex - 1));
-                        if (prevBox) {
-                            prevBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }
-                    }
-                    return;
-                }
-
-                // 4. Phím Space: Gắn cờ / Đánh dấu câu khó
-                if (e.code === 'Space') {
-                    e.preventDefault();
-                    if (qBox) {
-                        let bmBtn = qBox.querySelector('.bookmark-btn');
-                        if (bmBtn && typeof toggleBookmark === 'function') {
-                            toggleBookmark(bmBtn, qIndex);
-                        }
-                    }
-                    return;
-                }
-            });
-        }
-
-        function initAppCozyFeatures() {
-            initQuizResizableSplitter();
-            initQuizKeyboardShortcuts();
-            let savedPart = localStorage.getItem('azota_daypart_theme');
-            if (savedPart && typeof applyDaypartTheme === 'function') {
-                applyDaypartTheme(savedPart, false);
-            }
-        }
-
         function setupTranslator() {
-            initAppCozyFeatures();
             initQuickTranslatePopover();
             initDraggableTranslator();
         }
