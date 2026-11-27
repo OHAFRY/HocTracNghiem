@@ -6338,12 +6338,12 @@ let counter = document.getElementById('progress-counter');
         // PHIÊN BẢN HỆ THỐNG: Mỗi khi cập nhật code hoặc bộ đề mới, chỉ cần đổi số phiên bản này (vd: REV2, REV3...)
         // Toàn bộ tài khoản học sinh khi mở web sẽ tự động bị đăng xuất để tránh dùng bản cũ.
         // Tài khoản, mật khẩu và điểm số trên Google Sheet vẫn được giữ nguyên 100%!
-        const SYSTEM_VERSION = '11A1_2026.11.06_LOCK_GK1';
+        const SYSTEM_VERSION = '11A1_2026.11.27_OPEN_CK1';
         // ============================================================
         // KHÓA LIÊN KẾT / TẠM DỪNG ĐỢT ÔN THI ĐẾN CK1
         // Đổi SITE_LOCKED = false khi đến đợt thi Cuối Kỳ 1 (CK1) để mở lại trang web!
         // ============================================================
-        const SITE_LOCKED = true;
+        const SITE_LOCKED = false;
         let cachedLeaderboard = [];
         let isFetchingLeaderboard = false;
         let currentAuthMode = 'login'; // 'login' or 'register'
