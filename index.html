@@ -2555,34 +2555,7 @@
             cursor: pointer; border-radius: var(--radius-btn, 14px);
         }
 
-        /* === KHO CAU HAY SAI, LUYEN TAP TUC THI, GHI CHU CO DINH & CHAN DOAN PHAN YEU === */
-        .mistake-vault-bar {
-            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-            padding: 12px 16px; margin-bottom: 12px; border-radius: 16px;
-            background: rgba(245, 158, 11, 0.08); border: 1.5px solid rgba(245, 158, 11, 0.35);
-            font-size: 13px; text-align: left;
-        }
-        body.theme-dark .mistake-vault-bar {
-            background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4);
-        }
-        .mistake-vault-list {
-            display: flex; flex-direction: column; gap: 10px; max-height: 54vh; overflow-y: auto; margin: 10px 0 16px;
-        }
-        .mistake-vault-item {
-            padding: 12px 14px; border-radius: 14px; border: 1px solid var(--panel-border);
-            background: rgba(148, 163, 184, 0.05); text-align: left;
-        }
-        .mistake-badge-err {
-            display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px;
-            font-size: 11px; font-weight: 800; background: rgba(239, 68, 68, 0.12); color: #dc2626;
-        }
-        .mistake-badge-streak {
-            display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px;
-            font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.12); color: #059669;
-        }
-        body.theme-dark .mistake-badge-err { color: #f87171; }
-        body.theme-dark .mistake-badge-streak { color: #34d399; }
-
+        /* === LUYEN TAP TUC THI, GHI CHU CO DINH & CHAN DOAN PHAN YEU === */
         .option-item.is-instant-correct {
             border-color: #10b981 !important; background: rgba(16, 185, 129, 0.12) !important;
         }
@@ -2945,18 +2918,6 @@
             <button type="button" class="deck-filter-chip" data-cat="english" onclick="setDeckCategoryFilter('english', this)">Tiếng Anh</button>
             <button type="button" class="deck-filter-chip" data-cat="science" onclick="setDeckCategoryFilter('science', this)">Khoa học tự nhiên</button>
             <button type="button" class="deck-filter-chip" data-cat="social" onclick="setDeckCategoryFilter('social', this)">Khoa học xã hội &amp; Khác</button>
-        </div>
-
-        <!-- Kho câu hay sai tự động tổng hợp -->
-        <div id="mistake-vault-bar" class="mistake-vault-bar" style="display:none;">
-            <div>
-                <div style="font-weight:800; color:var(--text-color);" id="mistake-vault-summary">Kho câu hay sai: 0 câu cần ôn tập</div>
-                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Các câu làm sai khi nộp bài được lưu lại tại đây. Trả lời đúng 2 lần liên tiếp sẽ tự động hoàn tất khỏi danh sách.</div>
-            </div>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                <button type="button" class="marker-action-btn" onclick="openMistakeVaultModal()">Xem danh sách</button>
-                <button type="button" class="btn btn-warning" style="padding:7px 14px; min-height:36px; font-size:12.5px;" onclick="startMistakeVaultQuiz()">Ôn tập câu hay sai</button>
-            </div>
         </div>
 
         <!-- Thanh tích chọn nhiều bộ đề để trộn kiểm tra -->
@@ -3479,7 +3440,6 @@
         const EXPLANATION_LINE_RE = /^\*?\s*(?:Giải\s*thích|Giai\s*thich|GT)\s*[:：]\s*(.+)$/i;
         const DEFAULT_SCORING = { mcq: 0.25, tf: 1, sa: 0.5 };
         const TF_PROGRESSIVE = [0, 0.1, 0.25, 0.5, 1];
-        const MISTAKE_VAULT_KEY = 'azota_mistake_vault_v1';
         const QUESTION_TIPS_KEY = 'azota_question_tips_v1';
         const SET_HISTORY_KEY = 'azota_set_history_v1';
 
@@ -3535,6 +3495,7 @@
         }
 
         function initApp() {
+            try { localStorage.removeItem('azota_mistake_vault_v1'); } catch(e) {}
             checkAuthOnLoad();
             deletedBaseSetIds = new Set();
             let parsedSaved = null;
@@ -5421,7 +5382,6 @@ function hexToRgba(hex, alpha) {
 
         let quizInstantMode = false;
         let instantCheckedMap = {};
-        let lastMistakeConfig = null;
         let lastWeakConfig = null;
 
         function fnvHashStr(str) {
@@ -5496,7 +5456,7 @@ function hexToRgba(hex, alpha) {
                     banner.style.display = 'none';
                     banner.innerHTML = '';
                 } else {
-                    let isDirectMode = (quizInstantMode || lastQuizOrigin === 'mistake' || lastQuizOrigin === 'weak' || quizMode === 'retry');
+                    let isDirectMode = (quizInstantMode || lastQuizOrigin === 'weak' || quizMode === 'retry');
                     if(isDirectMode) {
                         banner.innerHTML = `<div><b>Ghi nhớ cố định:</b> ${escapeHtml(tip)}</div><button type="button" class="pop-pen-mini-btn" onclick="toggleQuestionTipDrawer(${qIndex}, true)">Sửa</button>`;
                         banner.style.display = 'flex';
@@ -5560,261 +5520,6 @@ function hexToRgba(hex, alpha) {
             let statusEl = document.getElementById(`rev_tip_status_${qIndex}`);
             if(statusEl) statusEl.innerText = saved ? 'Đã lưu cố định' : 'Đã xóa ghi nhớ';
             showToast(saved ? 'Đã lưu ghi nhớ cố định cho các lần ôn sau.' : 'Đã xóa ghi nhớ của câu hỏi.');
-        }
-
-        function getMistakeVaultMap() {
-            try {
-                let raw = localStorage.getItem(MISTAKE_VAULT_KEY);
-                let obj = raw ? JSON.parse(raw) : {};
-                return (obj && typeof obj === 'object') ? obj : {};
-            } catch(e) { return {}; }
-        }
-
-        function saveMistakeVaultMap(map) {
-            try { localStorage.setItem(MISTAKE_VAULT_KEY, JSON.stringify(map || {})); } catch(e) {}
-        }
-
-        function getMistakeVaultList(filterSetId = 'all') {
-            let map = getMistakeVaultMap();
-            let list = Object.values(map).filter(it => it && it.question && it.key);
-            if(filterSetId && filterSetId !== 'all') {
-                list = list.filter(it => it.setId === filterSetId);
-            }
-            return list.sort((a, b) => (b.wrongCount - a.wrongCount) || ((b.lastWrongAt || 0) - (a.lastWrongAt || 0)));
-        }
-
-        function compactQuestionForVault(q) {
-            let opts = Array.isArray(q.options) ? q.options.slice() : [];
-            if(opts.length > 0 && opts[0].origIndex !== undefined) {
-                opts.sort((a, b) => (a.origIndex ?? 0) - (b.origIndex ?? 0));
-            }
-            return {
-                title: q.title,
-                options: opts.map(o => ({ text: o.text, correct: !!o.correct })),
-                isTrueFalse: !!q.isTrueFalse,
-                isShortAnswer: !!q.isShortAnswer,
-                answers: Array.isArray(q.answers) ? q.answers.slice() : [],
-                explanation: q.explanation || '',
-                sectionTitle: q.sectionTitle || null,
-                sectionPassage: q.sectionPassage || null,
-                srcSetId: q.srcSetId || currentActiveSetId || null,
-                srcSetName: q.srcSetName || ((currentActiveSetId && appData.sets[currentActiveSetId]) ? appData.sets[currentActiveSetId].name : null),
-                srcOrigNum: q.srcOrigNum || (q.origQIndex !== undefined ? q.origQIndex + 1 : null),
-                srcScoring: q.srcScoring || null
-            };
-        }
-
-        function recordMistakeVaultAfterSubmit(records, origin) {
-            let stats = { recordedWrong: 0, masteredCount: 0, totalRemaining: 0 };
-            if(!Array.isArray(records) || records.length === 0) return stats;
-            let hasAnyResponse = records.some(r => r && r.hasUserResponse);
-            if(!hasAnyResponse) {
-                stats.totalRemaining = getMistakeVaultList().length;
-                return stats;
-            }
-            let map = getMistakeVaultMap();
-            records.forEach(r => {
-                if(!r || !r.q) return;
-                let fp = getQuestionFingerprint(r.q);
-                if(!fp) return;
-                if(r.isFull) {
-                    if(map[fp]) {
-                        map[fp].masteryStreak = (map[fp].masteryStreak || 0) + 1;
-                        map[fp].lastPracticedAt = Date.now();
-                        if(map[fp].masteryStreak >= 2) {
-                            delete map[fp];
-                            stats.masteredCount++;
-                        }
-                    }
-                } else if(r.hasUserResponse) {
-                    let prev = map[fp];
-                    let snap = compactQuestionForVault(r.q);
-                    map[fp] = {
-                        key: fp,
-                        setId: snap.srcSetId || 'custom',
-                        setName: snap.srcSetName || 'Bộ đề ôn tập',
-                        origNum: snap.srcOrigNum || null,
-                        wrongCount: prev ? ((prev.wrongCount || 1) + 1) : 1,
-                        masteryStreak: 0,
-                        lastWrongAt: Date.now(),
-                        question: snap
-                    };
-                    stats.recordedWrong++;
-                }
-            });
-            saveMistakeVaultMap(map);
-            stats.totalRemaining = getMistakeVaultList().length;
-            renderMistakeVaultBar();
-            return stats;
-        }
-
-        function renderMistakeVaultBar() {
-            let bar = document.getElementById('mistake-vault-bar');
-            let sumEl = document.getElementById('mistake-vault-summary');
-            if(!bar || !sumEl) return;
-            let list = getMistakeVaultList();
-            if(list.length === 0) {
-                bar.style.display = 'none';
-                return;
-            }
-            sumEl.innerText = `Kho câu hay sai: ${list.length} câu cần ôn tập`;
-            bar.style.display = 'flex';
-        }
-
-        function openMistakeVaultModal() {
-            let modal = document.getElementById('mistake-vault-modal');
-            let sel = document.getElementById('mistake-vault-set-filter');
-            if(!modal || !sel) return;
-            let list = getMistakeVaultList();
-            let setMap = {};
-            list.forEach(it => { setMap[it.setId || 'custom'] = it.setName || 'Bộ đề ôn tập'; });
-            let curVal = sel.value || 'all';
-            sel.innerHTML = '<option value="all">Tất cả bộ đề</option>';
-            Object.keys(setMap).forEach(sid => {
-                let opt = document.createElement('option');
-                opt.value = sid;
-                opt.textContent = setMap[sid];
-                sel.appendChild(opt);
-            });
-            sel.value = setMap[curVal] ? curVal : 'all';
-            renderMistakeVaultModalList();
-            modal.style.display = 'flex';
-        }
-
-        function closeMistakeVaultModal() {
-            let modal = document.getElementById('mistake-vault-modal');
-            if(modal) modal.style.display = 'none';
-        }
-
-        function renderMistakeVaultModalList() {
-            let sel = document.getElementById('mistake-vault-set-filter');
-            let box = document.getElementById('mistake-vault-modal-list');
-            let cntEl = document.getElementById('mistake-vault-modal-count');
-            let startBtn = document.getElementById('mistake-vault-start-modal-btn');
-            if(!box) return;
-            let fSet = sel ? sel.value : 'all';
-            let list = getMistakeVaultList(fSet);
-            if(cntEl) cntEl.innerText = `${list.length} câu hỏi`;
-            if(startBtn) startBtn.disabled = (list.length === 0);
-            if(list.length === 0) {
-                box.innerHTML = '<div style="text-align:center; padding:24px 12px; opacity:0.65;">Hiện không còn câu sai nào trong mục đã chọn.</div>';
-                return;
-            }
-            box.innerHTML = list.map(it => {
-                let cleanTitle = String(it.question.title || '').replace(/\[img:[^\]]*\]/gi, '[Hình ảnh]').trim();
-                if(cleanTitle.length > 150) cleanTitle = cleanTitle.slice(0, 148) + '…';
-                return `<div class="mistake-vault-item">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                            <span class="q-source-badge" style="margin-bottom:0;">${escapeHtml(shortenSetBadgeName(it.setName || 'Bộ đề'))}${it.origNum ? ` • Đề gốc câu ${it.origNum}` : ''}</span>
-                            <span class="mistake-badge-err">Sai ${it.wrongCount} lần</span>
-                            ${it.masteryStreak > 0 ? `<span class="mistake-badge-streak">Đúng lại ${it.masteryStreak}/2</span>` : ''}
-                        </div>
-                        <button type="button" class="pop-pen-mini-btn" onclick="removeMistakeVaultItem('${escapeHtml(it.key)}')" title="Xóa câu này khỏi kho">Xóa</button>
-                    </div>
-                    <div style="font-size:13.5px; line-height:1.45; color:var(--text-color);">${escapeHtml(cleanTitle)}</div>
-                </div>`;
-            }).join('');
-        }
-
-        function removeMistakeVaultItem(key) {
-            let map = getMistakeVaultMap();
-            if(map[key]) {
-                delete map[key];
-                saveMistakeVaultMap(map);
-            }
-            renderMistakeVaultBar();
-            renderMistakeVaultModalList();
-        }
-
-        function clearMistakeVaultAll() {
-            if(!confirm('Xác nhận xóa toàn bộ câu hỏi trong Kho câu hay sai?')) return;
-            saveMistakeVaultMap({});
-            renderMistakeVaultBar();
-            renderMistakeVaultModalList();
-        }
-
-        function startMistakeVaultFromModal() {
-            let sel = document.getElementById('mistake-vault-set-filter');
-            let fSet = sel ? sel.value : 'all';
-            closeMistakeVaultModal();
-            startMistakeVaultQuiz(fSet);
-        }
-
-        function startMistakeVaultQuiz(filterSetId = 'all', useInstant = false) {
-            if(!requireAuth()) return;
-            let list = getMistakeVaultList(filterSetId);
-            if(!list.length) {
-                showToast('Chưa có câu hỏi nào trong Kho câu hay sai.');
-                return;
-            }
-            let units = [];
-            let passageMap = {};
-            list.forEach(entry => {
-                let qCopy = Object.assign({}, JSON.parse(JSON.stringify(entry.question)), {
-                    qFingerprint: entry.key,
-                    mixedSequential: true
-                });
-                if(qCopy.sectionPassage && qCopy.sectionPassage.trim()) {
-                    let pKey = `${qCopy.srcSetId || entry.setId}::${qCopy.sectionPassage.trim().slice(0, 80)}`;
-                    if(!passageMap[pKey]) {
-                        passageMap[pKey] = { type: 'passage', srcSetName: qCopy.srcSetName || entry.setName, sectionTitle: qCopy.sectionTitle, sectionPassage: qCopy.sectionPassage, items: [] };
-                        units.push(passageMap[pKey]);
-                    }
-                    passageMap[pKey].items.push(qCopy);
-                } else {
-                    units.push({ type: 'single', items: [qCopy] });
-                }
-            });
-
-            let hasPassages = units.some(u => u.type === 'passage');
-            let built = [];
-            let nextSecId = 1;
-            let singleSecId = null;
-
-            units.forEach(u => {
-                if(u.type === 'single') {
-                    if(singleSecId === null) singleSecId = nextSecId++;
-                    u.items.forEach(q => {
-                        q.section = hasPassages ? singleSecId : 0;
-                        q.sectionTitle = hasPassages ? 'Câu hỏi cần ôn tập' : null;
-                        q.sectionShortLabel = hasPassages ? 'Câu rời' : null;
-                        q.sectionPassage = null;
-                        built.push(buildActiveQuestion(q, true));
-                    });
-                } else {
-                    singleSecId = null;
-                    let secId = nextSecId++;
-                    let shortSet = shortenSetBadgeName(u.srcSetName || 'Bộ đề');
-                    let dispSecTitle = `[${u.srcSetName || 'Bộ đề'}] ${formatSectionDisplayTitle(u.sectionTitle || 'Đọc hiểu')}`;
-                    u.items.forEach(q => {
-                        q.section = secId;
-                        q.sectionTitle = dispSecTitle;
-                        q.sectionShortLabel = `${shortSet} • Đọc hiểu`;
-                        built.push(buildActiveQuestion(q, true));
-                    });
-                }
-            });
-
-            currentActiveSetId = null;
-            lastQuizOrigin = 'mistake';
-            lastMistakeConfig = { filterSetId: filterSetId || 'all', instantMode: !!useInstant };
-            quizInstantMode = !!useInstant;
-            instantCheckedMap = {};
-            activeQuizQuestions = built;
-            quizMode = 'mistake';
-            quizActive = true;
-            quizStartedAt = Date.now();
-
-            let hdr = document.getElementById('quiz-header-title');
-            if(hdr) hdr.innerText = `Ôn tập Kho câu hay sai (${built.length} câu)`;
-
-            resetQuizAnnotations(true);
-            applyQuizBgPause(true);
-            renderQuizUI();
-            startTimer(0);
-            saveSession();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function getSetHistoryMap() {
@@ -5883,7 +5588,7 @@ function hexToRgba(hex, alpha) {
         function renderResultDiagnosis(opts) {
             let box = document.getElementById('result-diagnosis-box');
             if(!box) return;
-            let { isSingleFull, setId, score10, prevRecord, historyArr, secStats, srcStats, mistakeStats } = opts;
+            let { isSingleFull, setId, score10, prevRecord, historyArr, secStats, srcStats } = opts;
 
             let secRows = [];
             if(lastQuizOrigin === 'mixed' && srcStats && Object.keys(srcStats).length > 0) {
@@ -5934,14 +5639,6 @@ function hexToRgba(hex, alpha) {
                 }
             }
 
-            let mistakeHtml = '';
-            if(mistakeStats && (mistakeStats.recordedWrong > 0 || mistakeStats.masteredCount > 0)) {
-                let msgParts = [];
-                if(mistakeStats.recordedWrong > 0) msgParts.push(`Đã ghi nhận <b>${mistakeStats.recordedWrong}</b> câu sai vào Kho câu hay sai.`);
-                if(mistakeStats.masteredCount > 0) msgParts.push(`Đã hoàn tất <b>${mistakeStats.masteredCount}</b> câu khỏi Kho câu hay sai sau 2 lần trả lời đúng liên tiếp.`);
-                mistakeHtml = `<div style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">${msgParts.join(' ')}</div>`;
-            }
-
             let barsHtml = '';
             if(secRows.length >= 2) {
                 barsHtml = '<div class="diag-sec-grid">' + secRows.map(r => {
@@ -5984,7 +5681,7 @@ function hexToRgba(hex, alpha) {
                 lastWeakConfig = null;
             }
 
-            if(!deltaHtml && !mistakeHtml && !barsHtml && !weakCalloutHtml) {
+            if(!deltaHtml && !barsHtml && !weakCalloutHtml) {
                 box.style.display = 'none';
                 box.innerHTML = '';
                 return;
@@ -5998,7 +5695,6 @@ function hexToRgba(hex, alpha) {
                     </div>
                     ${deltaHtml}
                 </div>
-                ${mistakeHtml}
                 ${barsHtml}
                 ${weakCalloutHtml}`;
             box.style.display = 'block';
@@ -6174,7 +5870,6 @@ function hexToRgba(hex, alpha) {
             container.innerHTML = listHtml;
             filterDeckList();
             updateMultiSelectBar();
-            if(typeof renderMistakeVaultBar === 'function') renderMistakeVaultBar();
         }
 
         function countQuestionsInSetObj(s) {
@@ -6577,8 +6272,6 @@ function hexToRgba(hex, alpha) {
         function restartCurrentQuiz() {
             if(lastQuizOrigin === 'mixed' && lastMixedConfig) {
                 startMixedQuiz(lastMixedConfig);
-            } else if(lastQuizOrigin === 'mistake' && lastMistakeConfig) {
-                startMistakeVaultQuiz(lastMistakeConfig.filterSetId, lastMistakeConfig.instantMode);
             } else if(lastQuizOrigin === 'weak' && lastWeakConfig) {
                 startWeakSectionPractice();
             } else {
@@ -8649,7 +8342,7 @@ function hexToRgba(hex, alpha) {
                     }
                 }
 
-                let modalIds = ['custom-auth-modal', 'leaderboard-modal', 'admin-dashboard-modal', 'app-update-modal', 'mixed-quiz-modal', 'mistake-vault-modal'];
+                let modalIds = ['custom-auth-modal', 'leaderboard-modal', 'admin-dashboard-modal', 'app-update-modal', 'mixed-quiz-modal'];
                 for(let i = 0; i < modalIds.length; i++) {
                     let m = document.getElementById(modalIds[i]);
                     if(m && m.style.display && m.style.display !== 'none') return;
@@ -8888,7 +8581,7 @@ function hexToRgba(hex, alpha) {
 
                 grp.items.forEach(({ q, qIndex }) => {
                     let qImgs = getImagesForSet(q.srcSetId);
-                    let showSrcBadge = ((quizMode === 'mixed' || lastQuizOrigin === 'mixed' || lastQuizOrigin === 'mistake') && q.srcSetName);
+                    let showSrcBadge = ((quizMode === 'mixed' || lastQuizOrigin === 'mixed') && q.srcSetName);
                     let srcBadgeHtml = showSrcBadge
                         ? `<div class="q-source-badge"><span>${escapeHtml(q.srcSetName)}${q.sectionPassage && q.srcOrigNum ? ` • Đề gốc câu ${q.srcOrigNum}` : ''}</span></div>`
                         : '';
@@ -9276,7 +8969,6 @@ function hexToRgba(hex, alpha) {
                     isMixed: (lastQuizOrigin === 'mixed'),
                     quizOrigin: lastQuizOrigin,
                     mixedConfig: lastMixedConfig,
-                    mistakeConfig: lastMistakeConfig,
                     weakConfig: lastWeakConfig,
                     instantMode: quizInstantMode,
                     instantCheckedMap: instantCheckedMap,
@@ -9294,7 +8986,7 @@ function hexToRgba(hex, alpha) {
         function getSavedSession() {
             try {
                 let sess = JSON.parse(localStorage.getItem(SESSION_KEY));
-                let originOk = sess && (sess.isMixed || sess.quizOrigin === 'mistake' || sess.quizOrigin === 'weak' || (sess.setId && appData.sets[sess.setId]));
+                let originOk = sess && (sess.isMixed || sess.quizOrigin === 'weak' || (sess.setId && appData.sets[sess.setId]));
                 if(sess && Array.isArray(sess.questions) && sess.questions.length && originOk) return sess;
             } catch(e) {}
             return null;
@@ -9314,7 +9006,7 @@ function hexToRgba(hex, alpha) {
                 let left = (sess.endTime - Date.now()) / 1000;
                 timeText = left > 0 ? `còn lại <b>${fmtClock(left)}</b>` : '<b style="color:#ef4444;">đã hết giờ</b>';
             }
-            let deckName = (sess.isMixed || sess.quizOrigin === 'mistake' || sess.quizOrigin === 'weak')
+            let deckName = (sess.isMixed || sess.quizOrigin === 'weak')
                 ? (sess.mixedTitle || 'Bài ôn tập đang làm')
                 : (appData.sets[sess.setId] ? appData.sets[sess.setId].name : 'Bộ đề');
             box.innerHTML = `
@@ -9333,11 +9025,10 @@ function hexToRgba(hex, alpha) {
             let sess = getSavedSession();
             if(!sess) { renderResumeBanner(); return; }
             let origin = sess.quizOrigin || (sess.isMixed ? 'mixed' : 'single');
-            if(origin === 'mixed' || origin === 'mistake' || (origin === 'weak' && !sess.setId)) {
+            if(origin === 'mixed' || (origin === 'weak' && !sess.setId)) {
                 currentActiveSetId = null;
                 lastQuizOrigin = origin;
                 lastMixedConfig = sess.mixedConfig || null;
-                lastMistakeConfig = sess.mistakeConfig || null;
                 lastWeakConfig = sess.weakConfig || null;
                 let hdr = document.getElementById('quiz-header-title');
                 if(hdr) hdr.innerText = sess.mixedTitle || 'Bài ôn tập';
@@ -9571,7 +9262,6 @@ function hexToRgba(hex, alpha) {
             let st = { mcq: { n: 0, ok: 0, pts: 0, max: 0 }, tf: { n: 0, ok: 0, pts: 0, max: 0 }, sa: { n: 0, ok: 0, pts: 0, max: 0 } };
             let secStats = {};
             let srcStats = {};
-            let attemptRecords = [];
 
             questionBoxes.forEach((box, qIndex) => {
                 let q = activeQuizQuestions[qIndex];
@@ -9579,11 +9269,10 @@ function hexToRgba(hex, alpha) {
                 let sc = q.srcScoring || baseScoring;
                 let qImgs = getImagesForSet(q.srcSetId);
                 let markedTitleHtml = getZoneMarkedHtml(`q:${qIndex}:title`, richText(q.title, qImgs), annSnapshot.zoneHtmlMap);
-                let showSrcBadge = ((quizMode === 'mixed' || lastQuizOrigin === 'mixed' || lastQuizOrigin === 'mistake') && q.srcSetName);
+                let showSrcBadge = ((quizMode === 'mixed' || lastQuizOrigin === 'mixed') && q.srcSetName);
                 let srcBadge = showSrcBadge ? `<span class="q-source-badge">${escapeHtml(shortenSetBadgeName(q.srcSetName))}${q.srcOrigNum ? ` • Đề gốc câu ${q.srcOrigNum}` : ''}</span> ` : '';
                 let qTitle = `Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. ${srcBadge}${markedTitleHtml}`;
                 let isFull = false;
-                let hasUserResponse = false;
                 let earnedBefore = earned, maxBefore = maxTotal;
                 if(isNewSection(activeQuizQuestions, qIndex)) {
                     let sKey = q.section !== undefined ? q.section : 0;
@@ -9617,7 +9306,6 @@ function hexToRgba(hex, alpha) {
                     if(el) el.disabled = true;
                     let chkBtn = box.querySelector('.sa-check-btn');
                     if(chkBtn) chkBtn.disabled = true;
-                    hasUserResponse = (userAns.length > 0);
                     isFull = checkShortAnswer(userAns, q.answers);
                     st.sa.n++; st.sa.max += sc.sa; maxTotal += sc.sa;
                     if(isFull) { st.sa.ok++; st.sa.pts += sc.sa; earned += sc.sa; }
@@ -9627,11 +9315,10 @@ function hexToRgba(hex, alpha) {
                         <div style="font-size: 13.5px; color: #10b981;">Đáp án chuẩn: <b>${q.answers.map(a => escapeHtml(a)).join(' hoặc ')}</b></div>${qExtraReviewHtml}`, `rev_q_${qIndex}`);
 
                 } else if(q.isTrueFalse) {
-                    let n = q.options.length, k = 0, subAnswered = 0, rows = "";
+                    let n = q.options.length, k = 0, rows = "";
                     q.options.forEach((opt, oIdx) => {
                         let userChoice = null;
                         box.querySelectorAll(`input[name="tf_${qIndex}_${oIdx}"]`).forEach(r => { if(r.checked) userChoice = r.value; r.disabled = true; });
-                        if(userChoice !== null) subAnswered++;
                         let isSubCorrect = (userChoice === (opt.correct ? 'true' : 'false'));
                         if(isSubCorrect) k++;
                         let cleanText = opt.text.replace(/^[*][a-da-d][\.\)]\s*/i, '').replace(/^[a-da-d][\.\)]\s*/i, '');
@@ -9642,7 +9329,6 @@ function hexToRgba(hex, alpha) {
                             <b>${letter}.</b> ${markedTfHtml} ➔ Chọn: <b>${userLabel}</b> | Chuẩn: <b style="color:#10b981;">${opt.correct ? 'Đúng' : 'Sai'}</b> ${isSubCorrect ? '✓' : '✗'}
                         </div>`;
                     });
-                    hasUserResponse = (subAnswered > 0);
                     let ratio = (n === 4) ? TF_PROGRESSIVE[k] : (n > 0 ? k / n : 0);
                     let pts = sc.tf * ratio;
                     isFull = (k === n && n > 0);
@@ -9657,7 +9343,6 @@ function hexToRgba(hex, alpha) {
                 } else {
                     let selected = box.querySelector(`input[name="question_${qIndex}"]:checked`);
                     let selectedVal = selected ? selected.value : null;
-                    hasUserResponse = (selectedVal !== null);
                     box.querySelectorAll('input').forEach(i => i.disabled = true);
                     let userText = 'Chưa trả lời', correctText = '';
                     let extraMarkedOptNotes = [];
@@ -9692,8 +9377,6 @@ function hexToRgba(hex, alpha) {
                     srcStats[q.srcSetId].total++;
                     if(isFull) srcStats[q.srcSetId].ok++;
                 }
-
-                attemptRecords.push({ q: q, isFull: isFull, hasUserResponse: hasUserResponse });
 
                 if(isFull) fullCorrect++;
                 else {
@@ -9737,7 +9420,6 @@ function hexToRgba(hex, alpha) {
             let isSingleFull = (quizMode === 'full' && lastQuizOrigin === 'single' && !!currentActiveSetId);
             if(isSingleFull) recordSetBestScore(currentActiveSetId, score10);
 
-            let mistakeStats = recordMistakeVaultAfterSubmit(attemptRecords, lastQuizOrigin);
             let histRes = { prev: null, history: [] };
             if(isSingleFull) {
                 let secHistArr = Object.keys(secStats).filter(k => secStats[k] && secStats[k].max > 0).map(k => ({
@@ -9763,8 +9445,7 @@ function hexToRgba(hex, alpha) {
                 prevRecord: histRes.prev,
                 historyArr: histRes.history,
                 secStats: secStats,
-                srcStats: srcStats,
-                mistakeStats: mistakeStats
+                srcStats: srcStats
             });
 
             let lbCard = document.getElementById('result-lb-card');
@@ -10568,30 +10249,6 @@ function hexToRgba(hex, alpha) {
         </div>
     </div>
 
-    <!-- MODAL KHO CAU HAY SAI -->
-    <div id="mistake-vault-modal" class="custom-auth-modal-overlay" style="display:none; z-index:999998;" onclick="if(event.target===this) closeMistakeVaultModal()">
-        <div class="mixed-modal-box" style="width:640px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
-                <h3 style="margin:0; font-size:1.15rem; font-weight:800;">Kho câu hay sai cần ôn tập</h3>
-                <button type="button" onclick="closeMistakeVaultModal()" style="background:none; border:none; font-size:20px; color:var(--text-muted); cursor:pointer;">✕</button>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                <select id="mistake-vault-set-filter" style="margin-bottom:0; width:auto; min-width:190px; padding:6px 10px; font-size:12.5px;" onchange="renderMistakeVaultModalList()">
-                    <option value="all">Tất cả bộ đề</option>
-                </select>
-                <div style="font-size:12px; color:var(--text-muted);" id="mistake-vault-modal-count">0 câu hỏi</div>
-            </div>
-            <div id="mistake-vault-modal-list" class="mistake-vault-list"></div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-fail" style="padding:8px 14px; min-height:38px; font-size:12.5px;" onclick="clearMistakeVaultAll()">Xóa toàn bộ kho</button>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn btn-secondary" onclick="closeMistakeVaultModal()">Đóng</button>
-                    <button type="button" class="btn btn-warning" id="mistake-vault-start-modal-btn" onclick="startMistakeVaultFromModal()">Bắt đầu ôn tập</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- MODAL 4: CẬP NHẬT ỨNG DỤNG -->
     <div id="app-update-modal" class="custom-auth-modal-overlay" style="display:none;" onclick="handleUpdateOverlayClick(event)">
         <div class="app-update-box">
@@ -10604,12 +10261,12 @@ function hexToRgba(hex, alpha) {
             
             <div class="app-update-content-box">
                 <div id="app-update-summary" class="app-update-summary">
-                    Bổ sung Kho câu hay sai tự động, chế độ Luyện tập tức thì kèm ghi chú ghi nhớ cố định, chẩn đoán phần kiến thức yếu, trộn nhiều bộ đề và sắp xếp bộ đề mới nhất lên đầu.
+                    Bổ sung chế độ Luyện tập tức thì kèm ghi chú ghi nhớ cố định, chẩn đoán phần kiến thức yếu, trộn nhiều bộ đề và sắp xếp bộ đề mới nhất lên đầu.
                 </div>
                 <div id="app-update-details-list" class="app-update-details">
                     <div class="app-update-item">
                         <span class="app-update-bullet">•</span>
-                        <span><b>Kho câu hay sai tự động:</b> Tự động lưu lại các câu làm sai (trên cả đề đơn và đề trộn) kèm số lần sai. Khi làm đúng lại 2 lần liên tiếp, câu hỏi sẽ tự động hoàn tất khỏi danh sách.</span>
+                        <span><b>Chế độ Luyện tập tức thì và Ghi nhớ cố định:</b> Cho phép kiểm tra đúng/sai ngay sau khi chọn từng câu, hỗ trợ cú pháp GT: giải thích đáp án và lưu ghi chú ghi nhớ cố định theo câu hỏi.</span>
                     </div>
                 </div>
             </div>
@@ -11570,12 +11227,11 @@ function hexToRgba(hex, alpha) {
 
         /* ================= HE THONG THONG BAO CAP NHAT UNG DUNG ================= */
         let CURRENT_APP_UPDATE = {
-            id: 'update_2026_11_28_smart_study_suite',
+            id: 'update_2026_11_28_smart_study_suite_v2',
             badge: 'Cập nhật tính năng mới',
             title: 'Nâng cấp hệ thống ôn tập và chẩn đoán kết quả',
-            summary: 'Bổ sung Kho câu hay sai tự động, chế độ Luyện tập tức thì kèm ghi chú ghi nhớ cố định, chẩn đoán phần kiến thức yếu, trộn nhiều bộ đề và sắp xếp bộ đề mới nhất lên đầu.',
+            summary: 'Bổ sung chế độ Luyện tập tức thì kèm ghi chú ghi nhớ cố định, chẩn đoán phần kiến thức yếu, trộn nhiều bộ đề và sắp xếp bộ đề mới nhất lên đầu.',
             items: [
-                'Kho câu hay sai tự động: Hệ thống tự động ghi nhận các câu làm sai sau khi nộp bài (cả đề đơn và đề trộn) kèm số lần sai. Khi trả lời đúng lại 2 lần liên tiếp, câu hỏi sẽ tự động hoàn tất khỏi danh sách cần ôn tập.',
                 'Chế độ Luyện tập tức thì và Ghi nhớ cố định: Cho phép kiểm tra đúng/sai ngay sau khi chọn từng câu, hỗ trợ cú pháp GT: giải thích đáp án và lưu ghi chú ghi nhớ cố định theo từng câu hỏi cho các lần ôn sau.',
                 'Chẩn đoán phần kiến thức yếu và Lịch sử tiến bộ: Thống kê tỉ lệ đạt theo từng phần, so sánh điểm với lần làm trước và hỗ trợ nút luyện tập riêng phần có tỉ lệ đúng thấp nhất.',
                 'Trộn nhiều bộ đề và Sắp xếp bộ đề mới nhất: Cho phép tích chọn nhiều bộ đề để trộn kiểm tra chung trong một lượt (giữ nguyên đoạn văn đọc hiểu đi kèm câu hỏi) và ưu tiên hiển thị các bộ đề mới thêm lên đầu danh sách.'
