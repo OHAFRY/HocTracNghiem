@@ -5290,11 +5290,30 @@ function hexToRgba(hex, alpha) {
             filterDeckList();
         }
 
+        function getSetSortTimestamp(setId, setObj, fallbackIdx = 0) {
+            if(setObj && typeof setObj.createdAt === 'number' && !isNaN(setObj.createdAt)) {
+                return setObj.createdAt;
+            }
+            let m = String(setId || '').match(/(\d{10,})/);
+            if(m) return Number(m[1]);
+            let mAny = String(setId || '').match(/(\d+)/);
+            if(mAny) return Number(mAny[1]);
+            return fallbackIdx;
+        }
+
+        function getSortedSetKeys(setsMap) {
+            if(!setsMap || typeof setsMap !== 'object') return [];
+            return Object.keys(setsMap)
+                .map((id, idx) => ({ id, idx, ts: getSetSortTimestamp(id, setsMap[id], idx) }))
+                .sort((a, b) => (b.ts !== a.ts) ? (b.ts - a.ts) : (b.idx - a.idx))
+                .map(item => item.id);
+        }
+
         function renderSetsManager() {
             let container = document.getElementById('sets-list-container');
             if(!container) return;
             renderResumeBanner();
-            let keys = Object.keys(appData.sets);
+            let keys = getSortedSetKeys(appData.sets);
 
             // Cập nhật thống kê nhanh trên hero banner
             let totalQ = 0;
@@ -5868,10 +5887,13 @@ function hexToRgba(hex, alpha) {
             if (!requireAuth()) return;
             let name = document.getElementById('new-set-name').value.trim();
             if(!name) return alert("Vui lòng nhập tên bộ đề!");
-            let id = 'set_' + Date.now();
+            let now = Date.now();
+            while(appData.sets['set_' + now]) now++;
+            let id = 'set_' + now;
             appData.sets[id] = {
                 id: id,
                 name: name,
+                createdAt: now,
                 timeLimit: 600,
                 rawText: "}{Câu 1. Ví dụ câu hỏi Đúng/Sai:\n*a) Ý này đúng\nb) Ý này sai\n\n[]Câu 2. Ví dụ câu trả lời ngắn (đáp án là số):\nĐA: 2,5"
             };
@@ -9101,6 +9123,7 @@ function hexToRgba(hex, alpha) {
                         renderSetsManager();
                         alert("Đã nhập thành công toàn bộ kho đề.");
                     } else if(imported.id && imported.rawText) {
+                        if(!imported.createdAt && !/\d{10,}/.test(String(imported.id || ''))) imported.createdAt = Date.now();
                         appData.sets[imported.id] = imported;
                         deletedBaseSetIds.delete(imported.id);
                         saveAppData();
@@ -10137,13 +10160,13 @@ function hexToRgba(hex, alpha) {
             let select = document.getElementById('lb-set-filter');
             select.innerHTML = '<option value="all">🌟 Tất cả bộ đề</option>';
             if(appData && appData.sets) {
-                for(let id in appData.sets) {
+                getSortedSetKeys(appData.sets).forEach(id => {
                     let s = appData.sets[id];
                     let opt = document.createElement('option');
                     opt.value = s.name;
                     opt.textContent = s.name;
                     select.appendChild(opt);
-                }
+                });
             }
             if (preSelectedSet) {
                 select.value = preSelectedSet;
