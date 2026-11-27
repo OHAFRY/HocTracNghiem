@@ -1190,6 +1190,300 @@
         .review-filter-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
         .review-filter-btn.active { background: var(--accent-color); color: white; border-color: var(--accent-color); }
 
+        /* ================= BUT NHO & GHI CHU (HIGHLIGHTER + NOTES) ================= */
+        .quiz-marker-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            padding: 10px 14px; margin-bottom: 16px; border-radius: 16px;
+            background: var(--panel-bg); border: 1.5px solid var(--panel-border);
+            box-shadow: var(--shadow-sm);
+        }
+        body.theme-dark .quiz-marker-bar {
+            background: rgba(15, 23, 42, 0.85);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        .marker-group {
+            display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        }
+        .marker-group-label {
+            font-size: 11.5px; font-weight: 800; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.04em; margin-right: 2px;
+        }
+        .marker-pen-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--panel-border);
+            background: transparent; color: var(--text-color); font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+        }
+        .marker-pen-btn:hover { border-color: var(--accent-color); background: var(--accent-light); }
+        .marker-pen-btn.active {
+            background: var(--accent-color); color: #ffffff; border-color: var(--accent-color);
+            box-shadow: 0 3px 10px rgba(var(--accent-rgb), 0.25);
+        }
+        .marker-pen-btn.eraser-btn.active {
+            background: #ef4444; border-color: #ef4444; color: #ffffff;
+            box-shadow: 0 3px 10px rgba(239, 68, 68, 0.28);
+        }
+        .marker-color-dot {
+            width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(15, 23, 42, 0.16);
+            cursor: pointer; padding: 0; position: relative; transition: transform 0.15s ease, box-shadow 0.15s ease;
+            flex-shrink: 0;
+        }
+        body.theme-dark .marker-color-dot { border-color: rgba(255, 255, 255, 0.25); }
+        .marker-color-dot:hover { transform: scale(1.14); }
+        .marker-color-dot.active {
+            transform: scale(1.18);
+            box-shadow: 0 0 0 2px var(--panel-bg), 0 0 0 4px var(--text-color);
+        }
+        .marker-color-dot[data-color="yellow"] { background: #fde047; }
+        .marker-color-dot[data-color="green"] { background: #4ade80; }
+        .marker-color-dot[data-color="blue"] { background: #60a5fa; }
+        .marker-color-dot[data-color="pink"] { background: #f472b6; }
+        .marker-color-dot[data-color="purple"] { background: #c084fc; }
+        .marker-color-dot[data-color="orange"] { background: #fb923c; }
+
+        .marker-quick-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 12px; border-radius: 99px; border: 1.5px solid var(--panel-border);
+            background: transparent; color: var(--text-color); font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+        }
+        .marker-quick-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .marker-quick-btn.active {
+            background: rgba(16, 185, 129, 0.15); border-color: #10b981; color: #047857;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
+        }
+        body.theme-dark .marker-quick-btn.active { color: #34d399; background: rgba(16, 185, 129, 0.22); }
+        .marker-action-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 11px; border-radius: 10px; border: 1px solid var(--panel-border);
+            background: rgba(148, 163, 184, 0.08); color: var(--text-color); font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+        }
+        .marker-action-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .marker-action-btn.danger:hover { border-color: #ef4444; color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+        .marker-count-pill {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px;
+            background: var(--accent-color); color: #fff; font-size: 11px; font-weight: 800;
+        }
+
+        /* Con trỏ khi bật Chế độ Tô nhanh / Tẩy */
+        #quiz-screen.quick-mark-on .passage-box-body,
+        #quiz-screen.quick-mark-on .question-title,
+        #quiz-screen.quick-mark-on .opt-hl-text,
+        #quiz-screen.quick-mark-on .tf-hl-text { cursor: text; }
+        #quiz-screen.eraser-mode-on mark.quiz-hl-mark { cursor: not-allowed !important; }
+        #quiz-screen.eraser-mode-on mark.quiz-hl-mark:hover { outline: 2px dashed #ef4444; outline-offset: 1px; }
+
+        /* Danh sách dropdown xem nhanh ghi chú đang làm bài */
+        .marker-live-drawer {
+            margin-top: 8px; margin-bottom: 14px; padding: 12px 14px; border-radius: 14px;
+            background: var(--panel-bg); border: 1.5px solid var(--panel-border);
+            box-shadow: var(--shadow-md); text-align: left;
+        }
+        .marker-live-list {
+            display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; margin-top: 8px;
+        }
+        .marker-live-item {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+            padding: 8px 10px; border-radius: 10px; background: rgba(148, 163, 184, 0.07);
+            border: 1px solid var(--panel-border); font-size: 12.5px;
+        }
+
+        /* Các kiểu nét bút nhớ (<mark class="quiz-hl-mark">) */
+        mark.quiz-hl-mark {
+            background: transparent; color: inherit; border-radius: 4px;
+            padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+            cursor: pointer; position: relative; transition: filter 0.15s ease;
+        }
+        mark.quiz-hl-mark:hover { filter: brightness(0.96); }
+        .opt-hl-text { flex: 1; min-width: 0; line-height: 1.5; }
+        .tf-hl-text { display: inline; }
+
+        /* Highlight (Dạ quang tô nền) */
+        mark.quiz-hl-mark[data-pen="highlight"][data-color="yellow"] { background: rgba(254, 240, 138, 0.92); color: #1e293b; }
+        mark.quiz-hl-mark[data-pen="highlight"][data-color="green"]  { background: rgba(187, 247, 208, 0.9); color: #14532d; }
+        mark.quiz-hl-mark[data-pen="highlight"][data-color="blue"]   { background: rgba(191, 219, 254, 0.92); color: #1e3a8a; }
+        mark.quiz-hl-mark[data-pen="highlight"][data-color="pink"]   { background: rgba(251, 207, 232, 0.9); color: #831843; }
+        mark.quiz-hl-mark[data-pen="highlight"][data-color="purple"] { background: rgba(233, 213, 255, 0.92); color: #581c87; }
+        mark.quiz-hl-mark[data-pen="highlight"][data-color="orange"] { background: rgba(254, 215, 170, 0.92); color: #7c2d12; }
+
+        body.theme-dark mark.quiz-hl-mark[data-pen="highlight"][data-color="yellow"] { background: rgba(250, 204, 21, 0.34); color: #fef9c3; }
+        body.theme-dark mark.quiz-hl-mark[data-pen="highlight"][data-color="green"]  { background: rgba(34, 197, 94, 0.32); color: #dcfce7; }
+        body.theme-dark mark.quiz-hl-mark[data-pen="highlight"][data-color="blue"]   { background: rgba(59, 130, 246, 0.36); color: #dbeafe; }
+        body.theme-dark mark.quiz-hl-mark[data-pen="highlight"][data-color="pink"]   { background: rgba(236, 72, 153, 0.34); color: #fce7f3; }
+        body.theme-dark mark.quiz-hl-mark[data-pen="highlight"][data-color="purple"] { background: rgba(168, 85, 247, 0.36); color: #f3e8ff; }
+        body.theme-dark mark.quiz-hl-mark[data-pen="highlight"][data-color="orange"] { background: rgba(249, 115, 22, 0.36); color: #ffedd5; }
+
+        /* Underline (Gạch chân nét thẳng) & Wavy (Gạch chân lượn sóng) */
+        mark.quiz-hl-mark[data-pen="underline"],
+        mark.quiz-hl-mark[data-pen="wavy"] {
+            text-decoration-line: underline; text-decoration-thickness: 2.5px; text-underline-offset: 3px;
+            padding: 0 1px;
+        }
+        mark.quiz-hl-mark[data-pen="underline"] { text-decoration-style: solid; }
+        mark.quiz-hl-mark[data-pen="wavy"] { text-decoration-style: wavy; text-decoration-thickness: 1.8px; }
+
+        mark.quiz-hl-mark[data-pen="underline"][data-color="yellow"],
+        mark.quiz-hl-mark[data-pen="wavy"][data-color="yellow"] { text-decoration-color: #eab308; background: rgba(250, 204, 21, 0.12); }
+        mark.quiz-hl-mark[data-pen="underline"][data-color="green"],
+        mark.quiz-hl-mark[data-pen="wavy"][data-color="green"]  { text-decoration-color: #16a34a; background: rgba(34, 197, 94, 0.11); }
+        mark.quiz-hl-mark[data-pen="underline"][data-color="blue"],
+        mark.quiz-hl-mark[data-pen="wavy"][data-color="blue"]   { text-decoration-color: #2563eb; background: rgba(59, 130, 246, 0.11); }
+        mark.quiz-hl-mark[data-pen="underline"][data-color="pink"],
+        mark.quiz-hl-mark[data-pen="wavy"][data-color="pink"]   { text-decoration-color: #db2777; background: rgba(236, 72, 153, 0.11); }
+        mark.quiz-hl-mark[data-pen="underline"][data-color="purple"],
+        mark.quiz-hl-mark[data-pen="wavy"][data-color="purple"] { text-decoration-color: #9333ea; background: rgba(168, 85, 247, 0.11); }
+        mark.quiz-hl-mark[data-pen="underline"][data-color="orange"],
+        mark.quiz-hl-mark[data-pen="wavy"][data-color="orange"] { text-decoration-color: #ea580c; background: rgba(249, 115, 22, 0.12); }
+
+        /* Strike (Gạch ngang loại trừ) */
+        mark.quiz-hl-mark[data-pen="strike"] {
+            text-decoration-line: line-through; text-decoration-thickness: 2.2px; opacity: 0.72; padding: 0 2px;
+        }
+        mark.quiz-hl-mark[data-pen="strike"][data-color="yellow"] { text-decoration-color: #ca8a04; background: rgba(254, 240, 138, 0.25); }
+        mark.quiz-hl-mark[data-pen="strike"][data-color="green"]  { text-decoration-color: #15803d; background: rgba(187, 247, 208, 0.25); }
+        mark.quiz-hl-mark[data-pen="strike"][data-color="blue"]   { text-decoration-color: #1d4ed8; background: rgba(191, 219, 254, 0.25); }
+        mark.quiz-hl-mark[data-pen="strike"][data-color="pink"]   { text-decoration-color: #be185d; background: rgba(251, 207, 232, 0.25); }
+        mark.quiz-hl-mark[data-pen="strike"][data-color="purple"] { text-decoration-color: #7e22ce; background: rgba(233, 213, 255, 0.25); }
+        mark.quiz-hl-mark[data-pen="strike"][data-color="orange"] { text-decoration-color: #ea580c; background: rgba(254, 215, 170, 0.28); }
+
+        /* Dấu hiệu mark có đính kèm lời ghi chú (dùng ::after thuần CSS giữ nguyên textContent) */
+        mark.quiz-hl-mark.has-note { border-bottom: 2px dotted currentColor; }
+        mark.quiz-hl-mark.has-note::after {
+            content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+            background: #f59e0b; border: 1px solid #fff; vertical-align: super; margin-left: 2px;
+        }
+
+        /* Icon Ghi chú bên cạnh câu hỏi và đoạn văn */
+        .q-title-actions {
+            display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+        }
+        .q-note-btn {
+            background: transparent; border: 1px solid transparent; cursor: pointer;
+            padding: 5px 8px; border-radius: 8px; color: var(--text-muted);
+            display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700;
+            transition: all 0.18s ease; font-family: inherit;
+        }
+        .q-note-btn svg { width: 17px; height: 17px; }
+        .q-note-btn:hover { color: var(--accent-color); background: var(--accent-light); }
+        .q-note-btn.has-note {
+            color: #d97706; background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.38);
+        }
+        body.theme-dark .q-note-btn.has-note { color: #fbbf24; }
+
+        .q-note-drawer, .passage-note-drawer {
+            margin: 10px 0 12px; padding: 10px 12px; border-radius: 12px;
+            background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35);
+            text-align: left;
+        }
+        body.theme-dark .q-note-drawer, body.theme-dark .passage-note-drawer {
+            background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3);
+        }
+        .q-note-textarea {
+            width: 100%; min-height: 62px; resize: vertical; border-radius: 8px; padding: 8px 10px;
+            border: 1px solid rgba(245, 158, 11, 0.38); background: var(--panel-bg); color: var(--text-color);
+            font-family: inherit; font-size: 13px; line-height: 1.45; outline: none;
+        }
+        .q-note-textarea:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16); }
+        .q-note-drawer-foot {
+            display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11.5px; color: var(--text-muted);
+        }
+        .passage-note-btn {
+            background: rgba(245, 158, 11, 0.12); color: #d97706;
+            border: 1px solid rgba(245, 158, 11, 0.32); border-radius: 99px;
+            padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+            text-transform: none; letter-spacing: 0; transition: all 0.15s ease;
+            display: inline-flex; align-items: center; gap: 4px; font-family: inherit;
+        }
+        body.theme-dark .passage-note-btn { color: #fbbf24; }
+        .passage-note-btn:hover, .passage-note-btn.has-note { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+
+        /* Thanh nổi mini khi bật Tô nhanh và cuộn xuống sâu */
+        .quick-mark-float-pill {
+            position: fixed; bottom: 20px; left: 20px; z-index: 99990;
+            display: none; align-items: center; gap: 8px; flex-wrap: wrap;
+            padding: 8px 12px; border-radius: 99px;
+            background: var(--panel-bg); border: 1.5px solid var(--accent-color);
+            box-shadow: var(--shadow-lg); font-size: 12px; font-weight: 700; color: var(--text-color);
+        }
+        .quick-mark-float-pill.show { display: inline-flex; }
+
+        /* Popover chỉnh sửa note của mark đã tạo */
+        .hl-note-popover {
+            position: absolute; z-index: 999999; width: 295px; max-width: calc(100vw - 24px);
+            background: var(--panel-bg); color: var(--text-color); border-radius: 14px;
+            padding: 12px; border: 1.5px solid var(--panel-border);
+            box-shadow: var(--shadow-lg); display: none; text-align: left;
+            animation: transPopFade 0.16s ease;
+        }
+        .hl-note-popover-head {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            font-size: 12px; font-weight: 800; margin-bottom: 8px; color: var(--accent-color);
+        }
+        .hl-note-snippet {
+            font-size: 12px; font-style: italic; color: var(--text-muted);
+            background: rgba(148, 163, 184, 0.1); padding: 5px 8px; border-radius: 8px;
+            margin-bottom: 8px; max-height: 54px; overflow: hidden; word-break: break-word;
+        }
+
+        /* Màn hình Kết quả: Callout note trong card & Bảng Tổng hợp Ghi chú */
+        .review-note-callout {
+            margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+            background: rgba(245, 158, 11, 0.1); border-left: 3.5px solid #f59e0b;
+            font-size: 13px; line-height: 1.5; color: var(--text-color); text-align: left;
+        }
+        .result-notes-summary {
+            margin: 22px 0 8px; padding: 18px 20px; border-radius: 18px;
+            background: rgba(148, 163, 184, 0.05); border: 1.5px solid var(--panel-border);
+            text-align: left;
+        }
+        .result-notes-head {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .result-notes-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;
+        }
+        .result-note-card {
+            padding: 12px 14px; border-radius: 14px; background: var(--panel-bg);
+            border: 1px solid var(--panel-border); box-shadow: var(--shadow-sm);
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .result-note-card-top {
+            display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+            font-size: 11.5px; font-weight: 800;
+        }
+        .result-note-loc {
+            color: var(--accent-color); background: var(--accent-light);
+            padding: 2px 8px; border-radius: 99px;
+        }
+        .result-note-style { color: var(--text-muted); font-size: 11px; font-weight: 700; }
+        .result-note-excerpt { font-size: 13.5px; line-height: 1.55; word-break: break-word; }
+        .result-note-usertext {
+            font-size: 12.5px; padding: 7px 10px; border-radius: 8px;
+            background: rgba(245, 158, 11, 0.1); border-left: 3px solid #f59e0b;
+            white-space: pre-wrap; word-break: break-word;
+        }
+        .result-note-jump {
+            align-self: flex-start; background: transparent; border: 1px solid var(--panel-border);
+            border-radius: 8px; padding: 4px 10px; font-size: 11.5px; font-weight: 700;
+            color: var(--accent-color); cursor: pointer; font-family: inherit;
+        }
+        .result-note-jump:hover { background: var(--accent-light); border-color: var(--accent-color); }
+        .review-card-pulse {
+            box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.45) !important;
+        }
+
+        @media (max-width: 899px) {
+            .quiz-marker-bar { padding: 8px 10px; gap: 8px; border-radius: 14px; }
+            .marker-pen-btn { padding: 5px 8px; font-size: 11.5px; }
+            .marker-color-dot { width: 20px; height: 20px; }
+            .quick-mark-float-pill { bottom: 14px; left: 12px; padding: 6px 10px; font-size: 11.5px; }
+            .result-notes-summary { padding: 14px 12px; }
+            .result-notes-grid { grid-template-columns: 1fr; }
+        }
+
 
         /* === HIỆU ỨNG TRƯỢT & ANIMATION MỚI === */
         @keyframes slideInUp {
@@ -1917,6 +2211,31 @@
         .trans-pop-loading {
             display: inline-flex; align-items: center; gap: 6px; color: #94a3b8; font-size: 12px;
         }
+        /* Thanh công cụ Bút nhớ tích hợp trong Popover khi bôi đen lúc làm bài */
+        .trans-pop-marker-bar {
+            display: none; flex-direction: column; gap: 7px;
+            padding-bottom: 8px; margin-bottom: 8px;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+        }
+        .trans-pop-marker-row {
+            display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+        }
+        .pop-pen-mini-btn {
+            border: 1px solid rgba(148, 163, 184, 0.35); background: transparent;
+            color: inherit; border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 700;
+            cursor: pointer; font-family: inherit; transition: all 0.12s ease;
+        }
+        .pop-pen-mini-btn.active {
+            background: var(--accent-color, #2563eb); color: #fff; border-color: var(--accent-color, #2563eb);
+        }
+        .pop-note-inline-wrap {
+            display: none; flex-direction: column; gap: 6px; margin-top: 2px;
+        }
+        .pop-note-inline-wrap textarea {
+            width: 100%; min-height: 50px; border-radius: 8px; padding: 6px 8px;
+            border: 1px solid rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.06);
+            color: inherit; font-family: inherit; font-size: 12px; resize: vertical; outline: none;
+        }
 
         /* Bảng Dịch Google Nổi Mini (Floating Widget) */
         .trans-floating-widget {
@@ -2627,12 +2946,65 @@
     </div>
 
     <div class="container quiz-container-box view-animated" id="quiz-screen" style="display: none;">
-        <div class="quiz-top-bar" style="margin-bottom: 24px; border:none; background:transparent; padding:0;">
+        <div class="quiz-top-bar" style="margin-bottom: 14px; border:none; background:transparent; padding:0;">
             <h2 id="quiz-header-title" style="margin:0; font-size: 1.6rem; font-weight:800; color:var(--text-color);">Làm Bài Thi</h2>
             <button type="button" id="split-view-toggle-btn" class="split-view-toggle-btn" style="display:none;" onclick="toggleQuizSplitView()" title="Chuyển đổi bố cục đọc hiểu hai cột trên máy tính">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
                 <span>Chia đôi màn hình</span>
             </button>
+        </div>
+
+        <!-- Thanh công cụ Bút nhớ & Ghi chú khi làm bài -->
+        <div class="quiz-marker-bar" id="quiz-marker-bar" role="toolbar" aria-label="Công cụ bút nhớ và ghi chú">
+            <div class="marker-group" aria-label="Loại bút">
+                <span class="marker-group-label">Bút:</span>
+                <button type="button" class="marker-pen-btn active" data-pen="highlight" onclick="setMarkerPen('highlight')" title="Bút dạ quang tô nền chữ">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+                    <span>Dạ quang</span>
+                </button>
+                <button type="button" class="marker-pen-btn" data-pen="underline" onclick="setMarkerPen('underline')" title="Bút gạch chân nét thẳng">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+                    <span>Gạch chân</span>
+                </button>
+                <button type="button" class="marker-pen-btn" data-pen="wavy" onclick="setMarkerPen('wavy')" title="Bút gạch chân lượn sóng">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M8 4v6a4 4 0 0 0 8 0V4"/></svg>
+                    <span>Gợn sóng</span>
+                </button>
+                <button type="button" class="marker-pen-btn" data-pen="strike" onclick="setMarkerPen('strike')" title="Bút gạch ngang loại trừ đáp án">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
+                    <span>Gạch bỏ</span>
+                </button>
+                <button type="button" class="marker-pen-btn eraser-btn" data-pen="eraser" onclick="setMarkerPen('eraser')" title="Bấm hoặc quét lên chữ đã đánh dấu để xóa">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                    <span>Tẩy</span>
+                </button>
+            </div>
+            <div class="marker-group" aria-label="Màu bút">
+                <span class="marker-group-label">Màu:</span>
+                <button type="button" class="marker-color-dot active" data-color="yellow" onclick="setMarkerColor('yellow')" title="Màu vàng" aria-label="Màu vàng"></button>
+                <button type="button" class="marker-color-dot" data-color="green" onclick="setMarkerColor('green')" title="Màu xanh lá" aria-label="Màu xanh lá"></button>
+                <button type="button" class="marker-color-dot" data-color="blue" onclick="setMarkerColor('blue')" title="Màu xanh dương" aria-label="Màu xanh dương"></button>
+                <button type="button" class="marker-color-dot" data-color="pink" onclick="setMarkerColor('pink')" title="Màu hồng" aria-label="Màu hồng"></button>
+                <button type="button" class="marker-color-dot" data-color="purple" onclick="setMarkerColor('purple')" title="Màu tím" aria-label="Màu tím"></button>
+                <button type="button" class="marker-color-dot" data-color="orange" onclick="setMarkerColor('orange')" title="Màu cam" aria-label="Màu cam"></button>
+            </div>
+            <div class="marker-group">
+                <button type="button" id="marker-quick-mode-btn" class="marker-quick-btn" onclick="toggleQuickMarkMode()" title="Bật để bôi đen là tô ngay không hiện popup Google Dịch">
+                    <span id="marker-quick-dot">○</span>
+                    <span id="marker-quick-label">Tô nhanh: Tắt</span>
+                </button>
+                <button type="button" id="marker-live-list-btn" class="marker-action-btn" onclick="toggleMarkerLiveDrawer()" title="Xem danh sách các đoạn đã đánh dấu và ghi chú">
+                    <span>Đã note</span>
+                    <span class="marker-count-pill" id="marker-total-badge">0</span>
+                </button>
+                <button type="button" class="marker-action-btn danger" onclick="clearAllQuizAnnotations()" title="Xóa toàn bộ đánh dấu và ghi chú trong bài làm hiện tại">Xóa hết</button>
+            </div>
+        </div>
+        <div id="marker-live-drawer" class="marker-live-drawer" style="display:none;"></div>
+        <div id="quick-mark-float-pill" class="quick-mark-float-pill">
+            <span id="quick-mark-float-info">Đang bật Tô nhanh</span>
+            <button type="button" class="pop-pen-mini-btn" onclick="cycleQuickMarkerColor()" title="Đổi màu nhanh">Đổi màu</button>
+            <button type="button" class="pop-pen-mini-btn" onclick="toggleQuickMarkMode(false)" title="Tắt chế độ Tô nhanh">Tắt</button>
         </div>
 
         <div class="quiz-layout-wrapper">
@@ -2728,13 +3100,16 @@
             </button>
         </div>
 
+        <!-- Tổng hợp Bút nhớ & Ghi chú sau khi nộp bài -->
+        <div id="result-notes-summary" class="result-notes-summary" style="display:none;"></div>
+
         <div style="text-align: left; margin-top: 28px;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--panel-border); padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                 <h3 style="color: var(--text-color); margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                     Chi Tiết Đáp Án & Soát Lỗi:
                 </h3>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <div id="review-filter-bar" style="display: flex; gap: 6px; flex-wrap: wrap;">
                     <button class="review-filter-btn active" onclick="filterReviewCards('all', this)">Tất cả</button>
                     <button class="review-filter-btn" onclick="filterReviewCards('incorrect', this)">Chỉ câu sai</button>
                     <button class="review-filter-btn" onclick="filterReviewCards('correct', this)">Chỉ câu đúng</button>
@@ -4942,6 +5317,8 @@ function hexToRgba(hex, alpha) {
             if(timerInterval) clearInterval(timerInterval);
             if(typeof applyQuizBgPause === 'function') applyQuizBgPause(false);
             if(typeof disconnectQuizFocusObserver === 'function') disconnectQuizFocusObserver();
+            if(typeof closeHlNotePopover === 'function') closeHlNotePopover();
+            let qFloat = document.getElementById('quick-mark-float-pill'); if(qFloat) qFloat.classList.remove('show');
             document.getElementById('manage-screen').style.display = 'block';
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'none';
@@ -4955,6 +5332,8 @@ function hexToRgba(hex, alpha) {
             if(timerInterval) clearInterval(timerInterval);
             if(typeof applyQuizBgPause === 'function') applyQuizBgPause(false);
             if(typeof disconnectQuizFocusObserver === 'function') disconnectQuizFocusObserver();
+            if(typeof closeHlNotePopover === 'function') closeHlNotePopover();
+            let qFloat = document.getElementById('quick-mark-float-pill'); if(qFloat) qFloat.classList.remove('show');
             document.getElementById('setup-screen').style.display = 'block';
             document.getElementById('quiz-screen').style.display = 'none';
             document.getElementById('result-screen').style.display = 'none';
@@ -5233,23 +5612,1057 @@ function hexToRgba(hex, alpha) {
         function isNewSection(list, i) {
             return !!(list[i] && list[i].sectionTitle && (i === 0 || list[i - 1].section !== list[i].section));
         }
-        function sectionPassageHtml(q, allowStickyPin = false) {
+        function sectionPassageHtml(q, allowStickyPin = false, extraOpts = null) {
             if (!q || !q.sectionPassage) return '';
             let pinCls = allowStickyPin ? ' pinned-top' : '';
             let pinBtn = allowStickyPin ? `<button type="button" class="passage-pin-btn" onclick="togglePassagePin(this)" title="Bấm để bỏ ghim đoạn văn">Đang ghim</button>` : '';
-            return `<div class="passage-box${pinCls}">
+            let secIdx = (extraOpts && extraOpts.secIdx !== undefined) ? extraOpts.secIdx : (q.section !== undefined ? q.section : 0);
+            let zoneAttr = (extraOpts && extraOpts.quizZoneKey) ? ` data-hl-zone="${escapeHtml(extraOpts.quizZoneKey)}"` : '';
+            let boxIdAttr = (extraOpts && extraOpts.reviewId) ? ` id="${escapeHtml(extraOpts.reviewId)}"` : '';
+            let noteBtn = '';
+            let noteDrawer = '';
+            if (extraOpts && extraOpts.quizZoneKey) {
+                noteBtn = `<button type="button" class="passage-note-btn" id="sec_note_btn_${secIdx}" onclick="togglePassageNoteDrawer(${secIdx})" title="Ghi chú riêng cho đoạn văn này">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span>Ghi chú</span>
+                </button>`;
+                noteDrawer = `<div class="passage-note-drawer" id="sec_note_drawer_${secIdx}" style="display:none;">
+                    <textarea class="q-note-textarea" id="sec_note_input_${secIdx}" placeholder="Ghi chú nhanh ý chính, từ mới của đoạn văn..." oninput="onPassageNoteInput(${secIdx}, this.value)"></textarea>
+                    <div class="q-note-drawer-foot">
+                        <span>Tự động lưu cùng bài làm</span>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="pop-pen-mini-btn" onclick="clearPassageNote(${secIdx})">Xóa note</button>
+                            <button type="button" class="pop-pen-mini-btn active" onclick="togglePassageNoteDrawer(${secIdx}, false)">Xong</button>
+                        </div>
+                    </div>
+                </div>`;
+            }
+            let bodyHtml = (extraOpts && extraOpts.reviewZoneHtml !== undefined && extraOpts.reviewZoneHtml !== null)
+                ? extraOpts.reviewZoneHtml
+                : richText(q.sectionPassage);
+            let reviewNoteHtml = (extraOpts && extraOpts.passageNote)
+                ? `<div class="review-note-callout"><b>📝 Ghi chú đoạn văn của bạn:</b> ${escapeHtml(extraOpts.passageNote).replace(/\n/g, '<br>')}</div>`
+                : '';
+            return `<div class="passage-box${pinCls}"${boxIdAttr}>
                 <div class="passage-box-header">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                     <span>Đoạn văn / Đề bài:</span>
-                    ${pinBtn}
+                    <div style="margin-left:auto; display:inline-flex; align-items:center; gap:6px;">
+                        ${noteBtn}${pinBtn}
+                    </div>
                 </div>
-                <div class="passage-box-body">${richText(q.sectionPassage)}</div>
+                ${noteDrawer}
+                <div class="passage-box-body"${zoneAttr}>${bodyHtml}</div>
+                ${reviewNoteHtml}
             </div>`;
         }
-        function sectionHeadingHtml(q, allowStickyPin = false) {
+        function sectionHeadingHtml(q, allowStickyPin = false, extraOpts = null) {
             let h = `<div class="section-heading">${richText(formatSectionDisplayTitle(q.sectionTitle))}</div>`;
-            h += sectionPassageHtml(q, allowStickyPin);
+            h += sectionPassageHtml(q, allowStickyPin, extraOpts);
             return h;
+        }
+
+        /* ================= HỆ THỐNG BÚT NHỚ & GHI CHÚ TRONG BÀI THI ================= */
+        const MARKER_PEN_META = {
+            highlight: 'Dạ quang',
+            underline: 'Gạch chân',
+            wavy: 'Gợn sóng',
+            strike: 'Gạch bỏ',
+            eraser: 'Tẩy'
+        };
+        const MARKER_COLOR_META = {
+            yellow: 'Vàng',
+            green: 'Xanh lá',
+            blue: 'Xanh dương',
+            pink: 'Hồng',
+            purple: 'Tím',
+            orange: 'Cam'
+        };
+        const MARKER_COLOR_ORDER = ['yellow', 'green', 'blue', 'pink', 'purple', 'orange'];
+
+        let activeMarkerPen = 'highlight';
+        let activeMarkerColor = 'yellow';
+        let markerQuickMode = false;
+        let quizAnnotations = { highlights: [], qNotes: {}, passageNotes: {}, nextId: 1 };
+        let pendingMarkerSelection = null;
+        let activeEditingHlId = null;
+        let lastResultNotesSnapshot = null;
+        let activeResultNoteFilter = 'all';
+
+        function resetQuizAnnotations(clearResultPanel = true) {
+            quizAnnotations = { highlights: [], qNotes: {}, passageNotes: {}, nextId: 1 };
+            pendingMarkerSelection = null;
+            activeEditingHlId = null;
+            closeHlNotePopover();
+            let liveDrawer = document.getElementById('marker-live-drawer');
+            if (liveDrawer) { liveDrawer.style.display = 'none'; liveDrawer.innerHTML = ''; }
+            if (clearResultPanel) {
+                lastResultNotesSnapshot = null;
+                let resSum = document.getElementById('result-notes-summary');
+                if (resSum) { resSum.style.display = 'none'; resSum.innerHTML = ''; }
+            }
+            syncMarkerToolbarUI();
+            updateMarkerTotalCount();
+        }
+
+        function syncMarkerToolbarUI() {
+            document.querySelectorAll('#quiz-marker-bar .marker-pen-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-pen') === activeMarkerPen);
+            });
+            document.querySelectorAll('#quiz-marker-bar .marker-color-dot').forEach(dot => {
+                dot.classList.toggle('active', dot.getAttribute('data-color') === activeMarkerColor);
+            });
+            document.querySelectorAll('#trans-pop-marker-bar .pop-pen-mini-btn[data-pop-pen]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-pop-pen') === (activeMarkerPen === 'eraser' ? 'highlight' : activeMarkerPen));
+            });
+            let qBtn = document.getElementById('marker-quick-mode-btn');
+            let qDot = document.getElementById('marker-quick-dot');
+            let qLbl = document.getElementById('marker-quick-label');
+            if (qBtn) qBtn.classList.toggle('active', markerQuickMode);
+            if (qDot) qDot.innerText = markerQuickMode ? '●' : '○';
+            if (qLbl) qLbl.innerText = markerQuickMode ? 'Tô nhanh: Bật' : 'Tô nhanh: Tắt';
+
+            let scr = document.getElementById('quiz-screen');
+            if (scr) {
+                scr.classList.toggle('quick-mark-on', markerQuickMode);
+                scr.classList.toggle('eraser-mode-on', activeMarkerPen === 'eraser');
+            }
+            updateQuickMarkFloatPill();
+        }
+
+        function updateQuickMarkFloatPill() {
+            let pill = document.getElementById('quick-mark-float-pill');
+            let info = document.getElementById('quick-mark-float-info');
+            if (!pill) return;
+            let bar = document.getElementById('quiz-marker-bar');
+            let scr = document.getElementById('quiz-screen');
+            let isQuizVisible = quizActive && scr && scr.style.display !== 'none';
+            let barScrolledOut = false;
+            if (bar && isQuizVisible) {
+                let r = bar.getBoundingClientRect();
+                barScrolledOut = r.bottom < 0;
+            }
+            if (isQuizVisible && markerQuickMode && barScrolledOut) {
+                if (info) {
+                    let penName = MARKER_PEN_META[activeMarkerPen] || 'Dạ quang';
+                    let colName = activeMarkerPen === 'eraser' ? 'Bấm nét để xóa' : (MARKER_COLOR_META[activeMarkerColor] || 'Vàng');
+                    info.innerText = `Tô nhanh: ${penName} • ${colName}`;
+                }
+                pill.classList.add('show');
+            } else {
+                pill.classList.remove('show');
+            }
+        }
+
+        if (!window.__markerScrollPillBound) {
+            window.__markerScrollPillBound = true;
+            window.addEventListener('scroll', updateQuickMarkFloatPill, { passive: true });
+        }
+
+        function setMarkerPen(penKey, fromPopover = false) {
+            if (!MARKER_PEN_META[penKey]) return;
+            activeMarkerPen = penKey;
+            syncMarkerToolbarUI();
+            if (!fromPopover && penKey === 'eraser') {
+                showToast('Đã chọn Tẩy: bấm vào chữ đã đánh dấu để xóa');
+            }
+        }
+
+        function setMarkerColor(colorKey) {
+            if (!MARKER_COLOR_META[colorKey]) return;
+            activeMarkerColor = colorKey;
+            if (activeMarkerPen === 'eraser') activeMarkerPen = 'highlight';
+            syncMarkerToolbarUI();
+        }
+
+        function cycleQuickMarkerColor() {
+            let idx = MARKER_COLOR_ORDER.indexOf(activeMarkerColor);
+            let nextColor = MARKER_COLOR_ORDER[(idx + 1) % MARKER_COLOR_ORDER.length];
+            setMarkerColor(nextColor);
+        }
+
+        function toggleQuickMarkMode(forceVal) {
+            markerQuickMode = (typeof forceVal === 'boolean') ? forceVal : !markerQuickMode;
+            if (markerQuickMode && activeMarkerPen === 'eraser') activeMarkerPen = 'highlight';
+            syncMarkerToolbarUI();
+            if (markerQuickMode) {
+                let pop = document.getElementById('translate-quick-popover');
+                if (pop) pop.style.display = 'none';
+                showToast('Đã bật Tô nhanh: bôi đen chữ là đánh dấu ngay!');
+            }
+        }
+
+        function getTotalAnnotationCount() {
+            let hlCount = (quizAnnotations.highlights || []).length;
+            let qnCount = Object.values(quizAnnotations.qNotes || {}).filter(v => String(v || '').trim().length > 0).length;
+            let pnCount = Object.values(quizAnnotations.passageNotes || {}).filter(v => String(v || '').trim().length > 0).length;
+            return hlCount + qnCount + pnCount;
+        }
+
+        function updateMarkerTotalCount() {
+            let badge = document.getElementById('marker-total-badge');
+            if (badge) badge.innerText = String(getTotalAnnotationCount());
+            let drawer = document.getElementById('marker-live-drawer');
+            if (drawer && drawer.style.display !== 'none') {
+                renderMarkerLiveDrawer();
+            }
+        }
+
+        function findZoneElement(zoneKey) {
+            if (!zoneKey) return null;
+            return document.querySelector(`#quiz-container [data-hl-zone="${CSS.escape(zoneKey)}"]`);
+        }
+
+        function collectZoneTextNodes(zoneEl) {
+            let nodes = [];
+            if (!zoneEl) return nodes;
+            let walker = document.createTreeWalker(zoneEl, NodeFilter.SHOW_TEXT, {
+                acceptNode: function(node) {
+                    if (!node.nodeValue || node.nodeValue.length === 0) return NodeFilter.FILTER_REJECT;
+                    let p = node.parentElement;
+                    if (p && p.closest('mjx-container, .MJX_Assistive_MathML, script, style, button, input, svg')) {
+                        return NodeFilter.FILTER_REJECT;
+                    }
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            });
+            let n;
+            while ((n = walker.nextNode())) nodes.push(n);
+            return nodes;
+        }
+
+        function getZonePlainText(zoneEl) {
+            return collectZoneTextNodes(zoneEl).map(n => n.nodeValue).join('');
+        }
+
+        function resolveSelectionToSingleZone(range) {
+            if (!range || range.collapsed) return null;
+            let qc = document.getElementById('quiz-container');
+            if (!qc) return null;
+
+            function getZoneOf(node) {
+                if (!node) return null;
+                let el = node.nodeType === 3 ? node.parentElement : node;
+                if (!el || !qc.contains(el)) return null;
+                return el.closest('[data-hl-zone]');
+            }
+
+            let zStart = getZoneOf(range.startContainer);
+            let zEnd = getZoneOf(range.endContainer);
+            let zoneEl = zStart || zEnd;
+            if (!zoneEl) return null;
+            if (zStart && zEnd && zStart !== zEnd) return null;
+
+            let workRange = range.cloneRange();
+            if (!zStart && zEnd) {
+                let startEl = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
+                let wrap = zEnd.closest('.option-item, .tf-item-row, .question-title, .passage-box');
+                if (!wrap || !startEl || !wrap.contains(startEl)) return null;
+                workRange.setStart(zEnd, 0);
+            } else if (zStart && !zEnd) {
+                let endEl = range.endContainer.nodeType === 3 ? range.endContainer.parentElement : range.endContainer;
+                let wrap = zStart.closest('.option-item, .tf-item-row, .question-title, .passage-box');
+                if (!wrap || !endEl || !wrap.contains(endEl)) return null;
+                workRange.setEnd(zStart, zStart.childNodes.length);
+            }
+
+            let nodes = collectZoneTextNodes(zoneEl);
+            if (!nodes.length) return null;
+
+            function boundaryToCharOffset(container, offset) {
+                let pos = 0;
+                for (let i = 0; i < nodes.length; i++) {
+                    let tn = nodes[i];
+                    if (tn === container) return pos + Math.max(0, Math.min(tn.nodeValue.length, offset));
+                    pos += tn.nodeValue.length;
+                }
+                let bRange = document.createRange();
+                bRange.selectNodeContents(zoneEl);
+                try {
+                    bRange.setEnd(container, offset);
+                } catch(e) {
+                    return 0;
+                }
+                let sum = 0;
+                for (let i = 0; i < nodes.length; i++) {
+                    let tn = nodes[i];
+                    try {
+                        if (bRange.comparePoint(tn, tn.nodeValue.length) <= 0) {
+                            sum += tn.nodeValue.length;
+                        }
+                    } catch(e) {}
+                }
+                return sum;
+            }
+
+            let sOff = boundaryToCharOffset(workRange.startContainer, workRange.startOffset);
+            let eOff = boundaryToCharOffset(workRange.endContainer, workRange.endOffset);
+            if (eOff <= sOff) return null;
+
+            let plain = nodes.map(n => n.nodeValue).join('');
+            let slice = plain.slice(sOff, eOff);
+            let leadTrim = slice.length - slice.trimStart().length;
+            let trailTrim = slice.length - slice.trimEnd().length;
+            sOff += leadTrim;
+            eOff -= trailTrim;
+            if (eOff <= sOff) return null;
+
+            return {
+                zoneEl: zoneEl,
+                zoneKey: zoneEl.getAttribute('data-hl-zone'),
+                startOffset: sOff,
+                endOffset: eOff,
+                text: plain.slice(sOff, eOff)
+            };
+        }
+
+        function unwrapZoneMarks(zoneEl) {
+            if (!zoneEl) return;
+            let marks = zoneEl.querySelectorAll('mark.quiz-hl-mark');
+            marks.forEach(m => {
+                let p = m.parentNode;
+                if (!p) return;
+                while (m.firstChild) p.insertBefore(m.firstChild, m);
+                p.removeChild(m);
+            });
+            zoneEl.normalize();
+        }
+
+        function renderZoneHighlights(zoneEl, zoneKey) {
+            if (!zoneEl) return;
+            unwrapZoneMarks(zoneEl);
+            let list = quizAnnotations.highlights
+                .filter(h => h.zoneKey === zoneKey && h.endOffset > h.startOffset)
+                .sort((a, b) => a.startOffset - b.startOffset);
+            if (!list.length) return;
+
+            let textNodes = collectZoneTextNodes(zoneEl);
+            let hlIdx = 0;
+            let acc = 0;
+
+            for (let i = 0; i < textNodes.length && hlIdx < list.length; i++) {
+                let node = textNodes[i];
+                let nodeStart = acc;
+                let nodeLen = node.nodeValue.length;
+                let nodeEnd = nodeStart + nodeLen;
+                acc = nodeEnd;
+
+                while (hlIdx < list.length && list[hlIdx].endOffset <= nodeStart) hlIdx++;
+                let cursor = node;
+                let cursorGlobalStart = nodeStart;
+
+                while (hlIdx < list.length && list[hlIdx].startOffset < nodeEnd) {
+                    let h = list[hlIdx];
+                    let segStart = Math.max(cursorGlobalStart, h.startOffset);
+                    let segEnd = Math.min(nodeEnd, h.endOffset);
+                    if (segEnd <= segStart) { hlIdx++; continue; }
+
+                    let localStart = segStart - cursorGlobalStart;
+                    let localEnd = segEnd - cursorGlobalStart;
+                    if (localStart > 0) {
+                        cursor = cursor.splitText(localStart);
+                        cursorGlobalStart += localStart;
+                        localEnd -= localStart;
+                    }
+                    let afterNode = null;
+                    if (localEnd < cursor.nodeValue.length) {
+                        afterNode = cursor.splitText(localEnd);
+                    }
+
+                    let mark = document.createElement('mark');
+                    mark.className = 'quiz-hl-mark' + (h.note ? ' has-note' : '');
+                    mark.setAttribute('data-hl-id', String(h.id));
+                    mark.setAttribute('data-pen', h.pen);
+                    mark.setAttribute('data-color', h.color);
+                    if (h.note) mark.title = 'Ghi chú: ' + h.note;
+                    cursor.parentNode.insertBefore(mark, cursor);
+                    mark.appendChild(cursor);
+
+                    if (afterNode) {
+                        cursor = afterNode;
+                        cursorGlobalStart += localEnd;
+                        if (h.endOffset <= nodeEnd) hlIdx++;
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
+
+        function parseZoneKeyMeta(zoneKey) {
+            let mSec = String(zoneKey || '').match(/^sec:(\d+):passage$/);
+            if (mSec) {
+                let secIdx = parseInt(mSec[1], 10);
+                let firstQ = (activeQuizQuestions || []).find(q => (q.section !== undefined ? q.section : 0) === secIdx);
+                let secLbl = firstQ && firstQ.sectionTitle
+                    ? getSectionTabShortLabel(firstQ.sectionTitle, activeQuizQuestions, secIdx)
+                    : String(secIdx + 1);
+                return { kind: 'passage', secIdx: secIdx, qIndex: null, optIndex: null, locLabel: `Đoạn văn (${secLbl})`, jumpId: `rev_sec_${secIdx}` };
+            }
+            let mQ = String(zoneKey || '').match(/^q:(\d+):(title|opt|tf)(?::(\d+))?$/);
+            if (mQ) {
+                let qIndex = parseInt(mQ[1], 10);
+                let part = mQ[2];
+                let optIdx = mQ[3] !== undefined ? parseInt(mQ[3], 10) : null;
+                let q = activeQuizQuestions && activeQuizQuestions[qIndex];
+                let dispNum = getQuestionDisplayNum(activeQuizQuestions, qIndex);
+                let loc = `Câu ${dispNum}`;
+                if (part === 'opt' && optIdx !== null) loc += ` • Đáp án ${String.fromCharCode(65 + optIdx)}`;
+                else if (part === 'tf' && optIdx !== null) loc += ` • Ý ${String.fromCharCode(97 + optIdx)}`;
+                return { kind: part, secIdx: q ? (q.section !== undefined ? q.section : 0) : 0, qIndex: qIndex, optIndex: optIdx, locLabel: loc, jumpId: `rev_q_${qIndex}` };
+            }
+            return { kind: 'other', secIdx: 0, qIndex: null, optIndex: null, locLabel: 'Ghi chú', jumpId: '' };
+        }
+
+        function spliceHighlightInterval(zoneEl, zoneKey, s, e, newRecord) {
+            let plain = zoneEl ? getZonePlainText(zoneEl) : '';
+            let updated = [];
+            let carriedNote = '';
+            quizAnnotations.highlights.forEach(h => {
+                if (h.zoneKey !== zoneKey) { updated.push(h); return; }
+                if (h.endOffset <= s || h.startOffset >= e) {
+                    updated.push(h);
+                    return;
+                }
+                if (newRecord && !newRecord.note && h.startOffset === s && h.endOffset === e && h.note) {
+                    carriedNote = h.note;
+                }
+                if (h.startOffset < s) {
+                    updated.push({
+                        ...h,
+                        endOffset: s,
+                        text: plain ? plain.slice(h.startOffset, s) : h.text
+                    });
+                }
+                if (h.endOffset > e) {
+                    let hasLeft = h.startOffset < s;
+                    updated.push({
+                        ...h,
+                        id: hasLeft ? ('hl_' + (quizAnnotations.nextId++)) : h.id,
+                        note: hasLeft ? '' : h.note,
+                        startOffset: e,
+                        text: plain ? plain.slice(e, h.endOffset) : h.text
+                    });
+                }
+            });
+            if (newRecord) {
+                if (!newRecord.note && carriedNote) newRecord.note = carriedNote;
+                updated.push(newRecord);
+            }
+            quizAnnotations.highlights = updated;
+        }
+
+        function applyQuizHighlight(selInfo, pen, color, noteText = '') {
+            if (!selInfo || !selInfo.zoneEl || !selInfo.zoneKey) return null;
+            let usePen = (pen && pen !== 'eraser') ? pen : 'highlight';
+            let useColor = MARKER_COLOR_META[color] ? color : 'yellow';
+            let meta = parseZoneKeyMeta(selInfo.zoneKey);
+            let rec = {
+                id: 'hl_' + (quizAnnotations.nextId++),
+                zoneKey: selInfo.zoneKey,
+                startOffset: selInfo.startOffset,
+                endOffset: selInfo.endOffset,
+                text: selInfo.text,
+                pen: usePen,
+                color: useColor,
+                note: String(noteText || '').trim(),
+                secIdx: meta.secIdx,
+                qIndex: meta.qIndex,
+                locLabel: meta.locLabel
+            };
+            spliceHighlightInterval(selInfo.zoneEl, selInfo.zoneKey, selInfo.startOffset, selInfo.endOffset, rec);
+            renderZoneHighlights(selInfo.zoneEl, selInfo.zoneKey);
+            updateMarkerTotalCount();
+            saveSession();
+            return rec;
+        }
+
+        function eraseQuizHighlightRange(selInfo) {
+            if (!selInfo || !selInfo.zoneEl || !selInfo.zoneKey) return;
+            spliceHighlightInterval(selInfo.zoneEl, selInfo.zoneKey, selInfo.startOffset, selInfo.endOffset, null);
+            renderZoneHighlights(selInfo.zoneEl, selInfo.zoneKey);
+            updateMarkerTotalCount();
+            saveSession();
+        }
+
+        function findHighlightById(hlId) {
+            return quizAnnotations.highlights.find(h => String(h.id) === String(hlId)) || null;
+        }
+
+        function removeHighlightById(hlId) {
+            let item = findHighlightById(hlId);
+            if (!item) return;
+            quizAnnotations.highlights = quizAnnotations.highlights.filter(h => String(h.id) !== String(hlId));
+            let zoneEl = findZoneElement(item.zoneKey);
+            if (zoneEl) renderZoneHighlights(zoneEl, item.zoneKey);
+            if (String(activeEditingHlId) === String(hlId)) closeHlNotePopover();
+            updateMarkerTotalCount();
+            saveSession();
+        }
+
+        function toggleQuestionNoteDrawer(qIndex, forceOpen) {
+            let drawer = document.getElementById(`q_note_drawer_${qIndex}`);
+            if (!drawer) return;
+            let show = (typeof forceOpen === 'boolean') ? forceOpen : (drawer.style.display === 'none' || !drawer.style.display);
+            drawer.style.display = show ? 'block' : 'none';
+            if (show) {
+                let inp = document.getElementById(`q_note_input_${qIndex}`);
+                if (inp) setTimeout(() => inp.focus(), 20);
+            }
+        }
+
+        function onQuestionNoteInput(qIndex, val) {
+            let txt = String(val || '');
+            if (txt.trim()) quizAnnotations.qNotes[qIndex] = txt;
+            else delete quizAnnotations.qNotes[qIndex];
+            let btn = document.getElementById(`q_note_btn_${qIndex}`);
+            if (btn) btn.classList.toggle('has-note', !!txt.trim());
+            updateMarkerTotalCount();
+            saveSession();
+        }
+
+        function clearQuestionNote(qIndex) {
+            delete quizAnnotations.qNotes[qIndex];
+            let inp = document.getElementById(`q_note_input_${qIndex}`);
+            if (inp) inp.value = '';
+            let btn = document.getElementById(`q_note_btn_${qIndex}`);
+            if (btn) btn.classList.remove('has-note');
+            toggleQuestionNoteDrawer(qIndex, false);
+            updateMarkerTotalCount();
+            saveSession();
+        }
+
+        function togglePassageNoteDrawer(secIdx, forceOpen) {
+            let drawer = document.getElementById(`sec_note_drawer_${secIdx}`);
+            if (!drawer) return;
+            let show = (typeof forceOpen === 'boolean') ? forceOpen : (drawer.style.display === 'none' || !drawer.style.display);
+            drawer.style.display = show ? 'block' : 'none';
+            if (show) {
+                let inp = document.getElementById(`sec_note_input_${secIdx}`);
+                if (inp) setTimeout(() => inp.focus(), 20);
+            }
+        }
+
+        function onPassageNoteInput(secIdx, val) {
+            let txt = String(val || '');
+            if (txt.trim()) quizAnnotations.passageNotes[secIdx] = txt;
+            else delete quizAnnotations.passageNotes[secIdx];
+            let btn = document.getElementById(`sec_note_btn_${secIdx}`);
+            if (btn) btn.classList.toggle('has-note', !!txt.trim());
+            updateMarkerTotalCount();
+            saveSession();
+        }
+
+        function clearPassageNote(secIdx) {
+            delete quizAnnotations.passageNotes[secIdx];
+            let inp = document.getElementById(`sec_note_input_${secIdx}`);
+            if (inp) inp.value = '';
+            let btn = document.getElementById(`sec_note_btn_${secIdx}`);
+            if (btn) btn.classList.remove('has-note');
+            togglePassageNoteDrawer(secIdx, false);
+            updateMarkerTotalCount();
+            saveSession();
+        }
+
+        function restoreAnnotationsInQuizDOM(savedAnn) {
+            if (!savedAnn || typeof savedAnn !== 'object') return;
+            quizAnnotations = {
+                highlights: Array.isArray(savedAnn.highlights) ? savedAnn.highlights : [],
+                qNotes: savedAnn.qNotes && typeof savedAnn.qNotes === 'object' ? savedAnn.qNotes : {},
+                passageNotes: savedAnn.passageNotes && typeof savedAnn.passageNotes === 'object' ? savedAnn.passageNotes : {},
+                nextId: savedAnn.nextId || 1
+            };
+            let zonesTouched = new Set();
+            quizAnnotations.highlights.forEach(h => { if (h && h.zoneKey) zonesTouched.add(h.zoneKey); });
+            zonesTouched.forEach(zk => {
+                let zEl = findZoneElement(zk);
+                if (zEl) renderZoneHighlights(zEl, zk);
+            });
+            Object.keys(quizAnnotations.qNotes).forEach(qIdx => {
+                let txt = quizAnnotations.qNotes[qIdx];
+                if (!String(txt || '').trim()) return;
+                let inp = document.getElementById(`q_note_input_${qIdx}`);
+                let btn = document.getElementById(`q_note_btn_${qIdx}`);
+                if (inp) inp.value = txt;
+                if (btn) btn.classList.add('has-note');
+            });
+            Object.keys(quizAnnotations.passageNotes).forEach(secIdx => {
+                let txt = quizAnnotations.passageNotes[secIdx];
+                if (!String(txt || '').trim()) return;
+                let inp = document.getElementById(`sec_note_input_${secIdx}`);
+                let btn = document.getElementById(`sec_note_btn_${secIdx}`);
+                if (inp) inp.value = txt;
+                if (btn) btn.classList.add('has-note');
+            });
+            updateMarkerTotalCount();
+        }
+
+        function clearAllQuizAnnotations() {
+            if (getTotalAnnotationCount() === 0) {
+                showToast('Chưa có đánh dấu hay ghi chú nào để xóa.');
+                return;
+            }
+            if (!confirm('Xóa toàn bộ các đoạn đã tô bút nhớ và ghi chú trong bài làm hiện tại?')) return;
+            let zones = new Set(quizAnnotations.highlights.map(h => h.zoneKey));
+            Object.keys(quizAnnotations.qNotes).forEach(qIdx => {
+                let inp = document.getElementById(`q_note_input_${qIdx}`);
+                let btn = document.getElementById(`q_note_btn_${qIdx}`);
+                let dr = document.getElementById(`q_note_drawer_${qIdx}`);
+                if (inp) inp.value = '';
+                if (btn) btn.classList.remove('has-note');
+                if (dr) dr.style.display = 'none';
+            });
+            Object.keys(quizAnnotations.passageNotes).forEach(secIdx => {
+                let inp = document.getElementById(`sec_note_input_${secIdx}`);
+                let btn = document.getElementById(`sec_note_btn_${secIdx}`);
+                let dr = document.getElementById(`sec_note_drawer_${secIdx}`);
+                if (inp) inp.value = '';
+                if (btn) btn.classList.remove('has-note');
+                if (dr) dr.style.display = 'none';
+            });
+            quizAnnotations = { highlights: [], qNotes: {}, passageNotes: {}, nextId: 1 };
+            zones.forEach(zk => {
+                let el = findZoneElement(zk);
+                if (el) unwrapZoneMarks(el);
+            });
+            closeHlNotePopover();
+            updateMarkerTotalCount();
+            saveSession();
+            showToast('Đã xóa sạch toàn bộ bút nhớ và ghi chú.');
+        }
+
+        function toggleMarkerLiveDrawer() {
+            let dr = document.getElementById('marker-live-drawer');
+            if (!dr) return;
+            if (dr.style.display === 'none' || !dr.style.display) {
+                renderMarkerLiveDrawer();
+                dr.style.display = 'block';
+            } else {
+                dr.style.display = 'none';
+            }
+        }
+
+        function renderMarkerLiveDrawer() {
+            let dr = document.getElementById('marker-live-drawer');
+            if (!dr) return;
+            let items = buildUnifiedAnnotationItems();
+            if (!items.length) {
+                dr.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:13px; color:var(--text-muted);">Chưa có đánh dấu hay ghi chú nào. Hãy bôi đen chữ hoặc bấm nút <b>Note</b> cạnh câu hỏi.</span><button type="button" class="pop-pen-mini-btn" onclick="toggleMarkerLiveDrawer()">Đóng</button></div>`;
+                return;
+            }
+            let listHtml = items.map(it => {
+                let excerptHtml = it.snippet
+                    ? `<mark class="quiz-hl-mark" data-pen="${escapeHtml(it.pen)}" data-color="${escapeHtml(it.color)}">${escapeHtml(it.snippet)}</mark>`
+                    : '';
+                let noteLine = it.note ? `<div style="margin-top:4px; color:#d97706; font-weight:600;">📝 ${escapeHtml(it.note)}</div>` : '';
+                let actionBtns = it.hlId
+                    ? `<div style="display:flex; gap:4px; flex-shrink:0;">
+                        <button type="button" class="pop-pen-mini-btn" onclick="jumpToQuizHighlight('${escapeHtml(it.hlId)}')">Đến</button>
+                        <button type="button" class="pop-pen-mini-btn" style="color:#ef4444;" onclick="removeHighlightById('${escapeHtml(it.hlId)}')">Xóa</button>
+                      </div>`
+                    : (it.qIndex !== null
+                        ? `<button type="button" class="pop-pen-mini-btn" onclick="focusAndScrollQuizQuestion(${it.qIndex}); toggleQuestionNoteDrawer(${it.qIndex}, true);">Mở</button>`
+                        : `<button type="button" class="pop-pen-mini-btn" onclick="jumpToQuizPassageNote(${it.secIdx})">Mở</button>`);
+                return `<div class="marker-live-item">
+                    <div style="min-width:0; flex:1;">
+                        <div style="font-size:11px; font-weight:800; color:var(--accent-color); margin-bottom:2px;">${escapeHtml(it.locLabel)} • ${escapeHtml(it.styleLabel)}</div>
+                        ${excerptHtml}${noteLine}
+                    </div>
+                    ${actionBtns}
+                </div>`;
+            }).join('');
+            dr.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;">
+                <b style="font-size:13px;">Danh sách đang note (${items.length})</b>
+                <button type="button" class="pop-pen-mini-btn" onclick="toggleMarkerLiveDrawer()">Thu gọn</button>
+            </div><div class="marker-live-list">${listHtml}</div>`;
+        }
+
+        function jumpToQuizHighlight(hlId) {
+            let item = findHighlightById(hlId);
+            if (!item) return;
+            let meta = parseZoneKeyMeta(item.zoneKey);
+            if (typeof activeQuizSectionTab !== 'undefined' && activeQuizSectionTab !== 'all' && String(meta.secIdx) !== activeQuizSectionTab) {
+                switchQuizSectionTab(String(meta.secIdx), false);
+            }
+            let zEl = findZoneElement(item.zoneKey);
+            let markEl = zEl ? zEl.querySelector(`mark.quiz-hl-mark[data-hl-id="${CSS.escape(hlId)}"]`) : null;
+            if (markEl) {
+                try { markEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e) { markEl.scrollIntoView(); }
+                setTimeout(() => openHlNotePopoverForMark(hlId, markEl), 180);
+            }
+        }
+
+        function jumpToQuizPassageNote(secIdx) {
+            if (typeof activeQuizSectionTab !== 'undefined' && activeQuizSectionTab !== 'all' && String(secIdx) !== activeQuizSectionTab) {
+                switchQuizSectionTab(String(secIdx), false);
+            }
+            togglePassageNoteDrawer(secIdx, true);
+            let dr = document.getElementById(`sec_note_drawer_${secIdx}`);
+            if (dr) { try { dr.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e) {} }
+        }
+
+        function openHlNotePopoverForMark(hlId, anchorEl) {
+            let item = findHighlightById(hlId);
+            let pop = document.getElementById('hl-note-popover');
+            if (!item || !pop || !anchorEl) return;
+            activeEditingHlId = hlId;
+
+            let transPop = document.getElementById('translate-quick-popover');
+            if (transPop) transPop.style.display = 'none';
+
+            let snip = document.getElementById('hl-pop-snippet');
+            let txtArea = document.getElementById('hl-pop-textarea');
+            let badge = document.getElementById('hl-pop-badge');
+            if (badge) badge.innerText = `${item.locLabel || 'Bút nhớ'} • ${MARKER_PEN_META[item.pen] || 'Dạ quang'}`;
+            if (snip) snip.innerText = item.text.length > 90 ? item.text.slice(0, 90) + '...' : item.text;
+            if (txtArea) txtArea.value = item.note || '';
+
+            document.querySelectorAll('#hl-note-popover [data-hl-edit-pen]').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-hl-edit-pen') === item.pen);
+            });
+            document.querySelectorAll('#hl-note-popover [data-hl-edit-color]').forEach(d => {
+                d.classList.toggle('active', d.getAttribute('data-hl-edit-color') === item.color);
+            });
+
+            pop.style.display = 'block';
+            let rect = anchorEl.getBoundingClientRect();
+            let popW = pop.offsetWidth || 295;
+            let popH = pop.offsetHeight || 235;
+            let left = rect.left + window.scrollX + (rect.width / 2) - (popW / 2);
+            left = Math.max(10, Math.min(window.innerWidth - popW - 10, left));
+            let top = rect.bottom + window.scrollY + 8;
+            if (rect.bottom + popH + 14 > window.innerHeight && rect.top > popH + 14) {
+                top = rect.top + window.scrollY - popH - 8;
+            }
+            pop.style.left = `${left}px`;
+            pop.style.top = `${top}px`;
+        }
+
+        function closeHlNotePopover() {
+            let pop = document.getElementById('hl-note-popover');
+            if (pop) pop.style.display = 'none';
+            activeEditingHlId = null;
+        }
+
+        function updateActiveHlMeta(field, val) {
+            if (!activeEditingHlId) return;
+            let item = findHighlightById(activeEditingHlId);
+            if (!item) return;
+            if (field === 'pen' && MARKER_PEN_META[val] && val !== 'eraser') item.pen = val;
+            if (field === 'color' && MARKER_COLOR_META[val]) item.color = val;
+            let zEl = findZoneElement(item.zoneKey);
+            if (zEl) renderZoneHighlights(zEl, item.zoneKey);
+            document.querySelectorAll('#hl-note-popover [data-hl-edit-pen]').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-hl-edit-pen') === item.pen);
+            });
+            document.querySelectorAll('#hl-note-popover [data-hl-edit-color]').forEach(d => {
+                d.classList.toggle('active', d.getAttribute('data-hl-edit-color') === item.color);
+            });
+            let badge = document.getElementById('hl-pop-badge');
+            if (badge) badge.innerText = `${item.locLabel || 'Bút nhớ'} • ${MARKER_PEN_META[item.pen] || 'Dạ quang'}`;
+            updateMarkerTotalCount();
+            saveSession();
+        }
+
+        function saveActiveHlNoteFromPopover() {
+            if (!activeEditingHlId) return;
+            let item = findHighlightById(activeEditingHlId);
+            if (!item) return;
+            let ta = document.getElementById('hl-pop-textarea');
+            item.note = ta ? ta.value.trim() : '';
+            let zEl = findZoneElement(item.zoneKey);
+            if (zEl) renderZoneHighlights(zEl, item.zoneKey);
+            updateMarkerTotalCount();
+            saveSession();
+            closeHlNotePopover();
+            showToast(item.note ? 'Đã lưu ghi chú cho phần đánh dấu.' : 'Đã cập nhật phần đánh dấu.');
+        }
+
+        function deleteActiveHlFromPopover() {
+            if (!activeEditingHlId) return;
+            removeHighlightById(activeEditingHlId);
+            showToast('Đã xóa nét bút nhớ.');
+        }
+
+        function translateActiveHlSnippet() {
+            if (!activeEditingHlId) return;
+            let item = findHighlightById(activeEditingHlId);
+            if (!item) return;
+            closeHlNotePopover();
+            openFloatingTranslatorWithText(item.text);
+        }
+
+        function togglePopInlineNoteInput(forceShow) {
+            let wrap = document.getElementById('pop-note-inline-wrap');
+            let inp = document.getElementById('pop-note-inline-input');
+            if (!wrap) return;
+            let show = (typeof forceShow === 'boolean') ? forceShow : (wrap.style.display === 'none' || !wrap.style.display);
+            wrap.style.display = show ? 'flex' : 'none';
+            if (show && inp) {
+                inp.value = '';
+                setTimeout(() => inp.focus(), 20);
+            }
+        }
+
+        function applyPendingSelectionMark(colorKey) {
+            if (!pendingMarkerSelection) return;
+            if (colorKey) setMarkerColor(colorKey);
+            let usePen = activeMarkerPen === 'eraser' ? 'highlight' : activeMarkerPen;
+            applyQuizHighlight(pendingMarkerSelection, usePen, colorKey || activeMarkerColor, '');
+            let sel = window.getSelection();
+            if (sel) sel.removeAllRanges();
+            pendingMarkerSelection = null;
+            let pop = document.getElementById('translate-quick-popover');
+            if (pop) pop.style.display = 'none';
+        }
+
+        function savePendingSelectionWithNote() {
+            if (!pendingMarkerSelection) return;
+            let inp = document.getElementById('pop-note-inline-input');
+            let noteText = inp ? inp.value.trim() : '';
+            let usePen = activeMarkerPen === 'eraser' ? 'highlight' : activeMarkerPen;
+            applyQuizHighlight(pendingMarkerSelection, usePen, activeMarkerColor, noteText);
+            let sel = window.getSelection();
+            if (sel) sel.removeAllRanges();
+            pendingMarkerSelection = null;
+            togglePopInlineNoteInput(false);
+            let pop = document.getElementById('translate-quick-popover');
+            if (pop) pop.style.display = 'none';
+            showToast(noteText ? 'Đã lưu đánh dấu kèm ghi chú!' : 'Đã đánh dấu đoạn văn bản!');
+        }
+
+        function erasePendingSelectionMarks() {
+            if (!pendingMarkerSelection) return;
+            eraseQuizHighlightRange(pendingMarkerSelection);
+            let sel = window.getSelection();
+            if (sel) sel.removeAllRanges();
+            pendingMarkerSelection = null;
+            let pop = document.getElementById('translate-quick-popover');
+            if (pop) pop.style.display = 'none';
+            showToast('Đã xóa đánh dấu trên vùng chọn.');
+        }
+
+        function buildUnifiedAnnotationItems(annSource = quizAnnotations) {
+            let items = [];
+            let secOrder = {};
+            (activeQuizQuestions || []).forEach((q, qIdx) => {
+                let sk = q.section !== undefined ? q.section : 0;
+                if (!(sk in secOrder)) secOrder[sk] = Object.keys(secOrder).length;
+            });
+
+            let pNotes = annSource.passageNotes || {};
+            Object.keys(pNotes).forEach(skStr => {
+                let note = String(pNotes[skStr] || '').trim();
+                if (!note) return;
+                let sk = parseInt(skStr, 10);
+                let firstQ = (activeQuizQuestions || []).find(q => (q.section !== undefined ? q.section : 0) === sk);
+                let secLbl = firstQ && firstQ.sectionTitle
+                    ? getSectionTabShortLabel(firstQ.sectionTitle, activeQuizQuestions, sk)
+                    : String(sk + 1);
+                items.push({
+                    hlId: null,
+                    secIdx: sk,
+                    qIndex: null,
+                    sortTuple: [secOrder[sk] !== undefined ? secOrder[sk] : 999, -1, 0],
+                    locLabel: `Đoạn văn (${secLbl})`,
+                    styleLabel: 'Ghi chú đoạn văn',
+                    pen: 'note',
+                    color: 'amber',
+                    snippet: '',
+                    note: note,
+                    jumpId: `rev_sec_${sk}`
+                });
+            });
+
+            (annSource.highlights || []).forEach(h => {
+                let meta = parseZoneKeyMeta(h.zoneKey);
+                let sOrd = secOrder[meta.secIdx] !== undefined ? secOrder[meta.secIdx] : 999;
+                let qOrd = meta.qIndex !== null ? meta.qIndex : -1;
+                let partOrd = meta.kind === 'passage' ? 0 : (meta.kind === 'title' ? 1 : (meta.optIndex !== null ? 2 + meta.optIndex : 2));
+                items.push({
+                    hlId: h.id,
+                    secIdx: meta.secIdx,
+                    qIndex: meta.qIndex,
+                    sortTuple: [sOrd, qOrd, partOrd * 100000 + (h.startOffset || 0)],
+                    locLabel: meta.locLabel,
+                    styleLabel: `${MARKER_PEN_META[h.pen] || 'Dạ quang'} • ${MARKER_COLOR_META[h.color] || 'Vàng'}`,
+                    pen: h.pen,
+                    color: h.color,
+                    snippet: h.text,
+                    note: String(h.note || '').trim(),
+                    jumpId: meta.jumpId
+                });
+            });
+
+            let qNotes = annSource.qNotes || {};
+            Object.keys(qNotes).forEach(qIdxStr => {
+                let note = String(qNotes[qIdxStr] || '').trim();
+                if (!note) return;
+                let qIdx = parseInt(qIdxStr, 10);
+                let q = activeQuizQuestions && activeQuizQuestions[qIdx];
+                let sk = q && q.section !== undefined ? q.section : 0;
+                let dispNum = getQuestionDisplayNum(activeQuizQuestions, qIdx);
+                items.push({
+                    hlId: null,
+                    secIdx: sk,
+                    qIndex: qIdx,
+                    sortTuple: [secOrder[sk] !== undefined ? secOrder[sk] : 999, qIdx, 999999],
+                    locLabel: `Câu ${dispNum}`,
+                    styleLabel: 'Ghi chú câu hỏi',
+                    pen: 'note',
+                    color: 'amber',
+                    snippet: '',
+                    note: note,
+                    jumpId: `rev_q_${qIdx}`
+                });
+            });
+
+            items.sort((a, b) => {
+                for (let i = 0; i < 3; i++) {
+                    if (a.sortTuple[i] !== b.sortTuple[i]) return a.sortTuple[i] - b.sortTuple[i];
+                }
+                return 0;
+            });
+            return items;
+        }
+
+        function captureQuizAnnotationsSnapshot() {
+            let zoneHtmlMap = {};
+            document.querySelectorAll('#quiz-container [data-hl-zone]').forEach(el => {
+                if (el.querySelector('mark.quiz-hl-mark')) {
+                    let k = el.getAttribute('data-hl-zone');
+                    if (k) zoneHtmlMap[k] = el.innerHTML;
+                }
+            });
+            let hlNotesByQ = {};
+            (quizAnnotations.highlights || []).forEach(h => {
+                let meta = parseZoneKeyMeta(h.zoneKey);
+                if (meta.qIndex !== null && String(h.note || '').trim()) {
+                    if (!hlNotesByQ[meta.qIndex]) hlNotesByQ[meta.qIndex] = [];
+                    hlNotesByQ[meta.qIndex].push({ text: h.text, note: h.note.trim(), locLabel: meta.locLabel, pen: h.pen, color: h.color });
+                }
+            });
+            return {
+                zoneHtmlMap: zoneHtmlMap,
+                qNotes: Object.assign({}, quizAnnotations.qNotes),
+                passageNotes: Object.assign({}, quizAnnotations.passageNotes),
+                hlNotesByQ: hlNotesByQ,
+                items: buildUnifiedAnnotationItems(quizAnnotations)
+            };
+        }
+
+        function getZoneMarkedHtml(zoneKey, fallbackHtml, zoneHtmlMap) {
+            if (zoneHtmlMap && Object.prototype.hasOwnProperty.call(zoneHtmlMap, zoneKey)) {
+                return zoneHtmlMap[zoneKey];
+            }
+            return fallbackHtml;
+        }
+
+        function renderResultNotesSummary(snapshot) {
+            let box = document.getElementById('result-notes-summary');
+            if (!box) return;
+            lastResultNotesSnapshot = snapshot;
+            activeResultNoteFilter = 'all';
+
+            let items = (snapshot && Array.isArray(snapshot.items)) ? snapshot.items : [];
+            if (!items.length) {
+                box.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--text-muted);">
+                    <span><b>Bút nhớ & Ghi chú:</b> Bạn chưa tạo đoạn đánh dấu hoặc lời ghi chú nào trong lượt làm bài này.</span>
+                </div>`;
+                box.style.display = 'block';
+                return;
+            }
+
+            let hlCount = items.filter(i => i.pen !== 'note').length;
+            let noteTextCount = items.filter(i => !!i.note).length;
+            let usedColors = MARKER_COLOR_ORDER.filter(c => items.some(i => i.color === c));
+
+            let filterButtonsHtml = `
+                <button type="button" class="review-filter-btn active" data-note-filter="all" onclick="filterResultSummaryNotes('all', this)">Tất cả (${items.length})</button>
+                ${noteTextCount > 0 ? `<button type="button" class="review-filter-btn" data-note-filter="has-note" onclick="filterResultSummaryNotes('has-note', this)">Có ghi chú (${noteTextCount})</button>` : ''}
+                ${usedColors.map(c => `<button type="button" class="review-filter-btn" data-note-filter="color:${c}" onclick="filterResultSummaryNotes('color:${c}', this)" style="display:inline-flex; align-items:center; gap:5px;"><span class="marker-color-dot" data-color="${c}" style="width:12px; height:12px; pointer-events:none;"></span>${MARKER_COLOR_META[c]}</button>`).join('')}
+            `;
+
+            let cardsHtml = items.map(it => {
+                let excerptHtml = it.snippet
+                    ? `<div class="result-note-excerpt"><mark class="quiz-hl-mark" data-pen="${escapeHtml(it.pen)}" data-color="${escapeHtml(it.color)}">${escapeHtml(it.snippet)}</mark></div>`
+                    : '';
+                let userNoteHtml = it.note
+                    ? `<div class="result-note-usertext"><b>📝 Ghi chú:</b> ${escapeHtml(it.note)}</div>`
+                    : '';
+                let jumpBtn = it.jumpId
+                    ? `<button type="button" class="result-note-jump" onclick="jumpToReviewTarget('${escapeHtml(it.jumpId)}')">Xem trong bài ↗</button>`
+                    : '';
+                return `<div class="result-note-card" data-note-color="${escapeHtml(it.color)}" data-has-note="${it.note ? '1' : '0'}">
+                    <div class="result-note-card-top">
+                        <span class="result-note-loc">${escapeHtml(it.locLabel)}</span>
+                        <span class="result-note-style">${escapeHtml(it.styleLabel)}</span>
+                    </div>
+                    ${excerptHtml}
+                    ${userNoteHtml}
+                    ${jumpBtn}
+                </div>`;
+            }).join('');
+
+            box.innerHTML = `
+                <div class="result-notes-head">
+                    <div>
+                        <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--text-color); display:flex; align-items:center; gap:8px;">
+                            <span>Tổng hợp Bút nhớ & Ghi chú của bạn</span>
+                        </h3>
+                        <div style="font-size:12.5px; color:var(--text-muted); margin-top:3px;">
+                            Đã ghi lại <b>${hlCount}</b> đoạn đánh dấu${noteTextCount > 0 ? ` • <b>${noteTextCount}</b> lời ghi chú` : ''} trong bài làm vừa nộp
+                        </div>
+                    </div>
+                    <button type="button" class="marker-action-btn" onclick="copyResultSummaryNotes()">📋 Sao chép tất cả</button>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;">${filterButtonsHtml}</div>
+                <div class="result-notes-grid" id="result-notes-grid">${cardsHtml}</div>
+            `;
+            box.style.display = 'block';
+        }
+
+        function filterResultSummaryNotes(mode, btn) {
+            activeResultNoteFilter = mode || 'all';
+            document.querySelectorAll('#result-notes-summary .review-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('#result-notes-grid .result-note-card').forEach(card => {
+                let show = true;
+                if (activeResultNoteFilter === 'has-note') {
+                    show = card.getAttribute('data-has-note') === '1';
+                } else if (activeResultNoteFilter.startsWith('color:')) {
+                    show = card.getAttribute('data-note-color') === activeResultNoteFilter.slice(6);
+                }
+                card.style.display = show ? 'flex' : 'none';
+            });
+        }
+
+        function jumpToReviewTarget(targetId) {
+            let el = document.getElementById(targetId);
+            if (!el) return;
+            if (el.classList.contains('review-card') && el.style.display === 'none') {
+                let allBtn = document.querySelector('#review-filter-bar .review-filter-btn');
+                filterReviewCards('all', allBtn);
+            }
+            try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e) { el.scrollIntoView(); }
+            el.classList.add('review-card-pulse');
+            setTimeout(() => el.classList.remove('review-card-pulse'), 1600);
+        }
+
+        function copyResultSummaryNotes() {
+            let items = (lastResultNotesSnapshot && lastResultNotesSnapshot.items) ? lastResultNotesSnapshot.items : [];
+            if (!items.length) return;
+            let textOut = items.map((it, idx) => {
+                let parts = [`${idx + 1}. [${it.locLabel} - ${it.styleLabel}]`];
+                if (it.snippet) parts.push(`"${it.snippet}"`);
+                if (it.note) parts.push(`Ghi chú: ${it.note}`);
+                return parts.join('\n   ');
+            }).join('\n\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textOut).then(() => {
+                    showToast('Đã sao chép toàn bộ ghi chú vào bộ nhớ tạm!');
+                }).catch(() => {});
+            }
         }
         function shuffleArray(arr) {
             let a = arr.slice();
@@ -5733,6 +7146,7 @@ function hexToRgba(hex, alpha) {
             activeQuizQuestions = cloned.map(q => buildActiveQuestion(q, shuffleA));
 
             quizMode = 'full'; quizActive = true; quizStartedAt = Date.now();
+            resetQuizAnnotations(true);
             applyQuizBgPause(true);
             renderQuizUI();
             startTimer(currentSet.timeLimit);
@@ -5751,6 +7165,7 @@ function hexToRgba(hex, alpha) {
             activeQuizQuestions = retryQuestions.map(q => buildActiveQuestion(q, true));
 
             quizMode = 'retry'; quizActive = true; quizStartedAt = Date.now();
+            resetQuizAnnotations(true);
             applyQuizBgPause(true);
             renderQuizUI();
             startTimer(0);
@@ -5822,17 +7237,33 @@ function hexToRgba(hex, alpha) {
                 }
                 htmlAll += `<div class="quiz-sec-split-body">`;
                 if(hasPassage) {
-                    htmlAll += `<div class="quiz-sec-passage-col">${sectionPassageHtml(grp.firstQ, true)}</div>`;
+                    htmlAll += `<div class="quiz-sec-passage-col">${sectionPassageHtml(grp.firstQ, true, { quizZoneKey: `sec:${grp.secIdx}:passage`, secIdx: grp.secIdx })}</div>`;
                 }
                 htmlAll += `<div class="quiz-sec-questions-col">`;
 
                 grp.items.forEach(({ q, qIndex }) => {
                     let html = `<div class="question-box" id="q_box_${qIndex}" data-index="${qIndex}">
                         <div class="question-title-wrap">
-                            <div class="question-title">Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. ${richText(q.title)}</div>
-                            <button class="bookmark-btn" onclick="toggleBookmark(this, ${qIndex})" title="Đánh dấu câu cần xem lại">
-                                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                            </button>
+                            <div class="question-title">Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. <span class="q-title-hl-text" data-hl-zone="q:${qIndex}:title">${richText(q.title)}</span></div>
+                            <div class="q-title-actions">
+                                <button type="button" class="q-note-btn" id="q_note_btn_${qIndex}" onclick="toggleQuestionNoteDrawer(${qIndex})" title="Viết ghi chú cho câu hỏi này">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                    <span>Note</span>
+                                </button>
+                                <button class="bookmark-btn" onclick="toggleBookmark(this, ${qIndex})" title="Đánh dấu câu cần xem lại">
+                                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="q-note-drawer" id="q_note_drawer_${qIndex}" style="display:none;">
+                            <textarea class="q-note-textarea" id="q_note_input_${qIndex}" placeholder="Viết ghi chú cho câu này (từ vựng, công thức, lý do chọn/loại)..." oninput="onQuestionNoteInput(${qIndex}, this.value)"></textarea>
+                            <div class="q-note-drawer-foot">
+                                <span>Tự động lưu cùng bài làm</span>
+                                <div style="display:flex; gap:6px;">
+                                    <button type="button" class="pop-pen-mini-btn" onclick="clearQuestionNote(${qIndex})">Xóa note</button>
+                                    <button type="button" class="pop-pen-mini-btn active" onclick="toggleQuestionNoteDrawer(${qIndex}, false)">Xong</button>
+                                </div>
+                            </div>
                         </div>`;
 
                     if(q.isShortAnswer) {
@@ -5854,7 +7285,7 @@ function hexToRgba(hex, alpha) {
 
                             html += `
                                 <div class="tf-item-row">
-                                    <div class="tf-item-text"><b>${letter}.</b> ${richText(cleanText)}</div>
+                                    <div class="tf-item-text"><b>${letter}.</b> <span class="tf-hl-text" data-hl-zone="q:${qIndex}:tf:${oIndex}">${richText(cleanText)}</span></div>
                                     <div class="tf-box-choice">
                                         <label class="tf-square-btn">
                                             <input type="radio" name="tf_${qIndex}_${oIndex}" value="true" onchange="saveDraftAndCheckProgress(${qIndex})">
@@ -5878,7 +7309,7 @@ function hexToRgba(hex, alpha) {
 
                             html += `<label class="option-item">
                                 <input type="radio" name="question_${qIndex}" value="${oIndex}" onchange="saveDraftAndCheckProgress(${qIndex})">
-                                <b>${labelLetter}.</b>&nbsp;${richText(cleanText)}
+                                <b>${labelLetter}.</b>&nbsp;<span class="opt-hl-text" data-hl-zone="q:${qIndex}:opt:${oIndex}">${richText(cleanText)}</span>
                             </label>`;
                         });
                     }
@@ -6058,7 +7489,8 @@ function hexToRgba(hex, alpha) {
             try {
                 localStorage.setItem(SESSION_KEY, JSON.stringify({
                     setId: currentActiveSetId, mode: quizMode, startedAt: quizStartedAt, endTime: quizEndTime,
-                    questions: activeQuizQuestions, answers: collectAnswers(), bookmarks: collectBookmarks(), savedAt: Date.now()
+                    questions: activeQuizQuestions, answers: collectAnswers(), bookmarks: collectBookmarks(),
+                    annotations: quizAnnotations, savedAt: Date.now()
                 }));
             } catch(e) {}
         }
@@ -6106,9 +7538,11 @@ function hexToRgba(hex, alpha) {
             openSet(sess.setId);
             activeQuizQuestions = sess.questions;
             quizMode = sess.mode || 'full'; quizActive = true; quizStartedAt = sess.startedAt || Date.now();
+            resetQuizAnnotations(true);
             applyQuizBgPause(true);
             renderQuizUI();
             restoreAnswers(sess.answers, sess.bookmarks);
+            restoreAnnotationsInQuizDOM(sess.annotations);
             updateNavGridProgress();
             if(sess.endTime) startTimer(0, sess.endTime); else startTimer(0);
             saveSession();
@@ -6122,6 +7556,7 @@ function hexToRgba(hex, alpha) {
             if(!confirm('Thoát bài thi? Bài đang làm sẽ bị hủy.')) return;
             if(timerInterval) clearInterval(timerInterval);
             clearSession();
+            resetQuizAnnotations(true);
             applyQuizBgPause(false);
             disconnectQuizFocusObserver();
             backToSetup();
@@ -6270,10 +7705,11 @@ function hexToRgba(hex, alpha) {
             }
             return false;
         }
-        function reviewCard(color, title, badge, body) {
+        function reviewCard(color, title, badge, body, cardId = '') {
             let status = (color === '#10b981') ? 'correct' : 'incorrect';
+            let idAttr = cardId ? ` id="${escapeHtml(cardId)}"` : '';
             return `
-                <div class="review-card" data-status="${status}" style="background: rgba(150,150,150,0.03); padding: 18px 20px; border-radius: 16px; margin-bottom: 14px; border: 1px solid var(--panel-border); border-left: 5px solid ${color}; transition: all 0.2s ease;">
+                <div class="review-card"${idAttr} data-status="${status}" style="background: rgba(150,150,150,0.03); padding: 18px 20px; border-radius: 16px; margin-bottom: 14px; border: 1px solid var(--panel-border); border-left: 5px solid ${color}; transition: all 0.2s ease;">
                     <div style="font-weight: 700; margin-bottom: 10px; font-size: 15.5px; color: var(--text-color); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
                         <span>${title}</span>
                         ${badge}
@@ -6283,7 +7719,7 @@ function hexToRgba(hex, alpha) {
         }
 
         function filterReviewCards(status, btn) {
-            document.querySelectorAll('.review-filter-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('#review-filter-bar .review-filter-btn').forEach(b => b.classList.remove('active'));
             if(btn) btn.classList.add('active');
             let cards = document.querySelectorAll('#review-container .review-card');
             cards.forEach(c => {
@@ -6296,6 +7732,11 @@ function hexToRgba(hex, alpha) {
         }
 
         function submitQuiz() {
+            let annSnapshot = captureQuizAnnotationsSnapshot();
+            closeHlNotePopover();
+            let transPop = document.getElementById('translate-quick-popover');
+            if(transPop) transPop.style.display = 'none';
+
             if(timerInterval) clearInterval(timerInterval);
             clearSession();
 
@@ -6311,10 +7752,29 @@ function hexToRgba(hex, alpha) {
             questionBoxes.forEach((box, qIndex) => {
                 let q = activeQuizQuestions[qIndex];
                 if(!q) return;
-                let qTitle = `Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. ${richText(q.title)}`;
+                let markedTitleHtml = getZoneMarkedHtml(`q:${qIndex}:title`, richText(q.title), annSnapshot.zoneHtmlMap);
+                let qTitle = `Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. ${markedTitleHtml}`;
                 let isFull = false;
                 let earnedBefore = earned, maxBefore = maxTotal;
-                if(isNewSection(activeQuizQuestions, qIndex)) reviewHTML += sectionHeadingHtml(q);
+                if(isNewSection(activeQuizQuestions, qIndex)) {
+                    let sKey = q.section !== undefined ? q.section : 0;
+                    reviewHTML += sectionHeadingHtml(q, false, {
+                        reviewId: `rev_sec_${sKey}`,
+                        reviewZoneHtml: getZoneMarkedHtml(`sec:${sKey}:passage`, richText(q.sectionPassage || ''), annSnapshot.zoneHtmlMap),
+                        passageNote: annSnapshot.passageNotes[sKey] || ''
+                    });
+                }
+
+                let qNoteCallouts = '';
+                let writtenQNote = annSnapshot.qNotes[qIndex] ? String(annSnapshot.qNotes[qIndex]).trim() : '';
+                if(writtenQNote) {
+                    qNoteCallouts += `<div class="review-note-callout"><b>📝 Ghi chú của bạn:</b> ${escapeHtml(writtenQNote).replace(/\n/g, '<br>')}</div>`;
+                }
+                let inlineQNotes = annSnapshot.hlNotesByQ[qIndex] || [];
+                if(inlineQNotes.length) {
+                    let listNoteHtml = inlineQNotes.map(n => `<div>• <i>"${escapeHtml(n.text)}"</i> → <b>${escapeHtml(n.note)}</b></div>`).join('');
+                    qNoteCallouts += `<div class="review-note-callout"><b>🖍️ Note từ bút nhớ:</b>${listNoteHtml}</div>`;
+                }
 
                 if(q.isShortAnswer) {
                     let el = box.querySelector(`input[name="sa_${qIndex}"]`);
@@ -6326,7 +7786,7 @@ function hexToRgba(hex, alpha) {
                     let badge = isFull ? `<span style="color:#10b981; font-weight:bold;">Đúng (+${fmtNum(sc.sa)}đ)</span>` : `<span style="color:#ef4444; font-weight:bold;">Sai (+0đ)</span>`;
                     reviewHTML += reviewCard(isFull ? '#10b981' : '#ef4444', qTitle, badge, `
                         <div style="font-size: 13.5px; opacity: 0.9; margin-bottom: 4px;">Bạn trả lời: <b>${userAns ? escapeHtml(userAns) : 'Chưa trả lời'}</b></div>
-                        <div style="font-size: 13.5px; color: #10b981;">Đáp án chuẩn: <b>${q.answers.map(a => escapeHtml(a)).join(' hoặc ')}</b></div>`);
+                        <div style="font-size: 13.5px; color: #10b981;">Đáp án chuẩn: <b>${q.answers.map(a => escapeHtml(a)).join(' hoặc ')}</b></div>${qNoteCallouts}`, `rev_q_${qIndex}`);
 
                 } else if(q.isTrueFalse) {
                     let n = q.options.length, k = 0, rows = "";
@@ -6336,10 +7796,11 @@ function hexToRgba(hex, alpha) {
                         let isSubCorrect = (userChoice === (opt.correct ? 'true' : 'false'));
                         if(isSubCorrect) k++;
                         let cleanText = opt.text.replace(/^[*][a-da-d][\.\)]\s*/i, '').replace(/^[a-da-d][\.\)]\s*/i, '');
+                        let markedTfHtml = getZoneMarkedHtml(`q:${qIndex}:tf:${oIdx}`, richText(cleanText), annSnapshot.zoneHtmlMap);
                         let letter = String.fromCharCode(97 + oIdx);
                         let userLabel = userChoice === 'true' ? 'Đúng' : (userChoice === 'false' ? 'Sai' : 'Chưa chọn');
                         rows += `<div style="font-size: 13.5px; padding: 6px 10px; margin-bottom: 4px; border-radius: 8px; background: ${isSubCorrect ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)'};">
-                            <b>${letter}.</b> ${richText(cleanText)} ➔ Chọn: <b>${userLabel}</b> | Chuẩn: <b style="color:#10b981;">${opt.correct ? 'Đúng' : 'Sai'}</b> ${isSubCorrect ? '✓' : '✗'}
+                            <b>${letter}.</b> ${markedTfHtml} ➔ Chọn: <b>${userLabel}</b> | Chuẩn: <b style="color:#10b981;">${opt.correct ? 'Đúng' : 'Sai'}</b> ${isSubCorrect ? '✓' : '✗'}
                         </div>`;
                     });
                     let ratio = (n === 4) ? TF_PROGRESSIVE[k] : (n > 0 ? k / n : 0);
@@ -6351,24 +7812,34 @@ function hexToRgba(hex, alpha) {
                     let badge = isFull
                         ? `<span style="color:#10b981; font-weight:bold;">Đúng toàn bộ (+${fmtNum(pts)}đ)</span>`
                         : `<span style="color:${color}; font-weight:bold;">Chưa chuẩn (${k}/${n} ý • +${fmtNum(pts)}đ)</span>`;
-                    reviewHTML += reviewCard(color, qTitle, badge, rows);
+                    reviewHTML += reviewCard(color, qTitle, badge, rows + qNoteCallouts, `rev_q_${qIndex}`);
 
                 } else {
                     let selected = box.querySelector(`input[name="question_${qIndex}"]:checked`);
                     let selectedVal = selected ? selected.value : null;
                     box.querySelectorAll('input').forEach(i => i.disabled = true);
                     let userText = 'Chưa trả lời', correctText = '';
+                    let extraMarkedOptNotes = [];
                     q.options.forEach((opt, oIndex) => {
-                        let disp = `${String.fromCharCode(65 + oIndex)}. ${richText(opt.text.replace(/^[A-Da-d][\.\)]\s*/, ''))}`;
+                        let cleanOpt = opt.text.replace(/^[A-Da-d][\.\)]\s*/, '');
+                        let optZoneKey = `q:${qIndex}:opt:${oIndex}`;
+                        let markedOptHtml = getZoneMarkedHtml(optZoneKey, richText(cleanOpt), annSnapshot.zoneHtmlMap);
+                        let disp = `${String.fromCharCode(65 + oIndex)}. ${markedOptHtml}`;
                         if(opt.correct) correctText = disp;
                         if(String(oIndex) === selectedVal) { userText = disp; if(opt.correct) isFull = true; }
+                        else if(!opt.correct && annSnapshot.zoneHtmlMap && Object.prototype.hasOwnProperty.call(annSnapshot.zoneHtmlMap, optZoneKey)) {
+                            extraMarkedOptNotes.push(disp);
+                        }
                     });
+                    let extraOptCallout = extraMarkedOptNotes.length
+                        ? `<div class="review-note-callout"><b>🖍️ Đánh dấu trên phương án khác:</b><div style="margin-top:3px;">${extraMarkedOptNotes.join('<br>')}</div></div>`
+                        : '';
                     st.mcq.n++; maxTotal += sc.mcq;
                     if(isFull) { st.mcq.ok++; st.mcq.pts += sc.mcq; earned += sc.mcq; }
                     let badge = isFull ? `<span style="color:#10b981; font-weight:bold;">Đúng (+${fmtNum(sc.mcq)}đ)</span>` : `<span style="color:#ef4444; font-weight:bold;">Sai (+0đ)</span>`;
                     reviewHTML += reviewCard(isFull ? '#10b981' : '#ef4444', qTitle, badge, `
                         <div style="font-size: 13.5px; opacity: 0.9; margin-bottom: 4px;">Bạn chọn: <b>${userText}</b></div>
-                        <div style="font-size: 13.5px; color: #10b981;">Đáp án chuẩn: <b>${correctText}</b></div>`);
+                        <div style="font-size: 13.5px; color: #10b981;">Đáp án chuẩn: <b>${correctText}</b></div>${extraOptCallout}${qNoteCallouts}`, `rev_q_${qIndex}`);
                 }
 
                 let sk = q.section || 0;
@@ -6402,6 +7873,7 @@ function hexToRgba(hex, alpha) {
             document.getElementById('result-screen').style.display = 'block';
             applyQuizBgPause(false);
             disconnectQuizFocusObserver();
+            updateQuickMarkFloatPill();
             if(quizMode === 'full') recordSetBestScore(currentActiveSetId, score10);
 
             // Hiệu ứng số điểm chạy tăng dần + Huy hiệu danh dự (Chỉ hình ảnh, KHÔNG có âm thanh)
@@ -6414,6 +7886,9 @@ function hexToRgba(hex, alpha) {
             let tDisp = (mSec > 0 ? mSec + 'p ' : '') + sSec + 's';
             syncQuizScoreToLeaderboard(score10, setObj.name || 'Bá»™ Ä‘á»', timeTakenSec, tDisp);
             document.getElementById('review-container').innerHTML = reviewHTML;
+            filterReviewCards('all', document.querySelector('#review-filter-bar .review-filter-btn'));
+            renderResultNotesSummary(annSnapshot);
+            resetQuizAnnotations(false);
 
             // Bắn pháo hoa giấy chúc mừng khi đạt điểm cao (Chỉ hình ảnh, KHÔNG có âm thanh)
             if(score10 >= 8.0) {
@@ -8220,11 +9695,13 @@ function hexToRgba(hex, alpha) {
             }
         }
 
-        /* Xử lý Quick Popover khi bôi đen text */
+        /* Xử lý Quick Popover khi bôi đen text (kết hợp Bút nhớ + Google Dịch) */
         function initQuickTranslatePopover() {
             const popover = document.getElementById('translate-quick-popover');
             const popSrc = document.getElementById('trans-pop-source');
             const popRes = document.getElementById('trans-pop-result');
+            const popMarkerBar = document.getElementById('trans-pop-marker-bar');
+            const popEraseBtn = document.getElementById('trans-pop-erase-sel');
             const btnSpeak = document.getElementById('trans-pop-speak-src');
             const btnCopy = document.getElementById('trans-pop-copy');
             const btnExpand = document.getElementById('trans-pop-expand');
@@ -8236,7 +9713,14 @@ function hexToRgba(hex, alpha) {
 
             function hidePopover() {
                 popover.style.display = 'none';
+                lastSelectionText = '';
             }
+
+            popover.addEventListener('mousedown', (e) => {
+                if (e.target && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+                    e.preventDefault();
+                }
+            });
 
             btnClose.onclick = (e) => {
                 e.stopPropagation();
@@ -8270,34 +9754,75 @@ function hexToRgba(hex, alpha) {
                 let text = sel.toString().trim();
                 if (!text || text.length < 1 || text.length > 500) return;
 
-                // Không kích hoạt nếu đang chọn chữ bên trong chính widget dịch
+                // Không kích hoạt nếu đang chọn chữ bên trong widget dịch hoặc popover ghi chú
                 let anchor = sel.anchorNode;
-                if (anchor && (anchor.nodeType === 3 ? anchor.parentElement : anchor).closest('#trans-floating-widget, #translate-quick-popover')) {
+                let anchorEl = anchor ? (anchor.nodeType === 3 ? anchor.parentElement : anchor) : null;
+                if (anchorEl && anchorEl.closest('#trans-floating-widget, #translate-quick-popover, #hl-note-popover, .q-note-drawer, .passage-note-drawer')) {
                     return;
+                }
+
+                let range = sel.getRangeAt(0);
+                let rect = range.getBoundingClientRect();
+                if (!rect || (rect.width === 0 && rect.height === 0)) return;
+
+                let quizScreen = document.getElementById('quiz-screen');
+                let inActiveQuiz = !!(quizActive && quizScreen && quizScreen.style.display !== 'none');
+                let selZoneInfo = inActiveQuiz ? resolveSelectionToSingleZone(range) : null;
+
+                // Xử lý trực tiếp nếu đang bật Tẩy hoặc Chế độ Tô nhanh trên vùng hợp lệ
+                if (selZoneInfo) {
+                    if (activeMarkerPen === 'eraser') {
+                        eraseQuizHighlightRange(selZoneInfo);
+                        sel.removeAllRanges();
+                        hidePopover();
+                        showToast('Đã xóa đánh dấu trên vùng chọn.');
+                        return;
+                    }
+                    if (markerQuickMode) {
+                        applyQuizHighlight(selZoneInfo, activeMarkerPen, activeMarkerColor, '');
+                        sel.removeAllRanges();
+                        hidePopover();
+                        return;
+                    }
                 }
 
                 if (text === lastSelectionText && popover.style.display === 'block') return;
                 lastSelectionText = text;
                 transCurrentSource = text;
 
-                let range = sel.getRangeAt(0);
-                let rect = range.getBoundingClientRect();
-                if (!rect || (rect.width === 0 && rect.height === 0)) return;
+                if (popMarkerBar) {
+                    if (selZoneInfo) {
+                        pendingMarkerSelection = selZoneInfo;
+                        popMarkerBar.style.display = 'flex';
+                        togglePopInlineNoteInput(false);
+                        syncMarkerToolbarUI();
+                        let overlapsExisting = quizAnnotations.highlights.some(h =>
+                            h.zoneKey === selZoneInfo.zoneKey && !(h.endOffset <= selZoneInfo.startOffset || h.startOffset >= selZoneInfo.endOffset)
+                        );
+                        if (popEraseBtn) popEraseBtn.style.display = overlapsExisting ? 'inline-block' : 'none';
+                    } else {
+                        pendingMarkerSelection = null;
+                        popMarkerBar.style.display = 'none';
+                    }
+                }
+
+                closeHlNotePopover();
 
                 // Hiển thị Popover
                 popSrc.innerText = text.length > 55 ? text.substring(0, 55) + '...' : text;
                 popRes.innerHTML = `<span class="trans-pop-loading"><span class="admin-spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;margin:0;"></span> Đang dịch...</span>`;
                 popover.style.display = 'block';
 
-                // Định vị Popover (tránh tràn mép màn hình)
-                let popW = 280;
+                // Định vị Popover theo kích thước thực tế (tránh tràn mép màn hình)
+                let popW = popover.offsetWidth || 295;
+                let popH = popover.offsetHeight || 150;
                 let top = rect.bottom + window.scrollY + 8;
                 let left = rect.left + window.scrollX + (rect.width / 2) - (popW / 2);
 
                 if (left < 10) left = 10;
                 if (left + popW > window.innerWidth - 10) left = window.innerWidth - popW - 10;
-                if (rect.bottom + 120 > window.innerHeight && rect.top > 120) {
-                    top = rect.top + window.scrollY - 100;
+                if (rect.bottom + popH + 14 > window.innerHeight && rect.top > popH + 14) {
+                    top = rect.top + window.scrollY - popH - 8;
                 }
 
                 popover.style.top = `${top}px`;
@@ -8322,10 +9847,20 @@ function hexToRgba(hex, alpha) {
                 if (!e.target.closest('#translate-quick-popover')) {
                     hidePopover();
                 }
+                if (!e.target.closest('#hl-note-popover') && !e.target.closest('mark.quiz-hl-mark')) {
+                    closeHlNotePopover();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    hidePopover();
+                    closeHlNotePopover();
+                }
             });
         }
 
-        /* Cho phép bôi đen text trong đáp án mà không kích hoạt chọn radio */
+        /* Cho phép bôi đen text trong đáp án & bấm bút nhớ không làm nhảy radio ngoài ý muốn */
         document.addEventListener('mousedown', function(e) {
             if (e.target.closest('.option-item')) {
                 isSelectingTextInOption = false;
@@ -8346,6 +9881,24 @@ function hexToRgba(hex, alpha) {
                 e.stopPropagation();
                 isSelectingTextInOption = false;
                 return;
+            }
+            if (quizActive && e.target.closest && e.target.closest('#quiz-container mark.quiz-hl-mark')) {
+                let sel = window.getSelection();
+                if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
+                let markEl = e.target.closest('mark.quiz-hl-mark');
+                let hlId = markEl ? markEl.getAttribute('data-hl-id') : null;
+                if (!hlId) return;
+                if (activeMarkerPen === 'eraser') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    removeHighlightById(hlId);
+                    showToast('Đã xóa nét đánh dấu.');
+                    return;
+                }
+                if (!opt) {
+                    e.stopPropagation();
+                    openHlNotePopoverForMark(hlId, markEl);
+                }
             }
         }, true);
 
@@ -8535,8 +10088,35 @@ function hexToRgba(hex, alpha) {
         }
 
 </script>
-    <!-- GOOGLE TRANSLATE: POPUP NHANH KHI BÔI ĐEN -->
+    <!-- GOOGLE TRANSLATE + BÚT NHỚ: POPUP NHANH KHI BÔI ĐEN -->
     <div id="translate-quick-popover" class="translate-quick-popover">
+        <div class="trans-pop-marker-bar" id="trans-pop-marker-bar">
+            <div class="trans-pop-marker-row" style="justify-content:space-between;">
+                <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button type="button" class="pop-pen-mini-btn active" data-pop-pen="highlight" onclick="setMarkerPen('highlight', true)">Dạ quang</button>
+                    <button type="button" class="pop-pen-mini-btn" data-pop-pen="underline" onclick="setMarkerPen('underline', true)">Gạch chân</button>
+                    <button type="button" class="pop-pen-mini-btn" data-pop-pen="wavy" onclick="setMarkerPen('wavy', true)">Sóng</button>
+                    <button type="button" class="pop-pen-mini-btn" data-pop-pen="strike" onclick="setMarkerPen('strike', true)">Gạch bỏ</button>
+                </div>
+                <button type="button" class="pop-pen-mini-btn" id="trans-pop-erase-sel" style="display:none; color:#ef4444; border-color:rgba(239,68,68,0.4);" onclick="erasePendingSelectionMarks()">Xóa nét</button>
+            </div>
+            <div class="trans-pop-marker-row">
+                <button type="button" class="marker-color-dot" data-color="yellow" style="width:19px;height:19px;" onclick="applyPendingSelectionMark('yellow')" title="Tô vàng"></button>
+                <button type="button" class="marker-color-dot" data-color="green" style="width:19px;height:19px;" onclick="applyPendingSelectionMark('green')" title="Tô xanh lá"></button>
+                <button type="button" class="marker-color-dot" data-color="blue" style="width:19px;height:19px;" onclick="applyPendingSelectionMark('blue')" title="Tô xanh dương"></button>
+                <button type="button" class="marker-color-dot" data-color="pink" style="width:19px;height:19px;" onclick="applyPendingSelectionMark('pink')" title="Tô hồng"></button>
+                <button type="button" class="marker-color-dot" data-color="purple" style="width:19px;height:19px;" onclick="applyPendingSelectionMark('purple')" title="Tô tím"></button>
+                <button type="button" class="marker-color-dot" data-color="orange" style="width:19px;height:19px;" onclick="applyPendingSelectionMark('orange')" title="Tô cam"></button>
+                <button type="button" class="pop-pen-mini-btn" style="margin-left:auto;" onclick="togglePopInlineNoteInput()">📝 Ghi chú</button>
+            </div>
+            <div class="pop-note-inline-wrap" id="pop-note-inline-wrap">
+                <textarea id="pop-note-inline-input" placeholder="Nhập lời ghi chú cho đoạn chữ vừa chọn..."></textarea>
+                <div style="display:flex; justify-content:flex-end; gap:6px;">
+                    <button type="button" class="pop-pen-mini-btn" onclick="togglePopInlineNoteInput(false)">Hủy</button>
+                    <button type="button" class="pop-pen-mini-btn active" onclick="savePendingSelectionWithNote()">Lưu đánh dấu & note</button>
+                </div>
+            </div>
+        </div>
         <div class="trans-pop-header">
             <span class="trans-pop-brand">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px; height:14px;"><path d="M5 8l6 0"/><path d="M4 14l10 0"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
@@ -8551,6 +10131,38 @@ function hexToRgba(hex, alpha) {
         </div>
         <div class="trans-pop-source" id="trans-pop-source"></div>
         <div class="trans-pop-result" id="trans-pop-result"></div>
+    </div>
+
+    <!-- POPOVER CHỈNH SỬA / XEM GHI CHÚ ĐÃ ĐÁNH DẤU -->
+    <div id="hl-note-popover" class="hl-note-popover">
+        <div class="hl-note-popover-head">
+            <span id="hl-pop-badge">Bút nhớ & Ghi chú</span>
+            <button type="button" class="trans-btn-icon" onclick="closeHlNotePopover()" title="Đóng">✕</button>
+        </div>
+        <div class="hl-note-snippet" id="hl-pop-snippet"></div>
+        <div class="trans-pop-marker-row" style="margin-bottom:8px;">
+            <button type="button" class="pop-pen-mini-btn" data-hl-edit-pen="highlight" onclick="updateActiveHlMeta('pen','highlight')">Dạ quang</button>
+            <button type="button" class="pop-pen-mini-btn" data-hl-edit-pen="underline" onclick="updateActiveHlMeta('pen','underline')">Gạch chân</button>
+            <button type="button" class="pop-pen-mini-btn" data-hl-edit-pen="wavy" onclick="updateActiveHlMeta('pen','wavy')">Sóng</button>
+            <button type="button" class="pop-pen-mini-btn" data-hl-edit-pen="strike" onclick="updateActiveHlMeta('pen','strike')">Gạch bỏ</button>
+        </div>
+        <div class="trans-pop-marker-row" style="margin-bottom:8px;">
+            <button type="button" class="marker-color-dot" data-hl-edit-color="yellow" style="width:18px;height:18px;" onclick="updateActiveHlMeta('color','yellow')"></button>
+            <button type="button" class="marker-color-dot" data-hl-edit-color="green" style="width:18px;height:18px;" onclick="updateActiveHlMeta('color','green')"></button>
+            <button type="button" class="marker-color-dot" data-hl-edit-color="blue" style="width:18px;height:18px;" onclick="updateActiveHlMeta('color','blue')"></button>
+            <button type="button" class="marker-color-dot" data-hl-edit-color="pink" style="width:18px;height:18px;" onclick="updateActiveHlMeta('color','pink')"></button>
+            <button type="button" class="marker-color-dot" data-hl-edit-color="purple" style="width:18px;height:18px;" onclick="updateActiveHlMeta('color','purple')"></button>
+            <button type="button" class="marker-color-dot" data-hl-edit-color="orange" style="width:18px;height:18px;" onclick="updateActiveHlMeta('color','orange')"></button>
+            <button type="button" class="pop-pen-mini-btn" style="margin-left:auto;" onclick="translateActiveHlSnippet()" title="Dịch đoạn này">🌐 Dịch</button>
+        </div>
+        <textarea id="hl-pop-textarea" class="q-note-textarea" style="min-height:58px;" placeholder="Thêm ghi chú cá nhân cho đoạn này..."></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px;">
+            <button type="button" class="pop-pen-mini-btn" style="color:#ef4444; border-color:rgba(239,68,68,0.4);" onclick="deleteActiveHlFromPopover()">🗑 Xóa nét</button>
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="pop-pen-mini-btn" onclick="closeHlNotePopover()">Đóng</button>
+                <button type="button" class="pop-pen-mini-btn active" onclick="saveActiveHlNoteFromPopover()">Lưu note</button>
+            </div>
+        </div>
     </div>
 
     <!-- GOOGLE TRANSLATE: BẢNG DỊCH MINI NỔI -->
