@@ -2649,6 +2649,159 @@
             font-size: 12.5px;
         }
 
+        /* === GIAO DIEN CHUYEN BIET CHO DIEN THOAI (KHONG ANH HUONG MAY TINH) === */
+        .mobile-quiz-dock, .mobile-nav-backdrop, .mobile-prog-chip { display: none; }
+
+        @media (max-width: 899px) {
+            body { padding: 8px 6px; padding-top: max(8px, env(safe-area-inset-top)); }
+            .top-toolbar { padding: 10px 12px; margin-bottom: 12px; gap: 8px; }
+            .icon-btn { width: 40px; height: 40px; }
+
+            /* Trang chu: bo loc ngang, o tich & nut thao tac chong bam nham */
+            .deck-filter-bar {
+                flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+                scrollbar-width: none; padding-bottom: 4px; gap: 8px;
+            }
+            .deck-filter-bar::-webkit-scrollbar { display: none; }
+            .deck-filter-chip { flex-shrink: 0; min-height: 38px; padding: 7px 14px; font-size: 13px; }
+
+            .deck-card { padding: 16px 14px; gap: 12px; }
+            .deck-select-check { min-width: 38px; min-height: 44px; justify-content: flex-start; }
+            .deck-check-box { width: 28px; height: 28px; border-radius: 9px; font-size: 15px; }
+            .deck-title {
+                white-space: normal; display: -webkit-box; -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical; font-size: 1.04rem;
+            }
+            .deck-actions-group { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+            .deck-act-btn { flex: 1 1 calc(50% - 4px); min-height: 46px; font-size: 13.5px; padding: 10px 12px; justify-content: center; }
+            .deck-more-actions {
+                width: 100%; justify-content: flex-end; gap: 8px; margin-left: 0;
+                padding-top: 8px; border-top: 1px dashed var(--panel-border);
+            }
+            .icon-btn-sm { width: 42px; height: 42px; border-radius: 11px; }
+            .multi-select-bar.has-selection {
+                position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 60;
+                background: var(--panel-bg); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2);
+            }
+            .multi-select-bar .btn { width: 100%; min-height: 44px; font-size: 13.5px; justify-content: center; }
+
+            /* Man hinh lam bai thi: thanh dau trang gon + dock day co dinh */
+            .container.quiz-container-box {
+                padding: 12px 10px calc(86px + env(safe-area-inset-bottom));
+            }
+            .quiz-top-bar { margin-bottom: 10px !important; }
+            #quiz-header-title { font-size: 1.15rem !important; line-height: 1.3; }
+            .quiz-top-controls .layout-tune-btn, .quiz-top-controls .split-view-toggle-btn {
+                min-height: 36px; padding: 6px 10px; font-size: 12px;
+            }
+
+            /* Thanh but nho tren dien thoai: bat tu dock day, dat ngay tren dock de bam nhanh */
+            .quiz-marker-bar { display: none; }
+            body.mobile-marker-open .quiz-marker-bar {
+                display: flex; position: fixed; left: 10px; right: 10px;
+                bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 955;
+                background: var(--panel-bg); border: 1.5px solid var(--accent-color);
+                border-radius: 18px; padding: 12px; gap: 10px;
+                box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28);
+                max-height: 52vh; overflow-y: auto;
+            }
+            .marker-pen-btn { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+            .marker-color-dot { width: 28px; height: 28px; }
+            .marker-action-btn, .marker-quick-btn { min-height: 36px; padding: 6px 11px; font-size: 12px; }
+
+            /* Thanh trang thai tren cung & Khay bang cau hoi noi phia duoi */
+            .quiz-sidebar { order: -1; width: 100%; }
+            .quiz-sidebar-top-bar { gap: 8px; }
+            .exit-quiz-btn { min-height: 44px; font-size: 13px; padding: 8px 10px; }
+            .timer-box-container { min-height: 44px; padding: 6px 8px; }
+            .mobile-prog-chip {
+                display: flex; flex-direction: column; justify-content: center; align-items: center;
+                padding: 6px 10px; border-radius: 12px; background: var(--panel-bg);
+                border: 1px solid var(--panel-border); min-width: 78px; box-shadow: var(--shadow-sm);
+            }
+
+            @keyframes mobileSheetUp {
+                from { opacity: 0; transform: translateY(14px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            #quiz-sidebar > .nav-grid-box { display: none; }
+            body.mobile-nav-open #quiz-sidebar > .nav-grid-box {
+                display: block; position: fixed; left: 10px; right: 10px;
+                bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 960;
+                max-height: 68vh; overflow-y: auto; border-radius: 20px;
+                border: 1.5px solid var(--accent-color);
+                box-shadow: 0 18px 48px rgba(15, 23, 42, 0.36);
+                animation: mobileSheetUp 0.18s ease-out;
+            }
+            body.mobile-nav-open .mobile-nav-backdrop {
+                display: block; position: fixed; inset: 0; z-index: 945;
+                background: rgba(15, 23, 42, 0.48);
+            }
+            #quiz-sidebar #submit-btn { display: none !important; }
+            #quiz-sidebar .nav-grid, #quiz-sidebar .nav-grid.collapsed {
+                display: grid !important; grid-template-columns: repeat(5, 1fr) !important;
+                gap: 8px !important; max-height: 38vh !important;
+            }
+            #quiz-sidebar .nav-btn { min-height: 46px !important; height: 46px !important; font-size: 14px !important; border-radius: 10px !important; }
+            .nav-filter-btn { min-height: 36px; font-size: 12.5px; }
+
+            /* Dock dieu khien co dinh o canh duoi dien thoai */
+            .mobile-quiz-dock {
+                display: flex; align-items: center; gap: 8px;
+                position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
+                padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+                background: var(--panel-bg); border-top: 1.5px solid var(--panel-border);
+                box-shadow: 0 -8px 26px rgba(15, 23, 42, 0.14);
+            }
+            body.theme-dark .mobile-quiz-dock { box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55); }
+            .mobile-dock-btn {
+                min-height: 46px !important; border-radius: 12px !important;
+                font-size: 13px !important; font-weight: 700 !important;
+                padding: 0 8px !important; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            }
+            .mobile-dock-btn.is-active {
+                background: var(--accent-light) !important; border-color: var(--accent-color) !important;
+                color: var(--accent-color) !important;
+            }
+
+            /* Chong bam nham trong cau hoi & dap an tren man hinh nho */
+            .question-box { padding: 18px 14px; border-radius: 18px; margin-bottom: 16px; }
+            .question-title-wrap { flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+            .question-title { font-size: calc(1.03rem * var(--question-font-scale, 1)); line-height: 1.55; }
+            .q-title-actions { gap: 8px; }
+            .q-tip-btn, .q-note-btn { min-height: 36px; padding: 6px 11px; font-size: 12px; }
+            .bookmark-btn {
+                min-width: 38px; min-height: 38px; padding: 7px;
+                border: 1px solid var(--panel-border); border-radius: 10px;
+            }
+            .option-item {
+                position: relative; min-height: 54px; padding: 13px 15px; margin: 10px 0;
+                border-radius: 14px; font-size: calc(1rem * var(--option-font-scale, 1));
+            }
+            .option-item input[type="radio"] {
+                position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; margin: 0;
+            }
+            .option-item > b { width: 32px; height: 32px; font-size: 14px; margin-right: 12px; }
+
+            .tf-header-col, .tf-box-choice { width: 58px; }
+            .tf-item-row { padding: 12px 10px; margin: 8px 0; border-radius: 14px; }
+            .tf-item-text { font-size: calc(0.96rem * var(--option-font-scale, 1)); line-height: 1.5; padding-right: 10px; }
+            .tf-square-btn { width: 42px; height: 42px; border-radius: 11px; }
+            .tf-check-mark svg { width: 19px; height: 19px; }
+
+            .sa-check-btn { min-height: 46px; font-size: 14px; }
+            .passage-pin-btn { padding: 6px 12px; font-size: 12px; min-height: 32px; }
+            .quiz-part-tabs { padding: 6px 2px 10px; gap: 8px; }
+            .quiz-part-tab { min-height: 38px; padding: 7px 14px; font-size: 13px; border-radius: 12px; }
+
+            body.quiz-screen-mobile .scroll-nav-stack {
+                bottom: calc(80px + env(safe-area-inset-bottom)); right: 12px;
+            }
+            body.quiz-screen-mobile .trans-floating-widget.minimized {
+                bottom: calc(80px + env(safe-area-inset-bottom)); left: 12px; right: auto;
+            }
+        }
+
     </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-E26SXQ6QDW"></script>
@@ -3324,6 +3477,10 @@
                         <div class="timer-label">Thời Gian Còn Lại</div>
                         <div class="timer-display" id="timer-box">00:00</div>
                     </div>
+                    <div class="mobile-prog-chip">
+                        <span style="font-size:9.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Tiến độ</span>
+                        <span id="mobile-top-prog" style="font-size:15px; font-weight:800; color:var(--accent-color);">0/0</span>
+                    </div>
                 </div>
 
                 <div class="nav-grid-box">
@@ -3367,6 +3524,21 @@
                     <div class="quiz-kbd-hint">Phím tắt: 1-4 hoặc A-D chọn đáp án · ←/→ chuyển câu · M đánh dấu</div>
                 </div>
             </div>
+        </div>
+        <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" onclick="toggleMobileNavDrawer(false)"></div>
+        <div id="mobile-quiz-dock" class="mobile-quiz-dock" role="toolbar" aria-label="Điều khiển làm bài trên điện thoại">
+            <button type="button" class="btn btn-secondary mobile-dock-btn" id="mobile-dock-nav-btn" style="flex:1.25;" onclick="toggleMobileNavDrawer()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Bảng câu (<span id="mobile-dock-prog">0/0</span>)</span>
+            </button>
+            <button type="button" class="btn btn-outline mobile-dock-btn" id="mobile-dock-marker-btn" style="flex:0.95;" onclick="toggleMobileMarkerBar()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+                <span>Bút nhớ</span>
+            </button>
+            <button type="button" class="btn btn-pass mobile-dock-btn" id="mobile-dock-submit-btn" style="flex:1;" onclick="confirmSubmitFromMobile()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Nộp bài</span>
+            </button>
         </div>
     </div>
 
@@ -6406,6 +6578,7 @@ function hexToRgba(hex, alpha) {
 
         function backToManager() {
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
+            if(typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(true);
             
             if(timerInterval) clearInterval(timerInterval);
             if(typeof applyQuizBgPause === 'function') applyQuizBgPause(false);
@@ -6421,6 +6594,7 @@ function hexToRgba(hex, alpha) {
 
         function backToSetup() {
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
+            if(typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(true);
             
             if(timerInterval) clearInterval(timerInterval);
             if(typeof applyQuizBgPause === 'function') applyQuizBgPause(false);
@@ -8286,6 +8460,7 @@ function hexToRgba(hex, alpha) {
                 switchQuizSectionTab(qSec, false);
             }
             setCurrentFocusQuestion(idx);
+            if(typeof toggleMobileNavDrawer === 'function' && window.innerWidth < 900) toggleMobileNavDrawer(false);
             let targetBox = document.getElementById(`q_box_${idx}`);
             if(targetBox) {
                 try { targetBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e) { targetBox.scrollIntoView(); }
@@ -8745,12 +8920,55 @@ function hexToRgba(hex, alpha) {
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'block';
             document.getElementById('result-screen').style.display = 'none';
+            document.body.classList.add('quiz-screen-mobile');
+            if(typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(false);
 
             typesetMath(container);
             setTimeout(updateScrollNavButtons, 50);
         }
 
+        function closeMobileQuizPanels(leaveQuiz) {
+            document.body.classList.remove('mobile-nav-open', 'mobile-marker-open');
+            if(leaveQuiz) document.body.classList.remove('quiz-screen-mobile');
+            let navBtn = document.getElementById('mobile-dock-nav-btn');
+            let mkBtn = document.getElementById('mobile-dock-marker-btn');
+            if(navBtn) navBtn.classList.remove('is-active');
+            if(mkBtn) mkBtn.classList.remove('is-active');
+        }
+
+        function toggleMobileNavDrawer(forceVal) {
+            let open = (typeof forceVal === 'boolean') ? forceVal : !document.body.classList.contains('mobile-nav-open');
+            if(open) document.body.classList.remove('mobile-marker-open');
+            document.body.classList.toggle('mobile-nav-open', open);
+            let navBtn = document.getElementById('mobile-dock-nav-btn');
+            let mkBtn = document.getElementById('mobile-dock-marker-btn');
+            if(navBtn) navBtn.classList.toggle('is-active', open);
+            if(mkBtn) mkBtn.classList.toggle('is-active', document.body.classList.contains('mobile-marker-open'));
+        }
+
+        function toggleMobileMarkerBar(forceVal) {
+            let open = (typeof forceVal === 'boolean') ? forceVal : !document.body.classList.contains('mobile-marker-open');
+            if(open) document.body.classList.remove('mobile-nav-open');
+            document.body.classList.toggle('mobile-marker-open', open);
+            let navBtn = document.getElementById('mobile-dock-nav-btn');
+            let mkBtn = document.getElementById('mobile-dock-marker-btn');
+            if(mkBtn) mkBtn.classList.toggle('is-active', open);
+            if(navBtn) navBtn.classList.toggle('is-active', document.body.classList.contains('mobile-nav-open'));
+        }
+
+        function confirmSubmitFromMobile() {
+            let total = activeQuizQuestions.length;
+            let answered = document.querySelectorAll('#question-nav-grid .nav-btn.answered').length;
+            let missing = Math.max(0, total - answered);
+            if(missing > 0 && !confirm(`Bạn còn ${missing}/${total} câu chưa trả lời. Xác nhận nộp bài thi?`)) return;
+            submitQuiz();
+        }
+
         function toggleMobileNavGrid() {
+            if(window.innerWidth < 900) {
+                toggleMobileNavDrawer(false);
+                return;
+            }
             let g = document.getElementById('question-nav-grid');
             let icon = document.getElementById('grid-toggle-icon');
             if(!g) return;
@@ -9115,6 +9333,10 @@ function hexToRgba(hex, alpha) {
                 let pct = Math.round((answeredCount / activeQuizQuestions.length) * 100);
                 counter.innerHTML = `<span style="color:var(--accent-color); font-weight:800; display:inline-flex; align-items:center; gap:4px;">Đã làm: ${answeredCount}/${activeQuizQuestions.length} (${pct}%)</span>`;
             }
+            let mobTopProg = document.getElementById('mobile-top-prog');
+            if(mobTopProg) mobTopProg.innerText = `${answeredCount}/${activeQuizQuestions.length}`;
+            let mobDockProg = document.getElementById('mobile-dock-prog');
+            if(mobDockProg) mobDockProg.innerText = `${answeredCount}/${activeQuizQuestions.length}`;
 
             let barFill = document.getElementById('progress-bar-fill');
             if(barFill && activeQuizQuestions.length > 0) {
@@ -9413,6 +9635,7 @@ function hexToRgba(hex, alpha) {
             document.getElementById('submit-btn').style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'none';
             document.getElementById('result-screen').style.display = 'block';
+            if(typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(true);
             applyQuizBgPause(false);
             disconnectQuizFocusObserver();
             updateQuickMarkFloatPill();
@@ -11227,11 +11450,12 @@ function hexToRgba(hex, alpha) {
 
         /* ================= HE THONG THONG BAO CAP NHAT UNG DUNG ================= */
         let CURRENT_APP_UPDATE = {
-            id: 'update_2026_11_28_smart_study_suite_v2',
-            badge: 'Cập nhật tính năng mới',
-            title: 'Nâng cấp hệ thống ôn tập và chẩn đoán kết quả',
-            summary: 'Bổ sung chế độ Luyện tập tức thì kèm ghi chú ghi nhớ cố định, chẩn đoán phần kiến thức yếu, trộn nhiều bộ đề và sắp xếp bộ đề mới nhất lên đầu.',
+            id: 'update_2026_11_28_mobile_ui',
+            badge: 'Cập nhật giao diện mới',
+            title: 'Tối ưu giao diện chuyên biệt cho điện thoại và tính năng học tập',
+            summary: 'Giữ nguyên giao diện máy tính, tách riêng giao diện điện thoại gọn gàng với thanh điều khiển cố định phía dưới, nút bấm kích thước lớn hạn chế chạm nhầm, cùng các công cụ luyện tập tức thì và chẩn đoán phần kiến thức.',
             items: [
+                'Giao diện điện thoại tối ưu thao tác ngón tay: Đưa thanh điều khiển gồm Bảng câu hỏi, Bút nhớ và Nộp bài xuống cạnh dưới màn hình; mở rộng vùng chạm cho các phương án A/B/C/D, bảng Đúng/Sai, nút đánh dấu và dải lọc môn học.',
                 'Chế độ Luyện tập tức thì và Ghi nhớ cố định: Cho phép kiểm tra đúng/sai ngay sau khi chọn từng câu, hỗ trợ cú pháp GT: giải thích đáp án và lưu ghi chú ghi nhớ cố định theo từng câu hỏi cho các lần ôn sau.',
                 'Chẩn đoán phần kiến thức yếu và Lịch sử tiến bộ: Thống kê tỉ lệ đạt theo từng phần, so sánh điểm với lần làm trước và hỗ trợ nút luyện tập riêng phần có tỉ lệ đúng thấp nhất.',
                 'Trộn nhiều bộ đề và Sắp xếp bộ đề mới nhất: Cho phép tích chọn nhiều bộ đề để trộn kiểm tra chung trong một lượt (giữ nguyên đoạn văn đọc hiểu đi kèm câu hỏi) và ưu tiên hiển thị các bộ đề mới thêm lên đầu danh sách.'
