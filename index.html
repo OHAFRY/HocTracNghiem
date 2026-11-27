@@ -512,7 +512,7 @@
         }
         
         .question-title-wrap { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 14px; }
-        .question-title { font-weight: 700; font-size: 1.08em; line-height: 1.55; margin: 0; flex: 1; color: var(--text-color); }
+        .question-title { font-weight: 700; font-size: calc(1.08em * var(--question-font-scale, 1)); line-height: 1.55; margin: 0; flex: 1; color: var(--text-color); min-width: 0; overflow-wrap: anywhere; }
         
         /* Đánh dấu câu khó (Bookmark Star) */
         .bookmark-btn { 
@@ -538,7 +538,7 @@
         .option-item {
             display: flex; align-items: center; padding: 13px 18px; margin: 10px 0; border-radius: 14px;
             background: rgba(255,255,255,0.7); border: 1.5px solid var(--panel-border); cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 0.98em; min-height: 52px; user-select: text;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: calc(0.98em * var(--option-font-scale, 1)); min-height: 52px; user-select: text;
         }
         .option-item input[type="radio"], .option-item > b { user-select: none; }
         body.theme-dark .option-item { background: rgba(15, 23, 42, 0.5); }
@@ -590,7 +590,7 @@
         }
         body.theme-dark .tf-item-row { background: rgba(15, 23, 42, 0.6); border-color: rgba(255, 255, 255, 0.16); }
         .tf-item-row:hover { border-color: rgba(37,99,235,0.45); box-shadow: var(--shadow-sm); }
-        .tf-item-text { flex: 1; font-size: 0.98em; padding-right: 12px; }
+        .tf-item-text { flex: 1; font-size: calc(0.98em * var(--option-font-scale, 1)); padding-right: 12px; min-width: 0; overflow-wrap: anywhere; }
         
         .tf-box-choice {
             width: 68px; display: flex; justify-content: center; align-items: center; flex-shrink: 0;
@@ -642,19 +642,39 @@
         }
 
         /* Sidebar & Lưới Câu Hỏi */
-        .quiz-layout-wrapper { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; width: 100%; }
+        .quiz-layout-wrapper { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; width: 100%; max-width: 100%; }
         @media (min-width: 900px) {
-            .container.quiz-container-box { max-width: 1380px; padding: 32px; }
-            .quiz-layout-wrapper { flex-direction: row; }
+            .container.quiz-container-box { max-width: 1420px; padding: 30px; }
+            .quiz-layout-wrapper { flex-direction: row; gap: 0; }
         }
-        .quiz-main-content { flex: 1; min-width: 0; width: 100%; }
+        .quiz-main-content { flex: 1 1 0%; min-width: 0; width: 100%; overflow-x: clip; }
         
         .quiz-sidebar { 
-            width: 100%; position: static; 
+            width: 100%; position: static; flex-shrink: 0; min-width: 0; box-sizing: border-box;
             display: flex; flex-direction: column; gap: 14px; 
         }
         @media (min-width: 900px) {
-            .quiz-sidebar { width: 330px; position: sticky; top: 24px; }
+            .quiz-sidebar {
+                flex: 0 0 var(--quiz-sidebar-w, 300px);
+                width: var(--quiz-sidebar-w, 300px);
+                max-width: 48vw;
+                position: sticky; top: 20px;
+            }
+        }
+        .quiz-sidebar-resizer { display: none; }
+        @media (min-width: 900px) {
+            .quiz-sidebar-resizer {
+                display: flex; align-items: center; justify-content: center;
+                flex: 0 0 18px; width: 18px; align-self: stretch; cursor: col-resize;
+                user-select: none; touch-action: none; position: relative;
+            }
+            .quiz-sidebar-resizer::after {
+                content: ""; width: 4px; height: 52px; border-radius: 99px;
+                background: rgba(148, 163, 184, 0.42); transition: background 0.15s ease, height 0.15s ease;
+            }
+            .quiz-sidebar-resizer:hover::after, .quiz-sidebar-resizer.is-dragging::after {
+                background: var(--accent-color); height: 84px;
+            }
         }
 
         .quiz-sidebar-top-bar {
@@ -673,16 +693,16 @@
         }
 
         .nav-grid-box { 
-            background: rgba(150,150,150,0.03); padding: 18px; border-radius: 18px; 
-            text-align: left; border: 1px solid var(--panel-border); box-shadow: var(--shadow-sm); 
+            background: rgba(150,150,150,0.03); padding: 16px; border-radius: 18px; width: 100%; box-sizing: border-box;
+            text-align: left; border: 1px solid var(--panel-border); box-shadow: var(--shadow-sm); min-width: 0;
         }
         .nav-grid { 
-            display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; 
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--nav-btn-size, 38px) + 4px), 1fr)); gap: 7px; 
             max-height: 380px; overflow-y: auto; margin-top: 10px; padding-right: 4px;
             transition: all 0.25s ease;
         }
         @media (min-width: 900px) {
-            .nav-grid { max-height: 48vh; }
+            .nav-grid { max-height: 46vh; }
         }
 
         /* Nút Nộp Bài Thi Nằm Dưới Tiến Độ */
@@ -709,7 +729,7 @@
 
         /* Chú thích bảng câu hỏi (Legend) */
         .nav-legend-bar {
-            display: flex; gap: 10px; justify-content: space-between; align-items: center;
+            display: flex; gap: 6px 10px; justify-content: space-between; align-items: center; flex-wrap: wrap;
             margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--panel-border);
             font-size: 11.5px; font-weight: 600; color: var(--text-muted);
         }
@@ -730,8 +750,8 @@
         #grid-toggle-icon { transition: transform 0.2s ease; }
 
         .nav-btn { 
-            height: 38px; border-radius: 10px; border: 1px solid var(--panel-border); 
-            background: var(--panel-bg); color: var(--text-color); font-weight: 700; font-size: 13px; 
+            height: var(--nav-btn-size, 38px); border-radius: 10px; border: 1px solid var(--panel-border); 
+            background: var(--panel-bg); color: var(--text-color); font-weight: 700; font-size: calc(var(--nav-btn-size, 38px) * 0.34); 
             cursor: pointer; display: flex; align-items: center; justify-content: center; 
             transition: all 0.15s ease; box-shadow: var(--shadow-sm); 
         }
@@ -806,27 +826,27 @@
             .mobile-grid-toggle { display: flex; }
             .nav-grid { grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 200px; }
             .nav-grid.collapsed { display: none; }
-            .nav-btn { height: 36px; font-size: 12.5px; border-radius: 8px; }
+            .nav-btn { height: calc(var(--nav-btn-size, 38px) - 2px); font-size: calc(var(--nav-btn-size, 38px) * 0.33); border-radius: 8px; }
 
             .question-box { padding: 16px 12px; border-radius: 16px; margin-bottom: 14px; }
-            .question-title { font-size: 1rem; line-height: 1.5; }
+            .question-title { font-size: calc(1rem * var(--question-font-scale, 1)); line-height: 1.5; }
             .bookmark-btn svg { width: 18px; height: 18px; }
 
-            .option-item { padding: 11px 13px; margin: 7px 0; border-radius: 12px; min-height: 46px; font-size: 0.94em; }
+            .option-item { padding: 11px 13px; margin: 7px 0; border-radius: 12px; min-height: 46px; font-size: calc(0.94em * var(--option-font-scale, 1)); }
             .option-item input { margin-right: 10px; }
 
             .tf-container { margin-top: 10px; }
             .tf-header-row { padding: 0 8px 6px 8px; font-size: 0.8rem; }
             .tf-header-col { width: 48px; }
             .tf-item-row { padding: 10px 8px; margin: 6px 0; border-radius: 12px; }
-            .tf-item-text { font-size: 0.91em; line-height: 1.45; padding-right: 6px; }
+            .tf-item-text { font-size: calc(0.91em * var(--option-font-scale, 1)); line-height: 1.45; padding-right: 6px; }
             .tf-box-choice { width: 48px; }
             .tf-square-btn { width: 34px; height: 34px; border-radius: 8px; }
             .tf-check-mark svg { width: 16px; height: 16px; }
 
             input[type="text"], input[type="number"], select, textarea { font-size: 16px !important; }
             .deck-card { padding: 16px; gap: 14px; }
-            .back-to-top { bottom: 18px; right: 18px; width: 44px; height: 44px; }
+            .scroll-nav-stack .back-to-top { width: 42px; height: 42px; }
             .quiz-kbd-hint { display: none !important; }
             .quiz-part-tabs {
                 flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
@@ -861,7 +881,7 @@
             margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--panel-border);
         }
         .passage-box-body {
-            font-size: 15px; line-height: 1.7; color: var(--text-color); user-select: text;
+            font-size: calc(15px * var(--passage-font-scale, 1)); line-height: 1.7; color: var(--text-color); user-select: text;
         }
         /* Ghim đoạn văn lên đầu mỗi phần (Sticky Passage Box - bỏ blur khi cuộn để mượt FPS) */
         .passage-box.pinned-top {
@@ -891,49 +911,96 @@
         }
         .passage-pin-btn:hover { background: var(--accent-color); color: #fff; }
         @media (max-width: 899px) {
-            .passage-box.pinned-top .passage-box-body { max-height: 32vh; font-size: 14px; }
+            .passage-box.pinned-top .passage-box-body { max-height: 32vh; font-size: calc(14px * var(--passage-font-scale, 1)); }
         }
 
-        /* Bố cục Chia đôi màn hình (Split-View) cho phần Đọc hiểu trên Desktop */
-        .quiz-sec-split-body { display: block; }
+        /* Bố cục Chia đôi màn hình (Split-View) cuộn độc lập từng cột + kéo đổi độ lớn trên Desktop */
+        .quiz-sec-split-body,
+        .quiz-sec-passage-col,
+        .quiz-sec-questions-col { display: contents; }
+        .quiz-split-resizer { display: none; }
+
         .quiz-top-bar {
-            display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; position: relative;
         }
-        .split-view-toggle-btn {
+        .quiz-top-controls {
+            display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative;
+        }
+        .split-view-toggle-btn, .layout-tune-btn {
             display: inline-flex; align-items: center; gap: 7px;
             padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
             border: 1.5px solid var(--panel-border); background: var(--panel-bg); color: var(--text-color);
             cursor: pointer; transition: all 0.18s ease; font-family: inherit;
         }
-        .split-view-toggle-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
-        .split-view-toggle-btn.active {
+        .split-view-toggle-btn:hover, .layout-tune-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .split-view-toggle-btn.active, .layout-tune-btn.active {
             background: var(--accent-color); color: #fff; border-color: var(--accent-color);
             box-shadow: 0 3px 10px rgba(var(--accent-rgb), 0.25);
         }
-        @media (max-width: 1023px) {
+        .layout-tune-popover {
+            position: absolute; top: calc(100% + 8px); right: 0; z-index: 99990;
+            width: 310px; max-width: calc(100vw - 32px); padding: 14px 16px; border-radius: 16px;
+            background: var(--panel-bg); border: 1.5px solid var(--panel-border);
+            box-shadow: var(--shadow-lg); text-align: left; display: none;
+        }
+        .layout-tune-row {
+            display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px;
+        }
+        .layout-tune-row-head {
+            display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--text-color);
+        }
+        .layout-tune-row input[type="range"] {
+            width: 100%; accent-color: var(--accent-color); cursor: pointer;
+        }
+        @media (max-width: 959px) {
             .split-view-toggle-btn { display: none !important; }
         }
-        @media (min-width: 1024px) {
-            .container.quiz-container-box.split-view-active { max-width: 1480px; }
-            #quiz-screen.split-view-active .quiz-sidebar { width: 280px; }
+        @media (min-width: 960px) {
+            .container.quiz-container-box.split-view-active { max-width: 1520px; width: 100%; }
+            #quiz-screen.split-view-active .quiz-sidebar {
+                flex: 0 0 clamp(210px, var(--quiz-sidebar-w, 275px), 31vw);
+                width: clamp(210px, var(--quiz-sidebar-w, 275px), 31vw);
+            }
             #quiz-screen.split-view-active .quiz-section-group.has-passage .quiz-sec-split-body {
-                display: grid; grid-template-columns: minmax(340px, 45%) minmax(0, 1fr); gap: 20px; align-items: start;
+                display: grid;
+                grid-template-columns: minmax(170px, var(--split-passage-w, 45%)) 14px minmax(190px, 1fr);
+                gap: 0; align-items: stretch;
             }
             #quiz-screen.split-view-active .quiz-section-group.has-passage .quiz-sec-passage-col {
-                position: sticky; top: 14px;
+                display: flex; flex-direction: column; min-width: 0;
+                height: calc(var(--split-pane-h, 74) * 1vh); min-height: 360px; max-height: calc(100vh - 110px);
+            }
+            #quiz-screen.split-view-active .quiz-section-group.has-passage .quiz-sec-questions-col {
+                display: block; min-width: 0;
+                height: calc(var(--split-pane-h, 74) * 1vh); min-height: 360px; max-height: calc(100vh - 110px);
+                overflow-y: auto; overscroll-behavior: contain;
+                padding: 2px 6px 10px 2px;
+            }
+            #quiz-screen.split-view-active .quiz-section-group.has-passage .quiz-split-resizer {
+                display: flex; align-items: center; justify-content: center;
+                cursor: col-resize; user-select: none; touch-action: none;
+            }
+            #quiz-screen.split-view-active .quiz-section-group.has-passage .quiz-split-resizer::after {
+                content: ""; width: 4px; height: 54px; border-radius: 99px;
+                background: rgba(148, 163, 184, 0.45); transition: background 0.15s ease, height 0.15s ease;
+            }
+            #quiz-screen.split-view-active .quiz-section-group.has-passage .quiz-split-resizer:hover::after,
+            #quiz-screen.split-view-active .quiz-section-group.has-passage .quiz-split-resizer.is-dragging::after {
+                background: var(--accent-color); height: 88px;
             }
             #quiz-screen.split-view-active .quiz-section-group.has-passage .passage-box.pinned-top {
                 position: static; margin-top: 0; margin-bottom: 0;
+                height: 100%; display: flex; flex-direction: column; min-height: 0;
             }
             #quiz-screen.split-view-active .quiz-section-group.has-passage .passage-box.pinned-top .passage-box-body {
-                max-height: calc(100vh - 140px); overflow-y: auto;
+                flex: 1; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding-right: 6px;
             }
             #quiz-screen.split-view-active .quiz-section-group.has-passage .passage-pin-btn { display: none; }
         }
 
         /* Bộ lọc bảng điều hướng & trạng thái câu đang đứng */
         .nav-filter-bar {
-            display: flex; gap: 6px; margin-bottom: 10px;
+            display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap;
         }
         .nav-filter-btn {
             flex: 1; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--panel-border);
@@ -1024,13 +1091,17 @@
             margin-bottom: 20px; text-align: left; font-size: 14px; 
         }
 
-        /* Nút Back to Top */
+        /* Nút Lên đầu trang & Xuống cuối trang */
+        .scroll-nav-stack {
+            position: fixed; bottom: 26px; right: 26px; z-index: 99999 !important;
+            display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+        }
         .back-to-top { 
-            position: fixed; bottom: 28px; right: 28px; width: 50px; height: 50px; 
+            width: 48px; height: 48px; 
             background: var(--accent-gradient); color: #ffffff; border: none; border-radius: 50%; 
             cursor: pointer; box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.15); 
             transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; 
-            z-index: 99999 !important; opacity: 0; pointer-events: none; 
+            opacity: 0; pointer-events: none; 
             transform: translateY(16px) scale(0.85); 
             display: flex; align-items: center; justify-content: center; 
         }
@@ -1038,6 +1109,10 @@
         .back-to-top:hover { transform: translateY(-4px) scale(1.08); box-shadow: 0 14px 28px -4px rgba(0, 0, 0, 0.35), 0 0 16px var(--accent-color); }
         .back-to-top:active { transform: translateY(-1px) scale(0.95); }
         .back-to-top svg { width: 22px; height: 22px; stroke: #ffffff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+        @media (max-width: 899px) {
+            .scroll-nav-stack { bottom: 16px; right: 16px; gap: 6px; }
+            .scroll-nav-stack .back-to-top { width: 42px; height: 42px; }
+        }
 
         .font-toggles { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
         .font-btn { 
@@ -1514,7 +1589,7 @@
 
         /* Hiệu ứng xuất hiện mượt cho view */
         .view-animated {
-            animation: slideInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: slideInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
         }
 
         /* Hiệu ứng trượt cho từng deck-card (stagger) */
@@ -2441,10 +2516,15 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
 
-    <!-- Nút Lên Đầu Trang -->
-    <button class="back-to-top" id="bttBtn" onclick="scrollToTopSmooth()" title="Lên đầu trang" aria-label="Lên đầu trang">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
-    </button>
+    <!-- Nút Lên Đầu Trang & Xuống Cuối Trang -->
+    <div class="scroll-nav-stack" id="scroll-nav-stack">
+        <button class="back-to-top" id="bttBtn" onclick="scrollToTopSmooth()" title="Lên đầu trang" aria-label="Lên đầu trang">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+        <button class="back-to-top" id="btbBtn" onclick="scrollToBottomSmooth()" title="Xuống cuối trang" aria-label="Xuống cuối trang">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+    </div>
 
     <!-- Top Toolbar -->
     <div class="top-toolbar">
@@ -2948,10 +3028,50 @@
     <div class="container quiz-container-box view-animated" id="quiz-screen" style="display: none;">
         <div class="quiz-top-bar" style="margin-bottom: 14px; border:none; background:transparent; padding:0;">
             <h2 id="quiz-header-title" style="margin:0; font-size: 1.6rem; font-weight:800; color:var(--text-color);">Làm Bài Thi</h2>
-            <button type="button" id="split-view-toggle-btn" class="split-view-toggle-btn" style="display:none;" onclick="toggleQuizSplitView()" title="Chuyển đổi bố cục đọc hiểu hai cột trên máy tính">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-                <span>Chia đôi màn hình</span>
-            </button>
+            <div class="quiz-top-controls">
+                <button type="button" id="layout-tune-btn" class="layout-tune-btn" onclick="toggleLayoutTunePopover(event)" title="Tùy chỉnh độ lớn câu hỏi, đáp án, bảng số câu và khung chia đôi">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Cỡ khung & chữ</span>
+                </button>
+                <button type="button" id="split-view-toggle-btn" class="split-view-toggle-btn" style="display:none;" onclick="toggleQuizSplitView()" title="Chuyển đổi bố cục đọc hiểu hai cột cuộn độc lập trên máy tính">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                    <span>Chia đôi màn hình</span>
+                </button>
+                <div id="layout-tune-popover" class="layout-tune-popover" onclick="event.stopPropagation()">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--panel-border);">
+                        <b style="font-size:13px;">Tùy chỉnh độ lớn các mục</b>
+                        <button type="button" class="pop-pen-mini-btn" onclick="resetQuizLayoutPrefs()">Mặc định</button>
+                    </div>
+                    <div class="layout-tune-row">
+                        <div class="layout-tune-row-head"><span>Cỡ chữ Đoạn văn</span><span id="tune-val-pfont">100%</span></div>
+                        <input type="range" id="tune-range-pfont" min="80" max="150" step="5" value="100" oninput="setQuizLayoutPref('passageFont', this.value)">
+                    </div>
+                    <div class="layout-tune-row">
+                        <div class="layout-tune-row-head"><span>Cỡ chữ Câu hỏi</span><span id="tune-val-qfont">100%</span></div>
+                        <input type="range" id="tune-range-qfont" min="80" max="150" step="5" value="100" oninput="setQuizLayoutPref('questionFont', this.value)">
+                    </div>
+                    <div class="layout-tune-row">
+                        <div class="layout-tune-row-head"><span>Cỡ chữ Câu trả lời</span><span id="tune-val-ofont">100%</span></div>
+                        <input type="range" id="tune-range-ofont" min="80" max="150" step="5" value="100" oninput="setQuizLayoutPref('optionFont', this.value)">
+                    </div>
+                    <div class="layout-tune-row">
+                        <div class="layout-tune-row-head"><span>Kích thước ô số câu</span><span id="tune-val-navbtn">38px</span></div>
+                        <input type="range" id="tune-range-navbtn" min="30" max="50" step="2" value="38" oninput="setQuizLayoutPref('navBtnSize', this.value)">
+                    </div>
+                    <div class="layout-tune-row" id="tune-row-sidebar">
+                        <div class="layout-tune-row-head"><span>Độ rộng Bảng số câu</span><span id="tune-val-sidebar">290px</span></div>
+                        <input type="range" id="tune-range-sidebar" min="215" max="430" step="5" value="290" oninput="setQuizLayoutPref('sidebarW', this.value)">
+                    </div>
+                    <div class="layout-tune-row" id="tune-row-splitw">
+                        <div class="layout-tune-row-head"><span>Tỉ lệ cột Đoạn văn (Chia đôi)</span><span id="tune-val-splitw">45%</span></div>
+                        <input type="range" id="tune-range-splitw" min="24" max="70" step="1" value="45" oninput="setQuizLayoutPref('splitPassageW', this.value)">
+                    </div>
+                    <div class="layout-tune-row" id="tune-row-splith" style="margin-bottom:2px;">
+                        <div class="layout-tune-row-head"><span>Chiều cao khung Chia đôi</span><span id="tune-val-splith">74%</span></div>
+                        <input type="range" id="tune-range-splith" min="52" max="86" step="2" value="74" oninput="setQuizLayoutPref('splitPaneH', this.value)">
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Thanh công cụ Bút nhớ & Ghi chú khi làm bài -->
@@ -3014,8 +3134,11 @@
                 <div id="quiz-container"></div>
             </div>
 
+            <!-- Thanh kéo chỉnh độ rộng Bảng số câu bên phải -->
+            <div class="quiz-sidebar-resizer" id="quiz-sidebar-resizer" role="separator" aria-orientation="vertical" title="Kéo trái/phải để chỉnh độ rộng Bảng câu hỏi"></div>
+
             <!-- Cột phải: Sidebar điều hướng -->
-            <div class="quiz-sidebar">
+            <div class="quiz-sidebar" id="quiz-sidebar">
                 <div class="quiz-sidebar-top-bar">
                     <button class="btn btn-secondary exit-quiz-btn" onclick="exitQuiz()" title="Thoát bài thi">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
@@ -3263,20 +3386,38 @@
             // Kiểm tra thông báo cập nhật ứng dụng
             checkAppUpdateNotification();
 
-            window.addEventListener('scroll', () => {
-                let btn = document.getElementById('bttBtn');
-                if(btn) {
-                    let st = window.scrollY || (document.documentElement ? document.documentElement.scrollTop : 0) || (document.body ? document.body.scrollTop : 0);
-                    if (st > 180) btn.classList.add('show');
-                    else btn.classList.remove('show');
-                }
-            }, { passive: true });
+            window.addEventListener('scroll', updateScrollNavButtons, { passive: true });
+            window.addEventListener('resize', updateScrollNavButtons, { passive: true });
+            initQuizLayoutSystem();
+            updateScrollNavButtons();
+        }
+
+        function updateScrollNavButtons() {
+            let btt = document.getElementById('bttBtn');
+            let btb = document.getElementById('btbBtn');
+            let st = window.scrollY || (document.documentElement ? document.documentElement.scrollTop : 0) || (document.body ? document.body.scrollTop : 0);
+            let sh = Math.max(document.documentElement ? document.documentElement.scrollHeight : 0, document.body ? document.body.scrollHeight : 0);
+            let ch = window.innerHeight || (document.documentElement ? document.documentElement.clientHeight : 0);
+            if(btt) {
+                btt.classList.toggle('show', st > 140);
+            }
+            if(btb) {
+                let canScrollDown = (sh - (st + ch)) > 80;
+                btb.classList.toggle('show', canScrollDown);
+            }
         }
 
         function scrollToTopSmooth() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
             if (document.documentElement) document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
             if (document.body) document.body.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToBottomSmooth() {
+            let maxY = Math.max(document.documentElement ? document.documentElement.scrollHeight : 0, document.body ? document.body.scrollHeight : 0);
+            window.scrollTo({ top: maxY, behavior: 'smooth' });
+            if (document.documentElement) document.documentElement.scrollTo({ top: maxY, behavior: 'smooth' });
+            if (document.body) document.body.scrollTo({ top: maxY, behavior: 'smooth' });
         }
 
         function saveAppData() {
@@ -6923,6 +7064,186 @@ function hexToRgba(hex, alpha) {
             }
         }
 
+        const LAYOUT_PREFS_KEY = 'azota_layout_prefs_v1';
+        const DEFAULT_LAYOUT_PREFS = {
+            passageFont: 100,
+            questionFont: 100,
+            optionFont: 100,
+            navBtnSize: 38,
+            sidebarW: 290,
+            splitPassageW: 45,
+            splitPaneH: 74
+        };
+        let quizLayoutPrefs = Object.assign({}, DEFAULT_LAYOUT_PREFS);
+
+        function loadQuizLayoutPrefs() {
+            try {
+                let raw = localStorage.getItem(LAYOUT_PREFS_KEY);
+                if (raw) {
+                    let parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        Object.keys(DEFAULT_LAYOUT_PREFS).forEach(k => {
+                            let v = Number(parsed[k]);
+                            if (!isNaN(v)) quizLayoutPrefs[k] = v;
+                        });
+                    }
+                }
+            } catch(e) {}
+            clampAllQuizLayoutPrefs();
+            applyQuizLayoutPrefs();
+        }
+
+        function clampPrefValue(key, val) {
+            let v = Number(val);
+            if (isNaN(v)) return DEFAULT_LAYOUT_PREFS[key];
+            if (key === 'passageFont' || key === 'questionFont' || key === 'optionFont') return Math.max(80, Math.min(150, Math.round(v)));
+            if (key === 'navBtnSize') return Math.max(30, Math.min(50, Math.round(v)));
+            if (key === 'sidebarW') return Math.max(215, Math.min(430, Math.round(v)));
+            if (key === 'splitPassageW') return Math.max(24, Math.min(70, Math.round(v)));
+            if (key === 'splitPaneH') return Math.max(52, Math.min(86, Math.round(v)));
+            return v;
+        }
+
+        function clampAllQuizLayoutPrefs() {
+            Object.keys(DEFAULT_LAYOUT_PREFS).forEach(k => {
+                quizLayoutPrefs[k] = clampPrefValue(k, quizLayoutPrefs[k]);
+            });
+        }
+
+        function saveQuizLayoutPrefs() {
+            try { localStorage.setItem(LAYOUT_PREFS_KEY, JSON.stringify(quizLayoutPrefs)); } catch(e) {}
+        }
+
+        function applyQuizLayoutPrefs() {
+            let scr = document.getElementById('quiz-screen');
+            if (scr) {
+                scr.style.setProperty('--passage-font-scale', (quizLayoutPrefs.passageFont / 100).toFixed(2));
+                scr.style.setProperty('--question-font-scale', (quizLayoutPrefs.questionFont / 100).toFixed(2));
+                scr.style.setProperty('--option-font-scale', (quizLayoutPrefs.optionFont / 100).toFixed(2));
+                scr.style.setProperty('--nav-btn-size', quizLayoutPrefs.navBtnSize + 'px');
+                scr.style.setProperty('--quiz-sidebar-w', quizLayoutPrefs.sidebarW + 'px');
+                scr.style.setProperty('--split-passage-w', quizLayoutPrefs.splitPassageW + '%');
+                scr.style.setProperty('--split-pane-h', String(quizLayoutPrefs.splitPaneH));
+            }
+            const syncSlider = (idVal, idRange, val, suffix) => {
+                let vEl = document.getElementById(idVal);
+                let rEl = document.getElementById(idRange);
+                if (vEl) vEl.innerText = String(val) + suffix;
+                if (rEl && String(rEl.value) !== String(val)) rEl.value = String(val);
+            };
+            syncSlider('tune-val-pfont', 'tune-range-pfont', quizLayoutPrefs.passageFont, '%');
+            syncSlider('tune-val-qfont', 'tune-range-qfont', quizLayoutPrefs.questionFont, '%');
+            syncSlider('tune-val-ofont', 'tune-range-ofont', quizLayoutPrefs.optionFont, '%');
+            syncSlider('tune-val-navbtn', 'tune-range-navbtn', quizLayoutPrefs.navBtnSize, 'px');
+            syncSlider('tune-val-sidebar', 'tune-range-sidebar', quizLayoutPrefs.sidebarW, 'px');
+            syncSlider('tune-val-splitw', 'tune-range-splitw', quizLayoutPrefs.splitPassageW, '%');
+            syncSlider('tune-val-splith', 'tune-range-splith', quizLayoutPrefs.splitPaneH, '%');
+        }
+
+        function setQuizLayoutPref(key, val) {
+            if (!(key in DEFAULT_LAYOUT_PREFS)) return;
+            quizLayoutPrefs[key] = clampPrefValue(key, val);
+            applyQuizLayoutPrefs();
+            saveQuizLayoutPrefs();
+        }
+
+        function resetQuizLayoutPrefs() {
+            quizLayoutPrefs = Object.assign({}, DEFAULT_LAYOUT_PREFS);
+            applyQuizLayoutPrefs();
+            saveQuizLayoutPrefs();
+            showToast('Đã khôi phục kích thước khung & chữ mặc định.');
+        }
+
+        function toggleLayoutTunePopover(e, forceShow) {
+            if (e) e.stopPropagation();
+            let pop = document.getElementById('layout-tune-popover');
+            let btn = document.getElementById('layout-tune-btn');
+            if (!pop) return;
+            let show = (typeof forceShow === 'boolean') ? forceShow : (pop.style.display === 'none' || !pop.style.display);
+            if (show) {
+                let isDesktop = window.innerWidth >= 900;
+                let isSplitDesktop = window.innerWidth >= 960 && document.getElementById('quiz-screen') && document.getElementById('quiz-screen').classList.contains('split-view-active');
+                let rSide = document.getElementById('tune-row-sidebar');
+                let rW = document.getElementById('tune-row-splitw');
+                let rH = document.getElementById('tune-row-splith');
+                if (rSide) rSide.style.display = isDesktop ? 'flex' : 'none';
+                if (rW) rW.style.display = isSplitDesktop ? 'flex' : 'none';
+                if (rH) rH.style.display = isSplitDesktop ? 'flex' : 'none';
+                applyQuizLayoutPrefs();
+            }
+            pop.style.display = show ? 'block' : 'none';
+            if (btn) btn.classList.toggle('active', show);
+        }
+
+        function initQuizLayoutSystem() {
+            loadQuizLayoutPrefs();
+            if (window.__quizResizersBound) return;
+            window.__quizResizersBound = true;
+
+            let dragState = null;
+
+            function onDragStart(type, handleEl, clientX, e) {
+                if (e) e.preventDefault();
+                dragState = { type: type, handleEl: handleEl };
+                if (handleEl) handleEl.classList.add('is-dragging');
+                document.body.style.userSelect = 'none';
+                document.body.style.cursor = 'col-resize';
+            }
+
+            function onDragMove(clientX) {
+                if (!dragState) return;
+                if (dragState.type === 'split') {
+                    let bodyEl = dragState.handleEl ? dragState.handleEl.closest('.quiz-sec-split-body') : null;
+                    if (!bodyEl) return;
+                    let rect = bodyEl.getBoundingClientRect();
+                    if (rect.width <= 0) return;
+                    let pct = ((clientX - rect.left) / rect.width) * 100;
+                    setQuizLayoutPref('splitPassageW', pct);
+                } else if (dragState.type === 'sidebar') {
+                    let wrap = document.querySelector('#quiz-screen .quiz-layout-wrapper');
+                    if (!wrap) return;
+                    let rect = wrap.getBoundingClientRect();
+                    let maxAllowed = Math.min(430, Math.floor(rect.width * 0.46));
+                    let rawW = rect.right - clientX - 9;
+                    let clampedW = Math.max(215, Math.min(maxAllowed, Math.round(rawW)));
+                    setQuizLayoutPref('sidebarW', clampedW);
+                }
+            }
+
+            function onDragEnd() {
+                if (!dragState) return;
+                if (dragState.handleEl) dragState.handleEl.classList.remove('is-dragging');
+                dragState = null;
+                document.body.style.userSelect = '';
+                document.body.style.cursor = '';
+            }
+
+            document.addEventListener('pointerdown', (e) => {
+                let splitHandle = e.target && e.target.closest ? e.target.closest('.quiz-split-resizer') : null;
+                if (splitHandle) {
+                    onDragStart('split', splitHandle, e.clientX, e);
+                    return;
+                }
+                let sideHandle = e.target && e.target.closest ? e.target.closest('#quiz-sidebar-resizer') : null;
+                if (sideHandle) {
+                    onDragStart('sidebar', sideHandle, e.clientX, e);
+                    return;
+                }
+                if (e.target && e.target.closest && !e.target.closest('#layout-tune-popover') && !e.target.closest('#layout-tune-btn')) {
+                    toggleLayoutTunePopover(null, false);
+                }
+            });
+
+            document.addEventListener('pointermove', (e) => {
+                if (dragState) onDragMove(e.clientX);
+            });
+            document.addEventListener('pointerup', onDragEnd);
+            document.addEventListener('pointercancel', onDragEnd);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') toggleLayoutTunePopover(null, false);
+            });
+        }
+
         function syncSplitViewState() {
             let enabled = false;
             try { enabled = (localStorage.getItem('azota_quiz_split_view') === '1'); } catch(e) {}
@@ -6934,6 +7255,8 @@ function hexToRgba(hex, alpha) {
                 let sp = btn.querySelector('span');
                 if(sp) sp.innerText = enabled ? 'Hiển thị theo chiều dọc' : 'Chia đôi màn hình';
             }
+            applyQuizLayoutPrefs();
+            setTimeout(updateScrollNavButtons, 60);
         }
 
         function toggleQuizSplitView() {
@@ -7200,6 +7523,7 @@ function hexToRgba(hex, alpha) {
                 let mainEl = document.getElementById('quiz-screen');
                 if(mainEl) mainEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
+            setTimeout(updateScrollNavButtons, 50);
         }
 
         function renderQuizUI() {
@@ -7238,6 +7562,7 @@ function hexToRgba(hex, alpha) {
                 htmlAll += `<div class="quiz-sec-split-body">`;
                 if(hasPassage) {
                     htmlAll += `<div class="quiz-sec-passage-col">${sectionPassageHtml(grp.firstQ, true, { quizZoneKey: `sec:${grp.secIdx}:passage`, secIdx: grp.secIdx })}</div>`;
+                    htmlAll += `<div class="quiz-split-resizer" role="separator" aria-orientation="vertical" title="Kéo trái/phải để chỉnh độ rộng Đoạn văn và Câu hỏi"></div>`;
                 }
                 htmlAll += `<div class="quiz-sec-questions-col">`;
 
@@ -7380,6 +7705,7 @@ function hexToRgba(hex, alpha) {
             document.getElementById('result-screen').style.display = 'none';
 
             typesetMath(container);
+            setTimeout(updateScrollNavButtons, 50);
         }
 
         function toggleMobileNavGrid() {
