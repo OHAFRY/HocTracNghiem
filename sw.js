@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-11-28-sort';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-11-28-study-suite';
 const CORE_ASSETS = [
     './',
     './index.html',
