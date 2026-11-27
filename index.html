@@ -1039,6 +1039,70 @@
             border-radius: 16px; color: var(--text-muted); font-size: 14px; font-weight: 600;
         }
 
+        /* Tích chọn nhiều bộ đề & Thanh trộn đề kiểm tra tổng hợp */
+        .deck-select-check {
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0; position: relative; padding: 2px;
+        }
+        .deck-select-check input {
+            position: absolute; opacity: 0; width: 0; height: 0;
+        }
+        .deck-check-box {
+            width: 24px; height: 24px; border-radius: 8px;
+            border: 2px solid rgba(148, 163, 184, 0.55); background: var(--panel-bg);
+            color: transparent; display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 900; transition: all 0.16s ease;
+        }
+        .deck-select-check:hover .deck-check-box { border-color: var(--accent-color); }
+        .deck-select-check input:checked + .deck-check-box {
+            background: var(--accent-color); border-color: var(--accent-color); color: #ffffff;
+            box-shadow: 0 3px 10px rgba(var(--accent-rgb), 0.3);
+        }
+        .deck-card.is-multi-selected {
+            border-color: var(--accent-color) !important;
+            background: rgba(var(--accent-rgb), 0.06) !important;
+            box-shadow: 0 6px 20px -4px rgba(var(--accent-rgb), 0.2);
+        }
+        body.theme-dark .deck-card.is-multi-selected {
+            background: rgba(var(--accent-rgb), 0.14) !important;
+        }
+        .multi-select-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            padding: 10px 14px; margin-bottom: 14px; border-radius: 14px;
+            background: rgba(148, 163, 184, 0.06); border: 1.5px dashed var(--panel-border);
+            font-size: 13px; text-align: left; transition: all 0.2s ease;
+        }
+        .multi-select-bar.has-selection {
+            background: var(--accent-light); border-style: solid; border-color: var(--accent-color);
+            box-shadow: var(--shadow-sm);
+        }
+        .q-source-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 11px; font-weight: 800; color: var(--accent-color);
+            background: var(--accent-light); border: 1px solid rgba(var(--accent-rgb), 0.25);
+            padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; width: fit-content;
+        }
+        .mixed-modal-box {
+            width: 520px; max-width: calc(100vw - 24px); background: var(--panel-bg);
+            color: var(--text-color); border-radius: 22px; padding: 22px 24px;
+            border: 1.5px solid var(--panel-border); box-shadow: var(--shadow-lg);
+            text-align: left; max-height: 90vh; overflow-y: auto;
+        }
+        .mixed-chip-list {
+            display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 14px;
+        }
+        .mixed-set-tag {
+            display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700;
+            padding: 4px 10px; border-radius: 99px; background: var(--accent-light); color: var(--accent-color);
+        }
+        .mixed-count-chip {
+            padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--panel-border);
+            background: transparent; color: var(--text-color); font-size: 12.5px; font-weight: 700;
+            cursor: pointer; font-family: inherit; transition: all 0.15s ease;
+        }
+        .mixed-count-chip:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .mixed-count-chip.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+
         /* Thanh Tab chia phần giống bố cục thi (1-6 | 7-12 | 13-17...) */
         .quiz-part-tabs {
             display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
@@ -2762,6 +2826,21 @@
             <button type="button" class="deck-filter-chip" data-cat="social" onclick="setDeckCategoryFilter('social', this)">Khoa học xã hội &amp; Khác</button>
         </div>
 
+        <!-- Thanh tích chọn nhiều bộ đề để trộn kiểm tra -->
+        <div id="multi-select-bar" class="multi-select-bar">
+            <div id="multi-select-info" style="color:var(--text-muted); font-weight:600;">
+                💡 Tích chọn <b>2 bộ đề trở lên</b> để trộn đề kiểm tra chung một lượt
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <button type="button" id="multi-select-all-btn" class="marker-action-btn" onclick="toggleSelectVisibleDecks()">Chọn tất cả đang hiện</button>
+                <button type="button" id="multi-clear-btn" class="marker-action-btn" style="display:none;" onclick="clearMixedSelection()">Bỏ chọn</button>
+                <button type="button" id="multi-start-btn" class="btn" style="padding:7px 14px; min-height:36px; font-size:12.5px; display:none;" onclick="openMixedQuizConfigModal()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                    <span id="multi-start-label">Kiểm tra trộn đề</span>
+                </button>
+            </div>
+        </div>
+
         <!-- Container danh sách thẻ bộ đề -->
         <div id="sets-list-container"></div>
 
@@ -3242,7 +3321,7 @@
         </div>
 
         <div style="display: flex; justify-content: center; gap: 12px; margin-top: 28px; flex-direction: column;">
-            <button class="btn" onclick="startQuiz()">
+            <button class="btn" onclick="restartCurrentQuiz()">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
                 Làm lại toàn bộ đề
             </button>
@@ -3269,6 +3348,11 @@
         let currentActiveSetId = null;
         let activeQuizQuestions = [];
         let incorrectQuestionIndices = [];
+        let incorrectQuestionSnapshots = [];
+        let selectedMixedSetIds = new Set();
+        let lastQuizOrigin = 'single'; // 'single' | 'mixed'
+        let lastMixedConfig = null;
+        let mixedModalSelectedCount = 0;
         let timerInterval = null;
         let remainingSeconds = 0;
         let isPreviewActive = false;
@@ -3564,13 +3648,17 @@
             saveSession();
         }
 
-        function getCurrentImages() {
-            let st = appData.sets[currentActiveSetId];
+        function getImagesForSet(setId) {
+            let sid = setId || currentActiveSetId;
+            let st = (sid && appData.sets) ? appData.sets[sid] : null;
             return (st && st.images) ? st.images : {};
         }
-        function richText(str) {
+        function getCurrentImages() {
+            return getImagesForSet(currentActiveSetId);
+        }
+        function richText(str, customImages = null) {
             if(str === null || str === undefined) return '';
-            let images = getCurrentImages();
+            let images = customImages || getCurrentImages();
             return String(str).replace(/\[img:\s*([^\]]+?)\s*\]/gi, (m, name) => {
                 let src = /^(https?:\/\/|data:image\/)/i.test(name) ? name : images[name];
                 if(!src) return `<span style="color:#ef4444; font-size:12px; font-weight:700;">Thiếu ảnh "${escapeHtml(name)}"</span>`;
@@ -5227,6 +5315,9 @@ function hexToRgba(hex, alpha) {
             }
 
             let bestMap = getBestScoresMap();
+            Array.from(selectedMixedSetIds).forEach(sid => {
+                if(!appData.sets[sid]) selectedMixedSetIds.delete(sid);
+            });
             let listHtml = '';
 
             keys.forEach(id => {
@@ -5236,6 +5327,7 @@ function hexToRgba(hex, alpha) {
                 let nameLower = (s.name || '').toLowerCase();
                 let category = getSetSubjectCategory(s);
                 let searchMeta = normalizeViText(s.name || '');
+                let isSelected = selectedMixedSetIds.has(id);
                 
                 // Tự động phân loại icon & màu sắc theo môn học
                 let iconSvg = '';
@@ -5282,8 +5374,12 @@ function hexToRgba(hex, alpha) {
                     : '';
 
                 listHtml += `
-                    <div class="deck-card" data-name="${escapeHtml(nameLower)}" data-search="${escapeHtml(searchMeta)}" data-category="${category}">
+                    <div class="deck-card${isSelected ? ' is-multi-selected' : ''}" data-set-id="${escapeHtml(id)}" data-qcount="${count}" data-name="${escapeHtml(nameLower)}" data-search="${escapeHtml(searchMeta)}" data-category="${category}">
                         <div class="deck-card-main">
+                            <label class="deck-select-check" onclick="event.stopPropagation()" title="Tích chọn để trộn kiểm tra nhiều bộ đề cùng lúc">
+                                <input type="checkbox" data-set-id="${escapeHtml(id)}" ${isSelected ? 'checked' : ''} onchange="toggleDeckMultiSelect('${escapeHtml(id)}', this.checked)">
+                                <span class="deck-check-box">✓</span>
+                            </label>
                             <div class="deck-subject-icon" style="background:${iconBg}; color:${iconColor};">
                                 ${iconSvg}
                             </div>
@@ -5329,6 +5425,408 @@ function hexToRgba(hex, alpha) {
             listHtml += `<div id="deck-empty-filter" class="deck-empty-filter" style="display:none;">Không tìm thấy bộ đề phù hợp.</div>`;
             container.innerHTML = listHtml;
             filterDeckList();
+            updateMultiSelectBar();
+        }
+
+        function countQuestionsInSetObj(s) {
+            if(!s || !s.rawText) return 0;
+            return parseRawData(normalizeSectionSlashes(s.rawText || '')).length;
+        }
+
+        function toggleDeckMultiSelect(setId, checked) {
+            if(!setId || !appData.sets[setId]) return;
+            if(checked === undefined) checked = !selectedMixedSetIds.has(setId);
+            if(checked) selectedMixedSetIds.add(setId);
+            else selectedMixedSetIds.delete(setId);
+            let card = document.querySelector(`#sets-list-container .deck-card[data-set-id="${CSS.escape(setId)}"]`);
+            if(card) {
+                card.classList.toggle('is-multi-selected', !!checked);
+                let cb = card.querySelector('.deck-select-check input[type="checkbox"]');
+                if(cb && cb.checked !== !!checked) cb.checked = !!checked;
+            }
+            updateMultiSelectBar();
+        }
+
+        function toggleSelectVisibleDecks() {
+            let visibleCards = Array.from(document.querySelectorAll('#sets-list-container .deck-card')).filter(c => c.style.display !== 'none');
+            if(!visibleCards.length) return;
+            let visibleIds = visibleCards.map(c => c.getAttribute('data-set-id')).filter(Boolean);
+            let allChecked = visibleIds.every(id => selectedMixedSetIds.has(id));
+            visibleIds.forEach(id => {
+                if(allChecked) selectedMixedSetIds.delete(id);
+                else selectedMixedSetIds.add(id);
+            });
+            visibleCards.forEach(c => {
+                let sid = c.getAttribute('data-set-id');
+                let on = selectedMixedSetIds.has(sid);
+                c.classList.toggle('is-multi-selected', on);
+                let cb = c.querySelector('.deck-select-check input[type="checkbox"]');
+                if(cb) cb.checked = on;
+            });
+            updateMultiSelectBar();
+        }
+
+        function clearMixedSelection() {
+            selectedMixedSetIds.clear();
+            document.querySelectorAll('#sets-list-container .deck-card').forEach(c => {
+                c.classList.remove('is-multi-selected');
+                let cb = c.querySelector('.deck-select-check input[type="checkbox"]');
+                if(cb) cb.checked = false;
+            });
+            updateMultiSelectBar();
+        }
+
+        function updateMultiSelectBar() {
+            let bar = document.getElementById('multi-select-bar');
+            let info = document.getElementById('multi-select-info');
+            let clearBtn = document.getElementById('multi-clear-btn');
+            let startBtn = document.getElementById('multi-start-btn');
+            let startLbl = document.getElementById('multi-start-label');
+            let selAllBtn = document.getElementById('multi-select-all-btn');
+            if(!bar || !info) return;
+
+            let validIds = Array.from(selectedMixedSetIds).filter(id => appData.sets[id]);
+            let totalQ = 0;
+            validIds.forEach(id => { totalQ += countQuestionsInSetObj(appData.sets[id]); });
+
+            let visibleIds = Array.from(document.querySelectorAll('#sets-list-container .deck-card'))
+                .filter(c => c.style.display !== 'none')
+                .map(c => c.getAttribute('data-set-id'))
+                .filter(Boolean);
+            if(selAllBtn) {
+                let allVis = visibleIds.length > 0 && visibleIds.every(id => selectedMixedSetIds.has(id));
+                selAllBtn.innerText = allVis ? 'Bỏ chọn đang hiện' : 'Chọn tất cả đang hiện';
+            }
+
+            if(validIds.length === 0) {
+                bar.classList.remove('has-selection');
+                info.innerHTML = '💡 Tích chọn <b>2 bộ đề trở lên</b> để trộn đề kiểm tra chung một lượt';
+                if(clearBtn) clearBtn.style.display = 'none';
+                if(startBtn) startBtn.style.display = 'none';
+            } else {
+                bar.classList.add('has-selection');
+                let namesPreview = validIds.slice(0, 3).map(id => `<b>${escapeHtml(appData.sets[id].name)}</b>`).join(' + ');
+                if(validIds.length > 3) namesPreview += ` + ${validIds.length - 3} đề nữa`;
+                info.innerHTML = validIds.length === 1
+                    ? `Đã chọn 1 đề (${namesPreview}) • <b>Chọn thêm ít nhất 1 đề nữa</b> để trộn`
+                    : `Đã chọn <b>${validIds.length} bộ đề</b> (${namesPreview}) • Tổng <b>${totalQ} câu</b>`;
+                if(clearBtn) clearBtn.style.display = 'inline-flex';
+                if(startBtn) {
+                    startBtn.style.display = 'inline-flex';
+                    if(startLbl) startLbl.innerText = validIds.length >= 2 ? `Kiểm tra trộn đề (${totalQ} câu)` : 'Chọn thêm 1 đề nữa';
+                }
+            }
+        }
+
+        function openMixedQuizConfigModal() {
+            if(!requireAuth()) return;
+            let validIds = Array.from(selectedMixedSetIds).filter(id => appData.sets[id]);
+            if(validIds.length < 2) {
+                showToast('Hãy tích chọn ít nhất 2 bộ đề để trộn kiểm tra cùng lúc!');
+                return;
+            }
+            let modal = document.getElementById('mixed-quiz-modal');
+            let tagsBox = document.getElementById('mixed-selected-tags');
+            let sumEl = document.getElementById('mixed-total-summary');
+            let passageHint = document.getElementById('mixed-passage-count-hint');
+            if(!modal) return;
+
+            let totalQ = 0;
+            let hasPassage = false;
+            let totalSetMins = 0;
+            let tagsHtml = '';
+            validIds.forEach(id => {
+                let s = appData.sets[id];
+                let qs = parseRawData(normalizeSectionSlashes(s.rawText || ''));
+                totalQ += qs.length;
+                if(qs.some(q => q.sectionPassage && q.sectionPassage.trim())) hasPassage = true;
+                if(s.timeLimit > 0) totalSetMins += Math.round(s.timeLimit / 60);
+                tagsHtml += `<span class="mixed-set-tag">${escapeHtml(s.name)} (${qs.length} câu)</span>`;
+            });
+            if(totalQ === 0) {
+                alert('Các bộ đề đã chọn chưa có câu hỏi hợp lệ!');
+                return;
+            }
+            if(tagsBox) tagsBox.innerHTML = tagsHtml;
+            if(sumEl) sumEl.innerText = `${validIds.length} bộ • ${totalQ} câu`;
+            if(passageHint) passageHint.style.display = hasPassage ? 'block' : 'none';
+
+            mixedModalSelectedCount = 0;
+            let customInp = document.getElementById('mixed-custom-count');
+            if(customInp) {
+                customInp.max = totalQ;
+                customInp.value = '';
+            }
+            document.querySelectorAll('#mixed-count-presets .mixed-count-chip').forEach(b => {
+                let c = parseInt(b.getAttribute('data-count'), 10) || 0;
+                b.disabled = (c > 0 && c > totalQ);
+                b.style.opacity = b.disabled ? '0.45' : '';
+                b.classList.toggle('active', c === 0);
+            });
+            let minsInp = document.getElementById('mixed-timer-mins');
+            let unlimCb = document.getElementById('mixed-unlimited-time');
+            if(unlimCb) unlimCb.checked = false;
+            if(minsInp) {
+                minsInp.disabled = false;
+                minsInp.value = totalSetMins > 0 ? Math.min(180, totalSetMins) : Math.max(15, Math.min(90, Math.round(totalQ * 1.0)));
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeMixedQuizConfigModal() {
+            let modal = document.getElementById('mixed-quiz-modal');
+            if(modal) modal.style.display = 'none';
+        }
+
+        function selectMixedCountPreset(count, btn) {
+            mixedModalSelectedCount = count || 0;
+            let customInp = document.getElementById('mixed-custom-count');
+            if(customInp) customInp.value = count > 0 ? String(count) : '';
+            document.querySelectorAll('#mixed-count-presets .mixed-count-chip').forEach(b => {
+                b.classList.toggle('active', (parseInt(b.getAttribute('data-count'), 10) || 0) === mixedModalSelectedCount);
+            });
+        }
+
+        function onMixedCustomCountInput(val) {
+            let n = parseInt(val, 10);
+            mixedModalSelectedCount = (!isNaN(n) && n > 0) ? n : 0;
+            document.querySelectorAll('#mixed-count-presets .mixed-count-chip').forEach(b => {
+                let c = parseInt(b.getAttribute('data-count'), 10) || 0;
+                b.classList.toggle('active', c === mixedModalSelectedCount);
+            });
+        }
+
+        function shortenSetBadgeName(name) {
+            let s = String(name || '').trim();
+            if(s.length <= 18) return s;
+            return s.replace(/^Tiếng Anh\s+/i, 'Anh ').slice(0, 18) + (s.length > 18 ? '…' : '');
+        }
+
+        function buildMixedQuizQuestions(cfg) {
+            let setIds = (cfg && Array.isArray(cfg.setIds)) ? cfg.setIds.filter(id => appData.sets[id]) : [];
+            let targetCount = (cfg && cfg.targetCount > 0) ? cfg.targetCount : 0;
+            let smartMix = (cfg && cfg.smartMix !== undefined) ? !!cfg.smartMix : true;
+            let shuffleA = (cfg && cfg.shuffleA !== undefined) ? !!cfg.shuffleA : true;
+
+            let perSetUnits = [];
+            let totalAvailable = 0;
+
+            setIds.forEach(sid => {
+                let s = appData.sets[sid];
+                let rawQs = parseRawData(normalizeSectionSlashes(s.rawText || ''));
+                let sc = getScoring(s);
+                let units = [];
+                let passageGroupMap = {};
+
+                rawQs.forEach((q, idx) => {
+                    let qItem = Object.assign({}, JSON.parse(JSON.stringify(q)), {
+                        origQIndex: idx,
+                        srcSetId: sid,
+                        srcSetName: s.name || 'Bộ đề',
+                        srcOrigNum: idx + 1,
+                        srcScoring: sc,
+                        mixedSequential: true
+                    });
+                    if(qItem.sectionPassage && qItem.sectionPassage.trim()) {
+                        let pKey = `${sid}::${qItem.section}`;
+                        if(!passageGroupMap[pKey]) {
+                            passageGroupMap[pKey] = {
+                                unitType: 'passage',
+                                srcSetId: sid,
+                                srcSetName: s.name || 'Bộ đề',
+                                sectionTitle: qItem.sectionTitle || '',
+                                sectionPassage: qItem.sectionPassage,
+                                items: []
+                            };
+                            units.push(passageGroupMap[pKey]);
+                        }
+                        passageGroupMap[pKey].items.push(qItem);
+                    } else {
+                        units.push({
+                            unitType: 'single',
+                            srcSetId: sid,
+                            srcSetName: s.name || 'Bộ đề',
+                            sectionTitle: qItem.sectionTitle || '',
+                            items: [qItem]
+                        });
+                    }
+                });
+
+                totalAvailable += rawQs.length;
+                if(units.length) perSetUnits.push(units);
+            });
+
+            if(totalAvailable === 0) return [];
+
+            // Xáo trộn cụm bên trong từng bộ đề trước khi chọn mẫu cân bằng
+            perSetUnits = perSetUnits.map(units => smartMix ? shuffleArray(units) : units.slice());
+
+            let chosenUnits = [];
+            if(targetCount <= 0 || targetCount >= totalAvailable) {
+                if(smartMix) {
+                    perSetUnits.forEach(uList => chosenUnits.push(...uList));
+                    chosenUnits = shuffleArray(chosenUnits);
+                } else {
+                    perSetUnits.forEach(uList => chosenUnits.push(...uList));
+                }
+            } else if(smartMix) {
+                // Bốc cân bằng luân phiên giữa các bộ đề đã chọn
+                let cursors = perSetUnits.map(() => 0);
+                let pickedCount = 0;
+                let guard = 0;
+                while(pickedCount < targetCount && guard < 10000) {
+                    guard++;
+                    let progressed = false;
+                    for(let si = 0; si < perSetUnits.length && pickedCount < targetCount; si++) {
+                        let uList = perSetUnits[si];
+                        if(cursors[si] >= uList.length) continue;
+                        // Nếu sắp đủ targetCount, ưu tiên chọn đơn vị nhỏ còn lại để sát targetCount nhất
+                        let candIdx = cursors[si];
+                        if(pickedCount > 0 && uList[candIdx].items.length > (targetCount - pickedCount)) {
+                            let smallerIdx = -1;
+                            for(let k = candIdx; k < uList.length; k++) {
+                                if(uList[k].items.length <= (targetCount - pickedCount)) { smallerIdx = k; break; }
+                            }
+                            if(smallerIdx !== -1) {
+                                let tmp = uList[candIdx]; uList[candIdx] = uList[smallerIdx]; uList[smallerIdx] = tmp;
+                            }
+                        }
+                        let unit = uList[cursors[si]++];
+                        chosenUnits.push(unit);
+                        pickedCount += unit.items.length;
+                        progressed = true;
+                    }
+                    if(!progressed) break;
+                }
+                chosenUnits = shuffleArray(chosenUnits);
+            } else {
+                // Nối tiếp theo từng bộ đề
+                perSetUnits.forEach((uList, si) => {
+                    let setTotal = uList.reduce((acc, u) => acc + u.items.length, 0);
+                    let quota = Math.max(1, Math.round(targetCount * (setTotal / totalAvailable)));
+                    let got = 0;
+                    for(let i = 0; i < uList.length && got < quota; i++) {
+                        chosenUnits.push(uList[i]);
+                        got += uList[i].items.length;
+                    }
+                });
+            }
+
+            let hasAnyPassage = chosenUnits.some(u => u.unitType === 'passage');
+            let flatQuestions = [];
+
+            if(!hasAnyPassage) {
+                chosenUnits.forEach(u => {
+                    u.items.forEach(q => {
+                        q.section = 0;
+                        q.sectionTitle = null;
+                        q.sectionPassage = null;
+                        q.sectionShortLabel = null;
+                        flatQuestions.push(buildActiveQuestion(q, shuffleA));
+                    });
+                });
+                return flatQuestions;
+            }
+
+            let nextSecId = 1;
+            let standaloneSecId = null;
+
+            chosenUnits.forEach(u => {
+                if(u.unitType === 'single') {
+                    if(standaloneSecId === null) standaloneSecId = nextSecId++;
+                    u.items.forEach(q => {
+                        q.section = standaloneSecId;
+                        q.sectionTitle = 'Câu hỏi trắc nghiệm tổng hợp';
+                        q.sectionShortLabel = 'Câu rời';
+                        q.sectionPassage = null;
+                        flatQuestions.push(buildActiveQuestion(q, shuffleA));
+                    });
+                } else {
+                    standaloneSecId = null;
+                    let secId = nextSecId++;
+                    let pItems = u.items.slice();
+                    let isCloze = (u.sectionTitle && /cloze|điền từ|numbered blanks|chỗ trống/i.test(u.sectionTitle))
+                        || (u.sectionPassage && /\(\d+\)\s*_{2,}/.test(u.sectionPassage));
+                    let isRanged = u.sectionTitle && /^\s*\[\s*\d+\s*-\s*\d+\s*\]/.test(u.sectionTitle);
+                    if(smartMix && (isRanged || !isCloze) && pItems.length > 1) {
+                        pItems = shuffleArray(pItems);
+                    }
+                    let shortSet = shortenSetBadgeName(u.srcSetName);
+                    let mRange = String(u.sectionTitle || '').match(/^\s*\[\s*(\d+\s*-\s*\d+)\s*\]/);
+                    let partTag = mRange ? mRange[1].replace(/\s+/g, '') : `Đọc hiểu`;
+                    let shortLbl = `${shortSet} • ${partTag}`;
+                    let dispSecTitle = `[${u.srcSetName}] ${formatSectionDisplayTitle(u.sectionTitle || 'Bài đọc hiểu')}`;
+
+                    pItems.forEach(q => {
+                        q.section = secId;
+                        q.sectionTitle = dispSecTitle;
+                        q.sectionShortLabel = shortLbl;
+                        q.sectionPassage = u.sectionPassage;
+                        flatQuestions.push(buildActiveQuestion(q, shuffleA));
+                    });
+                }
+            });
+
+            return flatQuestions;
+        }
+
+        function startMixedQuizFromModal() {
+            let validIds = Array.from(selectedMixedSetIds).filter(id => appData.sets[id]);
+            if(validIds.length < 2) return alert('Vui lòng tích chọn ít nhất 2 bộ đề!');
+            let customVal = parseInt((document.getElementById('mixed-custom-count') || {}).value, 10);
+            let targetCount = (!isNaN(customVal) && customVal > 0) ? customVal : (mixedModalSelectedCount || 0);
+            let unlim = !!(document.getElementById('mixed-unlimited-time') || {}).checked;
+            let mins = parseInt((document.getElementById('mixed-timer-mins') || {}).value, 10) || 45;
+            let smartMix = !!(document.getElementById('mixed-smart-shuffle') || {}).checked;
+            let shuffleA = !!(document.getElementById('mixed-shuffle-ans') || {}).checked;
+
+            let cfg = {
+                setIds: validIds,
+                targetCount: targetCount,
+                timeLimit: unlim ? 0 : (Math.max(1, mins) * 60),
+                smartMix: smartMix,
+                shuffleA: shuffleA
+            };
+            closeMixedQuizConfigModal();
+            startMixedQuiz(cfg);
+        }
+
+        function startMixedQuiz(cfg) {
+            if(!requireAuth()) return;
+            let built = buildMixedQuizQuestions(cfg);
+            if(!built.length) return alert('Không có câu hỏi hợp lệ trong các bộ đề đã chọn!');
+
+            let validNames = (cfg.setIds || []).filter(id => appData.sets[id]).map(id => appData.sets[id].name);
+            let mixedTitle = validNames.length <= 2
+                ? `Trộn đề: ${validNames.join(' + ')}`
+                : `Trộn ${validNames.length} bộ đề (${validNames.slice(0, 2).join(', ')}...)`;
+
+            currentActiveSetId = null;
+            lastQuizOrigin = 'mixed';
+            lastMixedConfig = JSON.parse(JSON.stringify(cfg));
+            activeQuizQuestions = built;
+
+            quizMode = 'mixed';
+            quizActive = true;
+            quizStartedAt = Date.now();
+
+            let hdr = document.getElementById('quiz-header-title');
+            if(hdr) hdr.innerText = mixedTitle;
+
+            resetQuizAnnotations(true);
+            applyQuizBgPause(true);
+            renderQuizUI();
+            startTimer(cfg.timeLimit || 0);
+            saveSession();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restartCurrentQuiz() {
+            if(lastQuizOrigin === 'mixed' && lastMixedConfig) {
+                startMixedQuiz(lastMixedConfig);
+            } else {
+                startQuiz();
+            }
         }
 
         function filterDeckList(query) {
@@ -5352,6 +5850,7 @@ function hexToRgba(hex, alpha) {
             });
             let emptyEl = document.getElementById('deck-empty-filter');
             if(emptyEl) emptyEl.style.display = (cards.length > 0 && visibleCount === 0) ? 'block' : 'none';
+            if(typeof updateMultiSelectBar === 'function') updateMultiSelectBar();
         }
 
         function toggleNewSetForm() {
@@ -5689,6 +6188,10 @@ function hexToRgba(hex, alpha) {
         }
 
         function getSectionTabShortLabel(title, list, secId) {
+            if(list && list.length) {
+                let firstMatch = list.find(q => q && q.section === secId && q.sectionShortLabel);
+                if(firstMatch) return firstMatch.sectionShortLabel;
+            }
             let t = String(title || '');
             let m = t.match(/^\s*\[\s*(\d+\s*-\s*\d+)\s*\]/);
             if(m) return m[1].replace(/\s+/g, '');
@@ -5736,6 +6239,7 @@ function hexToRgba(hex, alpha) {
 
         function getQuestionDisplayNum(list, index) {
             if(!list || !list[index]) return index + 1;
+            if(list[index].mixedSequential) return index + 1;
             if(shouldNumberContinuously(list)) {
                 if(list[index].origQIndex !== undefined) return list[index].origQIndex + 1;
                 return index + 1;
@@ -5780,7 +6284,7 @@ function hexToRgba(hex, alpha) {
             }
             let bodyHtml = (extraOpts && extraOpts.reviewZoneHtml !== undefined && extraOpts.reviewZoneHtml !== null)
                 ? extraOpts.reviewZoneHtml
-                : richText(q.sectionPassage);
+                : richText(q.sectionPassage, getImagesForSet(q.srcSetId));
             let reviewNoteHtml = (extraOpts && extraOpts.passageNote)
                 ? `<div class="review-note-callout"><b>📝 Ghi chú đoạn văn của bạn:</b> ${escapeHtml(extraOpts.passageNote).replace(/\n/g, '<br>')}</div>`
                 : '';
@@ -7049,7 +7553,15 @@ function hexToRgba(hex, alpha) {
         function buildActiveQuestion(q, shuffleOptions) {
             let opts = q.options.map((opt, idx) => ({ ...opt, origIndex: idx }));
             if(shuffleOptions && !q.isTrueFalse && !q.isShortAnswer) opts = shuffleArray(opts);
-            return { title: q.title, options: opts, isTrueFalse: !!q.isTrueFalse, isShortAnswer: !!q.isShortAnswer, answers: q.answers || [], origQIndex: q.origQIndex, section: q.section || 0, sectionTitle: q.sectionTitle || null, sectionPassage: q.sectionPassage || null };
+            return {
+                title: q.title, options: opts, isTrueFalse: !!q.isTrueFalse, isShortAnswer: !!q.isShortAnswer,
+                answers: q.answers || [], origQIndex: q.origQIndex,
+                section: q.section || 0, sectionTitle: q.sectionTitle || null,
+                sectionShortLabel: q.sectionShortLabel || null, sectionPassage: q.sectionPassage || null,
+                srcSetId: q.srcSetId || null, srcSetName: q.srcSetName || null,
+                srcOrigNum: q.srcOrigNum || null, srcScoring: q.srcScoring || null,
+                mixedSequential: !!q.mixedSequential
+            };
         }
 
         function togglePauseBgPreference(checked) {
@@ -7352,7 +7864,7 @@ function hexToRgba(hex, alpha) {
                     }
                 }
 
-                let modalIds = ['custom-auth-modal', 'leaderboard-modal', 'admin-dashboard-modal', 'app-update-modal'];
+                let modalIds = ['custom-auth-modal', 'leaderboard-modal', 'admin-dashboard-modal', 'app-update-modal', 'mixed-quiz-modal'];
                 for(let i = 0; i < modalIds.length; i++) {
                     let m = document.getElementById(modalIds[i]);
                     if(m && m.style.display && m.style.display !== 'none') return;
@@ -7468,6 +7980,9 @@ function hexToRgba(hex, alpha) {
 
             activeQuizQuestions = cloned.map(q => buildActiveQuestion(q, shuffleA));
 
+            let hdr = document.getElementById('quiz-header-title');
+            if(hdr) hdr.innerText = currentSet.name || 'Làm Bài Thi';
+            lastQuizOrigin = 'single';
             quizMode = 'full'; quizActive = true; quizStartedAt = Date.now();
             resetQuizAnnotations(true);
             applyQuizBgPause(true);
@@ -7477,6 +7992,17 @@ function hexToRgba(hex, alpha) {
         }
 
         function startRetryIncorrect() {
+            if(lastQuizOrigin === 'mixed' && incorrectQuestionSnapshots.length > 0) {
+                activeQuizQuestions = incorrectQuestionSnapshots.map(q => buildActiveQuestion(q, true));
+                quizMode = 'retry'; quizActive = true; quizStartedAt = Date.now();
+                resetQuizAnnotations(true);
+                applyQuizBgPause(true);
+                renderQuizUI();
+                startTimer(0);
+                saveSession();
+                return;
+            }
+
             if(incorrectQuestionIndices.length === 0) return;
 
             let rawText = appData.sets[currentActiveSetId].rawText;
@@ -7557,7 +8083,7 @@ function hexToRgba(hex, alpha) {
                 let hasPassage = !!(grp.firstQ && grp.firstQ.sectionPassage);
                 htmlAll += `<div class="quiz-section-group ${hasPassage ? 'has-passage' : ''}" id="quiz-sec-group-${grp.secIdx}" data-sec-idx="${grp.secIdx}">`;
                 if(grp.title) {
-                    htmlAll += `<div class="section-heading">${richText(formatSectionDisplayTitle(grp.title))}</div>`;
+                    htmlAll += `<div class="section-heading">${richText(formatSectionDisplayTitle(grp.title), getImagesForSet(grp.firstQ && grp.firstQ.srcSetId))}</div>`;
                 }
                 htmlAll += `<div class="quiz-sec-split-body">`;
                 if(hasPassage) {
@@ -7567,9 +8093,14 @@ function hexToRgba(hex, alpha) {
                 htmlAll += `<div class="quiz-sec-questions-col">`;
 
                 grp.items.forEach(({ q, qIndex }) => {
+                    let qImgs = getImagesForSet(q.srcSetId);
+                    let srcBadgeHtml = q.srcSetName
+                        ? `<div class="q-source-badge"><span>${escapeHtml(q.srcSetName)}${q.sectionPassage && q.srcOrigNum ? ` • Đề gốc câu ${q.srcOrigNum}` : ''}</span></div>`
+                        : '';
                     let html = `<div class="question-box" id="q_box_${qIndex}" data-index="${qIndex}">
+                        ${srcBadgeHtml}
                         <div class="question-title-wrap">
-                            <div class="question-title">Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. <span class="q-title-hl-text" data-hl-zone="q:${qIndex}:title">${richText(q.title)}</span></div>
+                            <div class="question-title">Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. <span class="q-title-hl-text" data-hl-zone="q:${qIndex}:title">${richText(q.title, qImgs)}</span></div>
                             <div class="q-title-actions">
                                 <button type="button" class="q-note-btn" id="q_note_btn_${qIndex}" onclick="toggleQuestionNoteDrawer(${qIndex})" title="Viết ghi chú cho câu hỏi này">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -7610,7 +8141,7 @@ function hexToRgba(hex, alpha) {
 
                             html += `
                                 <div class="tf-item-row">
-                                    <div class="tf-item-text"><b>${letter}.</b> <span class="tf-hl-text" data-hl-zone="q:${qIndex}:tf:${oIndex}">${richText(cleanText)}</span></div>
+                                    <div class="tf-item-text"><b>${letter}.</b> <span class="tf-hl-text" data-hl-zone="q:${qIndex}:tf:${oIndex}">${richText(cleanText, qImgs)}</span></div>
                                     <div class="tf-box-choice">
                                         <label class="tf-square-btn">
                                             <input type="radio" name="tf_${qIndex}_${oIndex}" value="true" onchange="saveDraftAndCheckProgress(${qIndex})">
@@ -7634,7 +8165,7 @@ function hexToRgba(hex, alpha) {
 
                             html += `<label class="option-item">
                                 <input type="radio" name="question_${qIndex}" value="${oIndex}" onchange="saveDraftAndCheckProgress(${qIndex})">
-                                <b>${labelLetter}.</b>&nbsp;<span class="opt-hl-text" data-hl-zone="q:${qIndex}:opt:${oIndex}">${richText(cleanText)}</span>
+                                <b>${labelLetter}.</b>&nbsp;<span class="opt-hl-text" data-hl-zone="q:${qIndex}:opt:${oIndex}">${richText(cleanText, qImgs)}</span>
                             </label>`;
                         });
                     }
@@ -7686,7 +8217,7 @@ function hexToRgba(hex, alpha) {
             }
 
             let hasRangeTabs = secGroups.some(g => /^\s*\[\s*\d+\s*-\s*\d+\s*\]/.test(g.title || ''));
-            let defaultTab = (hasMultiSecs && hasRangeTabs && quizMode !== 'retry') ? secGroups[0].secIdx : 'all';
+            let defaultTab = (hasMultiSecs && hasRangeTabs && quizMode !== 'retry' && quizMode !== 'mixed' && lastQuizOrigin !== 'mixed') ? secGroups[0].secIdx : 'all';
             switchQuizSectionTab(defaultTab, false);
 
             buildQuestionNavGrid();
@@ -7813,8 +8344,14 @@ function hexToRgba(hex, alpha) {
         function saveSession() {
             if(!quizActive) return;
             try {
+                let hdr = document.getElementById('quiz-header-title');
                 localStorage.setItem(SESSION_KEY, JSON.stringify({
-                    setId: currentActiveSetId, mode: quizMode, startedAt: quizStartedAt, endTime: quizEndTime,
+                    setId: currentActiveSetId,
+                    isMixed: (lastQuizOrigin === 'mixed'),
+                    quizOrigin: lastQuizOrigin,
+                    mixedConfig: lastMixedConfig,
+                    mixedTitle: hdr ? hdr.innerText : 'Kiểm Tra Tổng Hợp',
+                    mode: quizMode, startedAt: quizStartedAt, endTime: quizEndTime,
                     questions: activeQuizQuestions, answers: collectAnswers(), bookmarks: collectBookmarks(),
                     annotations: quizAnnotations, savedAt: Date.now()
                 }));
@@ -7827,7 +8364,7 @@ function hexToRgba(hex, alpha) {
         function getSavedSession() {
             try {
                 let sess = JSON.parse(localStorage.getItem(SESSION_KEY));
-                if(sess && sess.setId && appData.sets[sess.setId] && Array.isArray(sess.questions) && sess.questions.length) return sess;
+                if(sess && Array.isArray(sess.questions) && sess.questions.length && (sess.isMixed || (sess.setId && appData.sets[sess.setId]))) return sess;
             } catch(e) {}
             return null;
         }
@@ -7846,12 +8383,13 @@ function hexToRgba(hex, alpha) {
                 let left = (sess.endTime - Date.now()) / 1000;
                 timeText = left > 0 ? `còn lại <b>${fmtClock(left)}</b>` : '<b style="color:#ef4444;">đã hết giờ</b>';
             }
+            let deckName = sess.isMixed ? (sess.mixedTitle || 'Kiểm tra trộn đề') : (appData.sets[sess.setId] ? appData.sets[sess.setId].name : 'Bộ đề');
             box.innerHTML = `
                 <div style="font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     Bạn có bài thi đang làm dở
                 </div>
-                <div style="margin-bottom:12px;">Đề: <b>${escapeHtml(appData.sets[sess.setId].name)}</b> — đã làm <b>${answered}/${sess.questions.length}</b> câu (${timeText}).</div>
+                <div style="margin-bottom:12px;">Đề: <b>${escapeHtml(deckName)}</b> — đã làm <b>${answered}/${sess.questions.length}</b> câu (${timeText}).</div>
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
                     <button class="btn btn-pass" style="flex:1;" onclick="resumeQuiz()">Tiếp tục làm bài</button>
                     <button class="btn btn-fail" style="flex:1;" onclick="discardSession()">Hủy bài này</button>
@@ -7861,7 +8399,18 @@ function hexToRgba(hex, alpha) {
         function resumeQuiz() {
             let sess = getSavedSession();
             if(!sess) { renderResumeBanner(); return; }
-            openSet(sess.setId);
+            if(sess.isMixed) {
+                currentActiveSetId = null;
+                lastQuizOrigin = 'mixed';
+                lastMixedConfig = sess.mixedConfig || null;
+                let hdr = document.getElementById('quiz-header-title');
+                if(hdr) hdr.innerText = sess.mixedTitle || 'Kiểm Tra Tổng Hợp';
+            } else {
+                openSet(sess.setId);
+                lastQuizOrigin = sess.quizOrigin || 'single';
+                let hdr = document.getElementById('quiz-header-title');
+                if(hdr && appData.sets[sess.setId]) hdr.innerText = appData.sets[sess.setId].name || 'Làm Bài Thi';
+            }
             activeQuizQuestions = sess.questions;
             quizMode = sess.mode || 'full'; quizActive = true; quizStartedAt = sess.startedAt || Date.now();
             resetQuizAnnotations(true);
@@ -7885,7 +8434,8 @@ function hexToRgba(hex, alpha) {
             resetQuizAnnotations(true);
             applyQuizBgPause(false);
             disconnectQuizFocusObserver();
-            backToSetup();
+            if(lastQuizOrigin === 'mixed') backToManager();
+            else backToSetup();
         }
 
         function updateNavGridProgress() {
@@ -8067,26 +8617,31 @@ function hexToRgba(hex, alpha) {
             clearSession();
 
             let setObj = appData.sets[currentActiveSetId] || {};
-            let sc = getScoring(setObj);
+            let baseScoring = getScoring(setObj);
             let questionBoxes = document.querySelectorAll('#quiz-container .question-box');
             let reviewHTML = "";
             incorrectQuestionIndices = [];
+            incorrectQuestionSnapshots = [];
             let fullCorrect = 0, earned = 0, maxTotal = 0;
-            let st = { mcq: { n: 0, ok: 0, pts: 0 }, tf: { n: 0, ok: 0, pts: 0 }, sa: { n: 0, ok: 0, pts: 0 } };
+            let st = { mcq: { n: 0, ok: 0, pts: 0, max: 0 }, tf: { n: 0, ok: 0, pts: 0, max: 0 }, sa: { n: 0, ok: 0, pts: 0, max: 0 } };
             let secStats = {};
+            let srcStats = {};
 
             questionBoxes.forEach((box, qIndex) => {
                 let q = activeQuizQuestions[qIndex];
                 if(!q) return;
-                let markedTitleHtml = getZoneMarkedHtml(`q:${qIndex}:title`, richText(q.title), annSnapshot.zoneHtmlMap);
-                let qTitle = `Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. ${markedTitleHtml}`;
+                let sc = q.srcScoring || baseScoring;
+                let qImgs = getImagesForSet(q.srcSetId);
+                let markedTitleHtml = getZoneMarkedHtml(`q:${qIndex}:title`, richText(q.title, qImgs), annSnapshot.zoneHtmlMap);
+                let srcBadge = q.srcSetName ? `<span class="q-source-badge">${escapeHtml(shortenSetBadgeName(q.srcSetName))}${q.srcOrigNum ? ` • Đề gốc câu ${q.srcOrigNum}` : ''}</span> ` : '';
+                let qTitle = `Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. ${srcBadge}${markedTitleHtml}`;
                 let isFull = false;
                 let earnedBefore = earned, maxBefore = maxTotal;
                 if(isNewSection(activeQuizQuestions, qIndex)) {
                     let sKey = q.section !== undefined ? q.section : 0;
                     reviewHTML += sectionHeadingHtml(q, false, {
                         reviewId: `rev_sec_${sKey}`,
-                        reviewZoneHtml: getZoneMarkedHtml(`sec:${sKey}:passage`, richText(q.sectionPassage || ''), annSnapshot.zoneHtmlMap),
+                        reviewZoneHtml: getZoneMarkedHtml(`sec:${sKey}:passage`, richText(q.sectionPassage || '', qImgs), annSnapshot.zoneHtmlMap),
                         passageNote: annSnapshot.passageNotes[sKey] || ''
                     });
                 }
@@ -8107,7 +8662,7 @@ function hexToRgba(hex, alpha) {
                     let userAns = el ? el.value.trim() : '';
                     if(el) el.disabled = true;
                     isFull = checkShortAnswer(userAns, q.answers);
-                    st.sa.n++; maxTotal += sc.sa;
+                    st.sa.n++; st.sa.max += sc.sa; maxTotal += sc.sa;
                     if(isFull) { st.sa.ok++; st.sa.pts += sc.sa; earned += sc.sa; }
                     let badge = isFull ? `<span style="color:#10b981; font-weight:bold;">Đúng (+${fmtNum(sc.sa)}đ)</span>` : `<span style="color:#ef4444; font-weight:bold;">Sai (+0đ)</span>`;
                     reviewHTML += reviewCard(isFull ? '#10b981' : '#ef4444', qTitle, badge, `
@@ -8122,7 +8677,7 @@ function hexToRgba(hex, alpha) {
                         let isSubCorrect = (userChoice === (opt.correct ? 'true' : 'false'));
                         if(isSubCorrect) k++;
                         let cleanText = opt.text.replace(/^[*][a-da-d][\.\)]\s*/i, '').replace(/^[a-da-d][\.\)]\s*/i, '');
-                        let markedTfHtml = getZoneMarkedHtml(`q:${qIndex}:tf:${oIdx}`, richText(cleanText), annSnapshot.zoneHtmlMap);
+                        let markedTfHtml = getZoneMarkedHtml(`q:${qIndex}:tf:${oIdx}`, richText(cleanText, qImgs), annSnapshot.zoneHtmlMap);
                         let letter = String.fromCharCode(97 + oIdx);
                         let userLabel = userChoice === 'true' ? 'Đúng' : (userChoice === 'false' ? 'Sai' : 'Chưa chọn');
                         rows += `<div style="font-size: 13.5px; padding: 6px 10px; margin-bottom: 4px; border-radius: 8px; background: ${isSubCorrect ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)'};">
@@ -8132,7 +8687,7 @@ function hexToRgba(hex, alpha) {
                     let ratio = (n === 4) ? TF_PROGRESSIVE[k] : (n > 0 ? k / n : 0);
                     let pts = sc.tf * ratio;
                     isFull = (k === n && n > 0);
-                    st.tf.n++; maxTotal += sc.tf; earned += pts; st.tf.pts += pts;
+                    st.tf.n++; st.tf.max += sc.tf; maxTotal += sc.tf; earned += pts; st.tf.pts += pts;
                     if(isFull) st.tf.ok++;
                     let color = isFull ? '#10b981' : (k > 0 ? '#f59e0b' : '#ef4444');
                     let badge = isFull
@@ -8149,7 +8704,7 @@ function hexToRgba(hex, alpha) {
                     q.options.forEach((opt, oIndex) => {
                         let cleanOpt = opt.text.replace(/^[A-Da-d][\.\)]\s*/, '');
                         let optZoneKey = `q:${qIndex}:opt:${oIndex}`;
-                        let markedOptHtml = getZoneMarkedHtml(optZoneKey, richText(cleanOpt), annSnapshot.zoneHtmlMap);
+                        let markedOptHtml = getZoneMarkedHtml(optZoneKey, richText(cleanOpt, qImgs), annSnapshot.zoneHtmlMap);
                         let disp = `${String.fromCharCode(65 + oIndex)}. ${markedOptHtml}`;
                         if(opt.correct) correctText = disp;
                         if(String(oIndex) === selectedVal) { userText = disp; if(opt.correct) isFull = true; }
@@ -8160,7 +8715,7 @@ function hexToRgba(hex, alpha) {
                     let extraOptCallout = extraMarkedOptNotes.length
                         ? `<div class="review-note-callout"><b>🖍️ Đánh dấu trên phương án khác:</b><div style="margin-top:3px;">${extraMarkedOptNotes.join('<br>')}</div></div>`
                         : '';
-                    st.mcq.n++; maxTotal += sc.mcq;
+                    st.mcq.n++; st.mcq.max += sc.mcq; maxTotal += sc.mcq;
                     if(isFull) { st.mcq.ok++; st.mcq.pts += sc.mcq; earned += sc.mcq; }
                     let badge = isFull ? `<span style="color:#10b981; font-weight:bold;">Đúng (+${fmtNum(sc.mcq)}đ)</span>` : `<span style="color:#ef4444; font-weight:bold;">Sai (+0đ)</span>`;
                     reviewHTML += reviewCard(isFull ? '#10b981' : '#ef4444', qTitle, badge, `
@@ -8172,27 +8727,43 @@ function hexToRgba(hex, alpha) {
                 if(!secStats[sk]) secStats[sk] = { title: q.sectionTitle, earned: 0, max: 0 };
                 secStats[sk].earned += earned - earnedBefore; secStats[sk].max += maxTotal - maxBefore;
 
+                if(q.srcSetId) {
+                    if(!srcStats[q.srcSetId]) srcStats[q.srcSetId] = { name: q.srcSetName || q.srcSetId, total: 0, ok: 0 };
+                    srcStats[q.srcSetId].total++;
+                    if(isFull) srcStats[q.srcSetId].ok++;
+                }
+
                 if(isFull) fullCorrect++;
-                else incorrectQuestionIndices.push(q.origQIndex !== undefined ? q.origQIndex : qIndex);
+                else {
+                    incorrectQuestionIndices.push(q.origQIndex !== undefined ? q.origQIndex : qIndex);
+                    incorrectQuestionSnapshots.push(q);
+                }
             });
 
             let retryBtn = document.getElementById('retry-incorrect-btn');
-            if(incorrectQuestionIndices.length > 0) {
+            let retryCount = (lastQuizOrigin === 'mixed') ? incorrectQuestionSnapshots.length : incorrectQuestionIndices.length;
+            if(retryCount > 0) {
                 retryBtn.style.display = 'inline-flex';
                 retryBtn.innerHTML = `
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                    Làm lại ${incorrectQuestionIndices.length} câu chưa đúng`;
+                    Làm lại ${retryCount} câu chưa đúng`;
             } else {
                 retryBtn.style.display = 'none';
             }
 
             let score10 = maxTotal > 0 ? (earned / maxTotal) * 10 : 0;
             let parts = [];
-            if(st.mcq.n) parts.push(`Trắc nghiệm: ${st.mcq.ok}/${st.mcq.n} (${fmtNum(st.mcq.pts)}/${fmtNum(sc.mcq * st.mcq.n)}đ)`);
-            if(st.tf.n) parts.push(`Đúng/Sai: ${fmtNum(st.tf.pts)}/${fmtNum(sc.tf * st.tf.n)}đ`);
-            if(st.sa.n) parts.push(`Trả lời ngắn: ${st.sa.ok}/${st.sa.n} (${fmtNum(st.sa.pts)}/${fmtNum(sc.sa * st.sa.n)}đ)`);
+            if(st.mcq.n) parts.push(`Trắc nghiệm: ${st.mcq.ok}/${st.mcq.n} (${fmtNum(st.mcq.pts)}/${fmtNum(st.mcq.max)}đ)`);
+            if(st.tf.n) parts.push(`Đúng/Sai: ${fmtNum(st.tf.pts)}/${fmtNum(st.tf.max)}đ`);
+            if(st.sa.n) parts.push(`Trả lời ngắn: ${st.sa.ok}/${st.sa.n} (${fmtNum(st.sa.pts)}/${fmtNum(st.sa.max)}đ)`);
             let secParts = Object.values(secStats).filter(x => x.title).map(x => `${escapeHtml(String(x.title).replace(/\[img:[^\]]*\]/gi, '').trim())}: ${fmtNum(x.earned)}/${fmtNum(x.max)}đ`);
+            let srcParts = (lastQuizOrigin === 'mixed')
+                ? Object.values(srcStats).map(x => `${escapeHtml(shortenSetBadgeName(x.name))}: ${x.ok}/${x.total} câu`)
+                : [];
             let rescale = Math.abs(maxTotal - 10) > 0.005 ? `<div class="score-sub">Điểm gốc ${fmtNum(earned)}/${fmtNum(maxTotal)} → quy đổi về thang 10</div>` : '';
+            if(srcParts.length > 0) {
+                rescale += `<div class="score-sub" style="margin-top:4px;">Theo bộ đề: ${srcParts.join(' • ')}</div>`;
+            }
 
             document.getElementById('submit-btn').style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'none';
@@ -8200,10 +8771,16 @@ function hexToRgba(hex, alpha) {
             applyQuizBgPause(false);
             disconnectQuizFocusObserver();
             updateQuickMarkFloatPill();
-            if(quizMode === 'full') recordSetBestScore(currentActiveSetId, score10);
+            if(quizMode === 'full' && lastQuizOrigin !== 'mixed' && currentActiveSetId) recordSetBestScore(currentActiveSetId, score10);
 
             // Hiệu ứng số điểm chạy tăng dần + Huy hiệu danh dự (Chỉ hình ảnh, KHÔNG có âm thanh)
-                        animateScore(score10, fullCorrect, activeQuizQuestions.length, parts, secParts, rescale);
+            animateScore(score10, fullCorrect, activeQuizQuestions.length, parts, secParts, rescale);
+
+            let lbCard = document.getElementById('result-lb-card');
+            if(lastQuizOrigin === 'mixed') {
+                if(lbCard) lbCard.style.display = 'none';
+            } else {
+                if(lbCard) lbCard.style.display = '';
 
             // Tá»± Ä‘á»™ng Ä‘á»“ng bá»™ káº¿t quáº£ lÃªn Báº£ng Vinh Danh
             let timeTakenSec = quizStartedAt ? Math.max(1, Math.round((Date.now() - quizStartedAt) / 1000)) : 60;
@@ -8211,6 +8788,7 @@ function hexToRgba(hex, alpha) {
             let sSec = timeTakenSec % 60;
             let tDisp = (mSec > 0 ? mSec + 'p ' : '') + sSec + 's';
             syncQuizScoreToLeaderboard(score10, setObj.name || 'Bá»™ Ä‘á»', timeTakenSec, tDisp);
+            }
             document.getElementById('review-container').innerHTML = reviewHTML;
             filterReviewCards('all', document.querySelector('#review-filter-bar .review-filter-btn'));
             renderResultNotesSummary(annSnapshot);
@@ -8223,6 +8801,7 @@ function hexToRgba(hex, alpha) {
 
             typesetMath(document.getElementById('result-screen'));
             window.scrollTo({top:0, behavior:'smooth'});
+            setTimeout(updateScrollNavButtons, 60);
         }
 
         // ---------- HIỆU ỨNG THỊ GIÁC (VISUAL ONLY - KHÔNG ÂM THANH) ----------
@@ -8313,6 +8892,17 @@ function hexToRgba(hex, alpha) {
                 rankColor = '#ef4444';
             }
 
+            function renderScoreFrame(val) {
+                scoreBox.innerHTML = `
+                    <div class="score-number-anim" style="color: ${rankColor};">${fmtNum(val)} <span style="font-size:22px; font-weight:600; opacity:0.6;">/ 10</span></div>
+                    <div style="margin: 8px 0 14px;">${rankBadge}</div>
+                    <div class="score-sub">Đúng hoàn toàn ${fullCorrect}/${totalQ} câu</div>
+                    <div class="score-sub">${parts.join(' &nbsp;•&nbsp; ')}</div>
+                    ${secParts.length ? `<div class="score-sub">Theo phần: ${secParts.join(' &nbsp;•&nbsp; ')}</div>` : ''}
+                    ${rescale}`;
+            }
+
+            renderScoreFrame(0);
             let duration = 1100;
             let start = null;
 
@@ -8320,15 +8910,7 @@ function hexToRgba(hex, alpha) {
                 if(!start) start = timestamp;
                 let progress = Math.min((timestamp - start) / duration, 1);
                 let ease = 1 - Math.pow(1 - progress, 3);
-                let current = (targetScore * ease);
-
-                scoreBox.innerHTML = `
-                    <div class="score-number-anim" style="color: ${rankColor};">${fmtNum(current)} <span style="font-size:22px; font-weight:600; opacity:0.6;">/ 10</span></div>
-                    <div style="margin: 8px 0 14px;">${rankBadge}</div>
-                    <div class="score-sub">Đúng hoàn toàn ${fullCorrect}/${totalQ} câu</div>
-                    <div class="score-sub">${parts.join(' &nbsp;•&nbsp; ')}</div>
-                    ${secParts.length ? `<div class="score-sub">Theo phần: ${secParts.join(' &nbsp;•&nbsp; ')}</div>` : ''}
-                    ${rescale}`;
+                renderScoreFrame(targetScore * ease);
 
                 if(progress < 1) {
                     requestAnimationFrame(step);
@@ -8923,6 +9505,69 @@ function hexToRgba(hex, alpha) {
                     <div class="admin-spinner"></div>
                     <div style="margin-top:12px; font-size:13.5px;">Đang tải danh sách học sinh từ Google Sheet...</div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: CẤU HÌNH KIỂM TRA TRỘN NHIỀU BỘ ĐỀ -->
+    <div id="mixed-quiz-modal" class="custom-auth-modal-overlay" style="display:none; z-index:999998;" onclick="if(event.target===this) closeMixedQuizConfigModal()">
+        <div class="mixed-modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+                <h3 style="margin:0; font-size:1.18rem; font-weight:800; display:flex; align-items:center; gap:8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2.4"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                    <span>Kiểm Tra Tổng Hợp (Trộn Đề)</span>
+                </h3>
+                <button type="button" onclick="closeMixedQuizConfigModal()" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; padding:2px 6px;" title="Đóng">✕</button>
+            </div>
+            <div style="font-size:13px; color:var(--text-muted);">Các bộ đề đã tích chọn (<b id="mixed-total-summary">0 câu</b>):</div>
+            <div id="mixed-selected-tags" class="mixed-chip-list"></div>
+
+            <div style="background:rgba(148,163,184,0.06); border:1px solid var(--panel-border); border-radius:14px; padding:12px 14px; margin-bottom:12px;">
+                <div style="font-size:13px; font-weight:800; margin-bottom:8px;">Số lượng câu kiểm tra:</div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" id="mixed-count-presets">
+                    <button type="button" class="mixed-count-chip active" data-count="0" onclick="selectMixedCountPreset(0, this)">Tất cả</button>
+                    <button type="button" class="mixed-count-chip" data-count="20" onclick="selectMixedCountPreset(20, this)">20 câu</button>
+                    <button type="button" class="mixed-count-chip" data-count="30" onclick="selectMixedCountPreset(30, this)">30 câu</button>
+                    <button type="button" class="mixed-count-chip" data-count="40" onclick="selectMixedCountPreset(40, this)">40 câu</button>
+                    <button type="button" class="mixed-count-chip" data-count="50" onclick="selectMixedCountPreset(50, this)">50 câu</button>
+                    <label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; margin-left:auto;">
+                        <span>Tự nhập:</span>
+                        <input type="number" id="mixed-custom-count" min="1" placeholder="Tất cả" style="width:74px; margin-bottom:0; padding:5px 8px; font-size:13px;" oninput="onMixedCustomCountInput(this.value)">
+                    </label>
+                </div>
+                <div id="mixed-passage-count-hint" style="display:none; font-size:11.5px; color:var(--text-muted); margin-top:7px;">
+                    Lưu ý: Các phần đọc hiểu sẽ lấy trọn cụm cùng đoạn văn để không mất ngữ cảnh câu hỏi.
+                </div>
+            </div>
+
+            <div style="background:rgba(148,163,184,0.06); border:1px solid var(--panel-border); border-radius:14px; padding:12px 14px; margin-bottom:12px;">
+                <div style="font-size:13px; font-weight:800; margin-bottom:8px;">Thời gian làm bài:</div>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:13px;">
+                    <label style="display:inline-flex; align-items:center; gap:6px;">
+                        <input type="number" id="mixed-timer-mins" value="45" min="1" max="300" style="width:76px; margin-bottom:0; padding:6px 8px; text-align:center;">
+                        <span>phút</span>
+                    </label>
+                    <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; cursor:pointer;">
+                        <input type="checkbox" id="mixed-unlimited-time" onchange="document.getElementById('mixed-timer-mins').disabled = this.checked">
+                        <span>Không giới hạn</span>
+                    </label>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px; font-size:13px; font-weight:600;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                    <input type="checkbox" id="mixed-smart-shuffle" checked>
+                    <span>Trộn xen kẽ thông minh (giữ nguyên đoạn văn đi kèm câu hỏi)</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                    <input type="checkbox" id="mixed-shuffle-ans" checked>
+                    <span>Đảo thứ tự đáp án A, B, C, D</span>
+                </label>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeMixedQuizConfigModal()">Hủy</button>
+                <button type="button" class="btn" onclick="startMixedQuizFromModal()">Bắt đầu làm bài ngay</button>
             </div>
         </div>
     </div>
