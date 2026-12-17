@@ -2766,9 +2766,16 @@
 
             /* Chong bam nham trong cau hoi & dap an tren man hinh nho */
             .question-box { padding: 18px 14px; border-radius: 18px; margin-bottom: 16px; }
-            .question-title-wrap { flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-            .question-title { font-size: calc(1.03rem * var(--question-font-scale, 1)); line-height: 1.55; }
-            .q-title-actions { gap: 8px; }
+            .question-title-wrap { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 14px; }
+            .question-title-wrap .question-title { width: 100%; flex: none; font-size: calc(1.03rem * var(--question-font-scale, 1)); line-height: 1.55; }
+            .question-title-wrap .q-title-actions { order: -1; width: 100%; justify-content: flex-end; gap: 8px; }
+            body.quiz-screen-mobile .question-box,
+            body.quiz-screen-mobile .quiz-section-passage,
+            body.quiz-screen-mobile .mobile-quiz-dock,
+            body.quiz-screen-mobile .quiz-sticky-bar {
+                -webkit-backdrop-filter: none !important;
+                backdrop-filter: none !important;
+            }
             .q-tip-btn, .q-note-btn { min-height: 36px; padding: 6px 11px; font-size: 12px; }
             .bookmark-btn {
                 min-width: 38px; min-height: 38px; padding: 7px;
@@ -3740,6 +3747,12 @@
             setupScrollableToolbar();
             setupVisualEditorSync();
             renderSetsManager();
+            try {
+                if (sessionStorage.getItem('azota_quiz_was_active') === '1' && typeof getSavedSession === 'function' && getSavedSession()) {
+                    resumeQuiz();
+                    showToast('Đã tự động khôi phục bài thi đang làm dở.');
+                }
+            } catch(e) {}
 
             // Đăng ký Service Worker hỗ trợ bộ nhớ đệm ngoại tuyến (chỉ chạy trên HTTP/HTTPS)
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
@@ -6623,6 +6636,7 @@ function hexToRgba(hex, alpha) {
         }
 
         function backToManager() {
+            try { sessionStorage.removeItem('azota_quiz_was_active'); } catch(e) {}
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
             if(typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(true);
             
@@ -6639,6 +6653,7 @@ function hexToRgba(hex, alpha) {
         }
 
         function backToSetup() {
+            try { sessionStorage.removeItem('azota_quiz_was_active'); } catch(e) {}
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
             if(typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(true);
             
@@ -9241,11 +9256,13 @@ function hexToRgba(hex, alpha) {
                     questions: activeQuizQuestions, answers: collectAnswers(), bookmarks: collectBookmarks(),
                     annotations: quizAnnotations, savedAt: Date.now()
                 }));
+                try { sessionStorage.setItem('azota_quiz_was_active', '1'); } catch(e) {}
             } catch(e) {}
         }
         function clearSession() {
             quizActive = false;
             localStorage.removeItem(SESSION_KEY);
+            try { sessionStorage.removeItem('azota_quiz_was_active'); } catch(e) {}
         }
         function getSavedSession() {
             try {
