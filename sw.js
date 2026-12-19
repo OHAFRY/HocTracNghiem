@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-19-xbox-gamepad';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-19-xbox-pro';
 const CORE_ASSETS = [
     './',
     './index.html',
