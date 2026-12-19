@@ -2877,7 +2877,29 @@
         /* #6 Focus 1-question mode */
         #quiz-screen.focus-one-q-mode .question-box { display: none !important; }
         #quiz-screen.focus-one-q-mode .question-box.is-focus-visible { display: block !important; }
+        #quiz-screen.focus-one-q-mode .quiz-section-group:not(:has(.question-box.is-focus-visible)) { display: none !important; }
         #quiz-screen.focus-one-q-mode .quiz-part-footer-nav { display: none !important; }
+        /* Focus Mode instant green/red answer flash */
+        .option-item.focus-flash-correct,
+        .option-item.focus-flash-correct-hint {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: #10b981 !important;
+            color: var(--text-color) !important;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35) !important;
+        }
+        .option-item.focus-flash-correct > b,
+        .option-item.focus-flash-correct-hint > b {
+            background: #10b981 !important; color: #fff !important; border-color: #10b981 !important;
+        }
+        .option-item.focus-flash-wrong {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            color: var(--text-color) !important;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35) !important;
+        }
+        .option-item.focus-flash-wrong > b {
+            background: #ef4444 !important; color: #fff !important; border-color: #ef4444 !important;
+        }
         .focus-one-q-nav {
             display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
             margin-top: 12px; padding: 10px 14px; border-radius: 14px;
@@ -9594,8 +9616,43 @@ function hexToRgba(hex, alpha) {
                     qc.addEventListener('change', function(ev) {
                         if(focusOneQuestionMode && !quizInstantMode) {
                             let autoCb = document.getElementById('focus-auto-next-cb');
-                            if(autoCb && autoCb.checked && ev.target && ev.target.type === 'radio' && String(ev.target.name || '').startsWith('question_')) {
-                                setTimeout(() => { if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1); }, 320);
+                            let inp = ev.target;
+                            if(inp && inp.type === 'radio' && String(inp.name || '').startsWith('question_')) {
+                                let qIdx = parseInt(String(inp.name).replace('question_', ''), 10);
+                                let qObj = activeQuizQuestions && activeQuizQuestions[qIdx];
+                                let optIdx = parseInt(inp.value, 10);
+                                let isAutoNext = !!(autoCb && autoCb.checked);
+                                if(isAutoNext && qObj && Array.isArray(qObj.options) && qObj.options[optIdx]) {
+                                    let qBox = document.getElementById('q_box_' + qIdx);
+                                    if(qBox) {
+                                        qBox.querySelectorAll('.option-item').forEach(el => el.classList.remove('focus-flash-correct', 'focus-flash-wrong', 'focus-flash-correct-hint'));
+                                        let pickedLabel = inp.closest('.option-item');
+                                        let isRight = !!qObj.options[optIdx].correct;
+                                        if(isRight) {
+                                            if(pickedLabel) pickedLabel.classList.add('focus-flash-correct');
+                                        } else {
+                                            if(pickedLabel) pickedLabel.classList.add('focus-flash-wrong');
+                                            let rightIdx = qObj.options.findIndex(o => !!o.correct);
+                                            if(rightIdx >= 0) {
+                                                let rightInp = qBox.querySelector(`input[name="question_${qIdx}"][value="${rightIdx}"]`);
+                                                let rightLbl = rightInp ? rightInp.closest('.option-item') : null;
+                                                if(rightLbl) rightLbl.classList.add('focus-flash-correct-hint');
+                                            }
+                                        }
+                                        clearTimeout(window.__focusAdvanceTimer);
+                                        let delayMs = isRight ? 200 : 600;
+                                        window.__focusAdvanceTimer = setTimeout(() => {
+                                            if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) {
+                                                stepFocusOneQuestion(1);
+                                            }
+                                        }, delayMs);
+                                    }
+                                    return;
+                                }
+                                if(autoCb && autoCb.checked) {
+                                    clearTimeout(window.__focusAdvanceTimer);
+                                    window.__focusAdvanceTimer = setTimeout(() => { if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1); }, 320);
+                                }
                             }
                         }
                     });
