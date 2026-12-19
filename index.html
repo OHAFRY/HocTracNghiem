@@ -694,13 +694,14 @@
 
         .nav-grid-box { 
             background: rgba(150,150,150,0.03); padding: 16px; border-radius: 18px; width: 100%; box-sizing: border-box;
-            text-align: left; border: 1px solid var(--panel-border); box-shadow: var(--shadow-sm); min-width: 0;
+            text-align: left; border: 1px solid var(--panel-border); box-shadow: var(--shadow-sm); min-width: 0; overflow-x: hidden;
         }
         .nav-grid { 
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--nav-btn-size, 38px) + 4px), 1fr)); gap: 7px; 
-            max-height: 380px; overflow-y: auto; margin-top: 10px; padding-right: 4px;
-            transition: all 0.25s ease;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--nav-btn-size, 38px) + 4px), 100%), 1fr)); gap: 7px; 
+            max-height: 380px; overflow-y: auto; overflow-x: hidden; margin-top: 10px; padding-right: 4px;
+            transition: all 0.25s ease; min-width: 0; width: 100%; box-sizing: border-box;
         }
+        .nav-grid-sec-label { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
         @media (min-width: 900px) {
             .nav-grid { max-height: 46vh; }
         }
@@ -2727,11 +2728,14 @@
             #quiz-sidebar > .nav-grid-box { display: none; }
             body.mobile-nav-open #quiz-sidebar > .nav-grid-box {
                 display: block; position: fixed; left: 10px; right: 10px;
+                width: auto !important; max-width: calc(100vw - 20px) !important;
+                box-sizing: border-box !important; overflow-x: hidden !important;
                 bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 960;
                 max-height: 68vh; overflow-y: auto; border-radius: 20px;
                 border: 1.5px solid var(--accent-color);
                 box-shadow: 0 18px 48px rgba(15, 23, 42, 0.36);
                 animation: mobileSheetUp 0.18s ease-out;
+                background: var(--panel-bg);
             }
             body.mobile-nav-open .mobile-nav-backdrop {
                 display: block; position: fixed; inset: 0; z-index: 945;
@@ -2739,11 +2743,14 @@
             }
             #quiz-sidebar #submit-btn { display: none !important; }
             #quiz-sidebar .nav-grid, #quiz-sidebar .nav-grid.collapsed {
-                display: grid !important; grid-template-columns: repeat(5, 1fr) !important;
-                gap: 8px !important; max-height: 38vh !important;
+                display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+                gap: 8px !important; max-height: 38vh !important; width: 100% !important; min-width: 0 !important;
+                overflow-x: hidden !important; padding-right: 2px !important; box-sizing: border-box !important;
             }
-            #quiz-sidebar .nav-btn { min-height: 46px !important; height: 46px !important; font-size: 14px !important; border-radius: 10px !important; }
-            .nav-filter-btn { min-height: 36px; font-size: 12.5px; }
+            #quiz-sidebar .nav-btn { min-width: 0 !important; width: 100% !important; min-height: 46px !important; height: 46px !important; font-size: 14px !important; border-radius: 10px !important; padding: 0 !important; }
+            .nav-filter-bar { min-width: 0; max-width: 100%; }
+            .nav-filter-btn { min-height: 36px; font-size: 12.5px; min-width: 0; }
+            .quiz-kbd-hint { overflow-wrap: anywhere; }
 
             /* Dock dieu khien co dinh o canh duoi dien thoai */
             .mobile-quiz-dock {
@@ -2807,6 +2814,110 @@
             body.quiz-screen-mobile .trans-floating-widget.minimized {
                 bottom: calc(80px + env(safe-area-inset-bottom)); left: 12px; right: auto;
             }
+            /* #9 Mobile collapsible filters */
+            .mobile-filter-toggle-btn { display: inline-flex !important; }
+            #deck-filters-collapsible { display: none; }
+            #deck-filters-collapsible.is-open { display: block; }
+            /* #8 Mobile floating passage button + bottom sheet */
+            body.quiz-screen-mobile #mobile-passage-fab.is-available { display: inline-flex !important; }
+            /* Hide desktop-only sidebar toggle on mobile */
+            #desktop-sidebar-toggle-btn { display: none !important; }
+        }
+
+        /* ================= UI/UX SUITE (13 UPGRADES) ================= */
+        /* #1 Card overflow menu (...) */
+        .deck-overflow-wrap { position: relative; display: inline-flex; }
+        .deck-overflow-menu {
+            display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 120;
+            min-width: 175px; padding: 6px; border-radius: 12px;
+            background: var(--panel-bg); border: 1px solid var(--panel-border);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+            flex-direction: column; gap: 2px;
+        }
+        .deck-overflow-menu.is-open { display: flex; }
+        .deck-overflow-item {
+            display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+            background: transparent; border: none; border-radius: 8px; padding: 8px 10px;
+            font-size: 12.5px; font-weight: 600; color: var(--text-color); cursor: pointer; font-family: inherit;
+        }
+        .deck-overflow-item:hover { background: var(--accent-light); color: var(--accent-color); }
+        .deck-overflow-item.is-danger { color: #ef4444; }
+        .deck-overflow-item.is-danger:hover { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+
+        /* #3 Slim 3px sticky top progress bar */
+        #quiz-progress-top-bar {
+            display: none; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1200;
+            background: rgba(148, 163, 184, 0.22); pointer-events: none;
+        }
+        #quiz-progress-top-bar-fill {
+            height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-color), #10b981);
+            transition: width 0.25s ease;
+        }
+
+        /* #5 True/False row tint by chosen value */
+        .tf-item-row.tf-chosen-true { background: rgba(16, 185, 129, 0.08) !important; border-color: rgba(16, 185, 129, 0.35) !important; }
+        .tf-item-row.tf-chosen-false { background: rgba(239, 68, 68, 0.07) !important; border-color: rgba(239, 68, 68, 0.32) !important; }
+
+        /* #6 Focus 1-question mode */
+        #quiz-screen.focus-one-q-mode .question-box { display: none !important; }
+        #quiz-screen.focus-one-q-mode .question-box.is-focus-visible { display: block !important; }
+        #quiz-screen.focus-one-q-mode .quiz-part-footer-nav { display: none !important; }
+        .focus-one-q-nav {
+            display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            margin-top: 12px; padding: 10px 14px; border-radius: 14px;
+            background: var(--panel-bg); border: 1px solid var(--panel-border);
+        }
+        #quiz-screen.focus-one-q-mode .focus-one-q-nav { display: flex; }
+
+        /* #7 Sticky result action & filter bar */
+        .result-sticky-bar {
+            position: sticky; top: 8px; z-index: 90;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+            padding: 10px 14px; margin-bottom: 16px; border-radius: 14px;
+            background: var(--panel-bg); border: 1px solid var(--panel-border);
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+        }
+
+        /* #8 Mobile floating passage button & sheet */
+        #mobile-passage-fab {
+            display: none; position: fixed; left: 12px;
+            bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 940;
+            padding: 9px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+            background: var(--accent-color); color: #fff; border: none;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.36); cursor: pointer; align-items: center; gap: 6px;
+        }
+        #mobile-passage-sheet {
+            display: none; position: fixed; left: 10px; right: 10px; top: 12px; max-height: 54vh; z-index: 975;
+            background: var(--panel-bg); border: 1.5px solid var(--accent-color); border-radius: 18px;
+            box-shadow: 0 18px 46px rgba(15, 23, 42, 0.35); overflow: hidden; flex-direction: column;
+        }
+        #mobile-passage-sheet.is-open { display: flex; }
+        #mobile-passage-sheet-body {
+            padding: 14px 16px; overflow-y: auto; font-size: calc(0.96rem * var(--passage-font-scale, 1));
+            line-height: 1.65; text-align: left;
+        }
+
+        /* #9 Mobile filter toggle hidden on desktop */
+        .mobile-filter-toggle-btn { display: none; }
+
+        /* #11 Desktop sidebar collapse */
+        @media (min-width: 900px) {
+            #quiz-screen.sidebar-collapsed #quiz-sidebar,
+            #quiz-screen.sidebar-collapsed #quiz-sidebar-resizer { display: none !important; }
+        }
+
+        /* #12 Active question focus ring */
+        .question-box.is-active-focus {
+            border-left: 4px solid var(--accent-color) !important;
+            box-shadow: 0 4px 18px rgba(37, 99, 235, 0.12);
+        }
+
+        /* #13 Compact kbd shortcut badges */
+        .quiz-kbd-hint kbd {
+            display: inline-block; padding: 1px 5px; margin: 0 1px; border-radius: 5px;
+            font-size: 10.5px; font-weight: 700; font-family: inherit;
+            background: rgba(148, 163, 184, 0.16); border: 1px solid var(--panel-border);
+            color: var(--text-color);
         }
 
     </style>
@@ -3072,18 +3183,27 @@
             </div>
         </div>
 
-        <!-- Bộ lọc nhóm môn học & kỳ thi -->
-        <div class="deck-filter-bar" id="deck-filter-bar" role="group" aria-label="Lọc theo môn học">
-            <button type="button" class="deck-filter-chip active" data-cat="all" onclick="setDeckCategoryFilter('all', this)">Tất cả</button>
-            <button type="button" class="deck-filter-chip" data-cat="english" onclick="setDeckCategoryFilter('english', this)">Tiếng Anh</button>
-            <button type="button" class="deck-filter-chip" data-cat="science" onclick="setDeckCategoryFilter('science', this)">Khoa học tự nhiên</button>
-            <button type="button" class="deck-filter-chip" data-cat="social" onclick="setDeckCategoryFilter('social', this)">Khoa học xã hội &amp; Khác</button>
+        <!-- Nút thu gọn/mở bộ lọc trên điện thoại (#9) -->
+        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <button type="button" id="mobile-filter-toggle-btn" class="deck-filter-chip mobile-filter-toggle-btn" onclick="toggleMobileDeckFilters()" style="align-items:center; gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                <span id="mobile-filter-toggle-label">Bộ lọc môn &amp; kỳ thi</span>
+            </button>
         </div>
-        <div class="deck-filter-bar" id="deck-term-bar" role="group" aria-label="Lọc theo kỳ thi" style="margin-top:-6px;">
-            <button type="button" class="deck-filter-chip active" data-term="all" onclick="setDeckTermFilter('all', this)">Tất cả kỳ</button>
-            <button type="button" class="deck-filter-chip" data-term="ck1" onclick="setDeckTermFilter('ck1', this)">CK1</button>
-            <button type="button" class="deck-filter-chip" data-term="gk1" onclick="setDeckTermFilter('gk1', this)">GK1</button>
-            <button type="button" class="deck-filter-chip" data-term="pinned" onclick="setDeckTermFilter('pinned', this)">Đã ghim</button>
+        <!-- Bộ lọc nhóm môn học & kỳ thi -->
+        <div id="deck-filters-collapsible">
+            <div class="deck-filter-bar" id="deck-filter-bar" role="group" aria-label="Lọc theo môn học">
+                <button type="button" class="deck-filter-chip active" data-cat="all" onclick="setDeckCategoryFilter('all', this)">Tất cả</button>
+                <button type="button" class="deck-filter-chip" data-cat="english" onclick="setDeckCategoryFilter('english', this)">Tiếng Anh</button>
+                <button type="button" class="deck-filter-chip" data-cat="science" onclick="setDeckCategoryFilter('science', this)">Khoa học tự nhiên</button>
+                <button type="button" class="deck-filter-chip" data-cat="social" onclick="setDeckCategoryFilter('social', this)">Khoa học xã hội &amp; Khác</button>
+            </div>
+            <div class="deck-filter-bar" id="deck-term-bar" role="group" aria-label="Lọc theo kỳ thi" style="margin-top:-6px;">
+                <button type="button" class="deck-filter-chip active" data-term="all" onclick="setDeckTermFilter('all', this)">Tất cả kỳ</button>
+                <button type="button" class="deck-filter-chip" data-term="ck1" onclick="setDeckTermFilter('ck1', this)">CK1</button>
+                <button type="button" class="deck-filter-chip" data-term="gk1" onclick="setDeckTermFilter('gk1', this)">GK1</button>
+                <button type="button" class="deck-filter-chip" data-term="pinned" onclick="setDeckTermFilter('pinned', this)">Đã ghim</button>
+            </div>
         </div>
 
         <!-- Thanh tích chọn nhiều bộ đề để trộn kiểm tra -->
@@ -3371,10 +3491,20 @@
         </div>
     </div>
 
+    <!-- #3 Thanh tiến độ siêu mỏng 3px bám đỉnh màn hình khi làm bài -->
+    <div id="quiz-progress-top-bar"><div id="quiz-progress-top-bar-fill"></div></div>
     <div class="container quiz-container-box view-animated" id="quiz-screen" style="display: none;">
         <div class="quiz-top-bar" style="margin-bottom: 14px; border:none; background:transparent; padding:0;">
             <h2 id="quiz-header-title" style="margin:0; font-size: 1.6rem; font-weight:800; color:var(--text-color);">Làm Bài Thi</h2>
             <div class="quiz-top-controls">
+                <button type="button" id="focus-one-q-btn" class="layout-tune-btn" onclick="toggleFocusOneQuestionMode()" title="Chuyển chế độ hiển thị Từng câu một / Cuộn dài">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="14" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>
+                    <span id="focus-one-q-label">Từng câu</span>
+                </button>
+                <button type="button" id="desktop-sidebar-toggle-btn" class="layout-tune-btn" onclick="toggleDesktopSidebar()" title="Ẩn/hiện bảng số câu bên phải để mở rộng không gian đọc">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+                    <span id="desktop-sidebar-toggle-label">Ẩn bảng câu</span>
+                </button>
                 <button type="button" id="layout-tune-btn" class="layout-tune-btn" onclick="toggleLayoutTunePopover(event)" title="Tùy chỉnh độ lớn câu hỏi, đáp án, bảng số câu và khung chia đôi">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     <span>Cỡ khung & chữ</span>
@@ -3478,6 +3608,16 @@
             <div class="quiz-main-content">
                 <div id="quiz-part-tabs" class="quiz-part-tabs" style="display:none;"></div>
                 <div id="quiz-container"></div>
+                <div id="focus-one-q-nav" class="focus-one-q-nav">
+                    <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-size:13px;" onclick="stepFocusOneQuestion(-1)">← Câu trước</button>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;">
+                        <span id="focus-one-q-counter" style="font-size:13px; font-weight:800; color:var(--accent-color);">Câu 1 / 1</span>
+                        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--text-muted); cursor:pointer;">
+                            <input type="checkbox" id="focus-auto-next-cb" checked> Tự chuyển câu
+                        </label>
+                    </div>
+                    <button type="button" class="btn" style="padding:8px 16px; font-size:13px;" onclick="stepFocusOneQuestion(1)">Câu tiếp →</button>
+                </div>
             </div>
 
             <!-- Thanh kéo chỉnh độ rộng Bảng số câu bên phải -->
@@ -3515,7 +3655,7 @@
                     </div>
 
                     <!-- NÚT NỘP BÀI THI NẰM DƯỚI PHẦN TIẾN ĐỘ -->
-                    <button class="btn btn-pass" id="submit-btn" onclick="submitQuiz()">
+                    <button class="btn btn-pass" id="submit-btn" onclick="requestSubmitQuiz()">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                         Nộp bài thi
                     </button>
@@ -3532,6 +3672,7 @@
                         <button type="button" class="nav-filter-btn active" data-filter="all" onclick="setNavGridFilter('all', this)">Tất cả</button>
                         <button type="button" class="nav-filter-btn" data-filter="unanswered" onclick="setNavGridFilter('unanswered', this)">Chưa làm</button>
                         <button type="button" class="nav-filter-btn" data-filter="bookmarked" onclick="setNavGridFilter('bookmarked', this)">Đánh dấu</button>
+                        <button type="button" class="nav-filter-btn" id="jump-unanswered-btn" onclick="jumpToNextUnanswered()" title="Nhảy thẳng tới câu chưa làm tiếp theo" style="color:var(--accent-color); border-color:var(--accent-color);">Chưa làm →</button>
                     </div>
                     <div class="nav-grid" id="question-nav-grid"></div>
                     <div class="nav-legend-bar">
@@ -3539,11 +3680,22 @@
                         <div class="legend-item"><span class="legend-dot dot-answered"></span> Đã làm</div>
                         <div class="legend-item"><span class="legend-dot dot-marked"></span> Đánh dấu</div>
                     </div>
-                    <div class="quiz-kbd-hint">Phím tắt: 1-4 hoặc A-D chọn đáp án · ←/→ chuyển câu · M đánh dấu</div>
+                    <div class="quiz-kbd-hint">Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> chọn · <kbd>←</kbd><kbd>→</kbd> câu · <kbd>M</kbd> sao · <kbd>N</kbd> note · <kbd>[</kbd><kbd>]</kbd> phần</div>
                 </div>
             </div>
         </div>
-        <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" onclick="toggleMobileNavDrawer(false)"></div>
+        <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" onclick="toggleMobileNavDrawer(false); toggleMobilePassageSheet(false);"></div>
+        <button type="button" id="mobile-passage-fab" onclick="toggleMobilePassageSheet()" title="Mở/đóng đoạn văn đọc hiểu của phần hiện tại">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span id="mobile-passage-fab-label">Xem đoạn văn</span>
+        </button>
+        <div id="mobile-passage-sheet" role="dialog" aria-label="Đoạn văn đọc hiểu">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid var(--panel-border); background:var(--accent-light);">
+                <b style="font-size:13px; color:var(--accent-color);">Đoạn văn / Đề bài</b>
+                <button type="button" onclick="toggleMobilePassageSheet(false)" style="background:none; border:none; font-size:18px; color:var(--text-color); cursor:pointer; padding:2px 6px;">✕</button>
+            </div>
+            <div id="mobile-passage-sheet-body"></div>
+        </div>
         <div id="mobile-quiz-dock" class="mobile-quiz-dock" role="toolbar" aria-label="Điều khiển làm bài trên điện thoại">
             <button type="button" class="btn btn-secondary mobile-dock-btn" id="mobile-dock-nav-btn" style="flex:1.25;" onclick="toggleMobileNavDrawer()">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
@@ -3553,10 +3705,23 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
                 <span>Bút nhớ</span>
             </button>
-            <button type="button" class="btn btn-pass mobile-dock-btn" id="mobile-dock-submit-btn" style="flex:1;" onclick="confirmSubmitFromMobile()">
+            <button type="button" class="btn btn-pass mobile-dock-btn" id="mobile-dock-submit-btn" style="flex:1;" onclick="requestSubmitQuiz()">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 <span>Nộp bài</span>
             </button>
+        </div>
+    </div>
+
+    <!-- #2 Hộp xác nhận thông minh trước khi nộp bài -->
+    <div id="smart-submit-modal" class="custom-auth-modal-overlay" style="display:none; z-index:999997;" onclick="if(event.target===this) closeSmartSubmitModal()">
+        <div class="mixed-modal-box" style="max-width:440px;">
+            <h3 style="margin:0 0 10px; font-size:1.12rem; font-weight:800;">Xác nhận nộp bài thi</h3>
+            <div id="smart-submit-summary" style="font-size:13.5px; line-height:1.55; margin-bottom:14px; color:var(--text-color);"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeSmartSubmitModal()">Quay lại làm tiếp</button>
+                <button type="button" class="btn btn-outline" id="smart-submit-jump-btn" onclick="closeSmartSubmitModal(); jumpToNextUnanswered();" style="display:none;">Xem câu bỏ sót</button>
+                <button type="button" class="btn btn-pass" onclick="closeSmartSubmitModal(); submitQuiz();">Vẫn nộp bài</button>
+            </div>
         </div>
     </div>
 
@@ -3596,15 +3761,21 @@
         <div id="result-notes-summary" class="result-notes-summary" style="display:none;"></div>
 
         <div style="text-align: left; margin-top: 28px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--panel-border); padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-                <h3 style="color: var(--text-color); margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                    Chi Tiết Đáp Án & Soát Lỗi:
-                </h3>
-                <div id="review-filter-bar" style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <button class="review-filter-btn active" onclick="filterReviewCards('all', this)">Tất cả</button>
-                    <button class="review-filter-btn" onclick="filterReviewCards('incorrect', this)">Chỉ câu sai</button>
-                    <button class="review-filter-btn" onclick="filterReviewCards('correct', this)">Chỉ câu đúng</button>
+            <div class="result-sticky-bar" id="result-sticky-bar">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <h3 style="color: var(--text-color); margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 6px;">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Soát lỗi:
+                    </h3>
+                    <div id="review-filter-bar" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <button class="review-filter-btn active" onclick="filterReviewCards('all', this)">Tất cả</button>
+                        <button class="review-filter-btn" onclick="filterReviewCards('incorrect', this)">Chỉ câu sai</button>
+                        <button class="review-filter-btn" onclick="filterReviewCards('correct', this)">Chỉ câu đúng</button>
+                    </div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="review-filter-btn" id="sticky-retry-wrong-btn" onclick="startRetryIncorrect()" style="display:none; border-color:#f59e0b; color:#d97706;">Làm lại câu sai</button>
+                    <button type="button" class="review-filter-btn" onclick="backToManager()">Trang chủ</button>
                 </div>
             </div>
             <div id="review-container"></div>
@@ -6025,6 +6196,27 @@ function hexToRgba(hex, alpha) {
             });
             filterDeckList();
         }
+        function toggleMobileDeckFilters(forceState) {
+            let wrap = document.getElementById('deck-filters-collapsible');
+            let btn = document.getElementById('mobile-filter-toggle-btn');
+            if(!wrap) return;
+            let next = (typeof forceState === 'boolean') ? forceState : !wrap.classList.contains('is-open');
+            wrap.classList.toggle('is-open', next);
+            if(btn) btn.classList.toggle('active', next);
+        }
+        function toggleDeckOverflowMenu(id, ev) {
+            if(ev) ev.stopPropagation();
+            let target = document.getElementById('deck_menu_' + id);
+            let willOpen = target && !target.classList.contains('is-open');
+            document.querySelectorAll('.deck-overflow-menu.is-open').forEach(m => m.classList.remove('is-open'));
+            if(target && willOpen) target.classList.add('is-open');
+        }
+        if(!window.__deckMenuCloseBound) {
+            window.__deckMenuCloseBound = true;
+            document.addEventListener('click', function() {
+                document.querySelectorAll('.deck-overflow-menu.is-open').forEach(m => m.classList.remove('is-open'));
+            });
+        }
 
         function getSetSortTimestamp(setId, setObj, fallbackIdx = 0) {
             if(setObj && typeof setObj.createdAt === 'number' && !isNaN(setObj.createdAt)) {
@@ -6176,15 +6368,23 @@ function hexToRgba(hex, alpha) {
                                 <button class="icon-btn-sm deck-pin-btn${isPinned ? ' is-pinned' : ''}" onclick="togglePinSet('${id}')" title="${isPinned ? 'Bỏ ghim bộ đề' : 'Ghim bộ đề lên đầu'}" style="${isPinned ? 'color:#d97706; border-color:rgba(245,158,11,0.5); background:rgba(245,158,11,0.12);' : ''}">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
                                 </button>
-                                <button class="icon-btn-sm" onclick="exportSetToDoc('${id}')" title="Xuất đề thi ra file Word (.doc) có đáp án tô đỏ">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                                </button>
-                                <button class="icon-btn-sm" onclick="exportSingleSetById('${id}')" title="Tải file .json của bộ đề này">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                                </button>
-                                <button class="icon-btn-sm icon-btn-delete" onclick="deleteSet('${id}')" title="Xóa bộ đề này">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                                </button>
+                                <div class="deck-overflow-wrap">
+                                    <button type="button" class="icon-btn-sm deck-overflow-btn" onclick="toggleDeckOverflowMenu('${id}', event)" title="Thêm thao tác (Xuất Word, Xuất JSON, Xóa)">⋯</button>
+                                    <div class="deck-overflow-menu" id="deck_menu_${escapeHtml(id)}" onclick="event.stopPropagation()">
+                                        <button type="button" class="deck-overflow-item" onclick="toggleDeckOverflowMenu('${id}'); exportSetToDoc('${id}')">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                            <span>Xuất file Word (.doc)</span>
+                                        </button>
+                                        <button type="button" class="deck-overflow-item" onclick="toggleDeckOverflowMenu('${id}'); exportSingleSetById('${id}')">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                                            <span>Tải file JSON</span>
+                                        </button>
+                                        <button type="button" class="deck-overflow-item is-danger" onclick="toggleDeckOverflowMenu('${id}'); deleteSet('${id}')">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                            <span>Xóa bộ đề</span>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -6751,6 +6951,8 @@ function hexToRgba(hex, alpha) {
 
         function backToManager() {
             try { sessionStorage.removeItem('azota_quiz_was_active'); } catch(e) {}
+            let topBar = document.getElementById('quiz-progress-top-bar'); if(topBar) topBar.style.display = 'none';
+            if(typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet(false);
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
             if(typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(true);
             
@@ -6768,6 +6970,8 @@ function hexToRgba(hex, alpha) {
 
         function backToSetup() {
             try { sessionStorage.removeItem('azota_quiz_was_active'); } catch(e) {}
+            let topBar = document.getElementById('quiz-progress-top-bar'); if(topBar) topBar.style.display = 'none';
+            if(typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet(false);
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
             if(typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(true);
             
@@ -8697,13 +8901,128 @@ function hexToRgba(hex, alpha) {
             }
         }
 
+        let focusOneQuestionMode = false;
+        function syncFocusOneQuestionUI() {
+            let scr = document.getElementById('quiz-screen');
+            if(!scr) return;
+            scr.classList.toggle('focus-one-q-mode', !!focusOneQuestionMode);
+            let btn = document.getElementById('focus-one-q-btn');
+            let lbl = document.getElementById('focus-one-q-label');
+            if(btn) btn.classList.toggle('active', !!focusOneQuestionMode);
+            if(lbl) lbl.innerText = focusOneQuestionMode ? 'Cuộn dài' : 'Từng câu';
+            document.querySelectorAll('#quiz-container .question-box.is-focus-visible').forEach(b => b.classList.remove('is-focus-visible'));
+            if(focusOneQuestionMode && activeQuizQuestions.length > 0) {
+                let cur = document.getElementById('q_box_' + activeQuizFocusIdx);
+                if(cur) cur.classList.add('is-focus-visible');
+                let cnt = document.getElementById('focus-one-q-counter');
+                if(cnt) cnt.innerText = `Câu ${activeQuizFocusIdx + 1} / ${activeQuizQuestions.length}`;
+            }
+        }
+        function toggleFocusOneQuestionMode(forceState) {
+            focusOneQuestionMode = (typeof forceState === 'boolean') ? forceState : !focusOneQuestionMode;
+            syncFocusOneQuestionUI();
+            if(focusOneQuestionMode && activeQuizQuestions.length > 0) {
+                focusAndScrollQuizQuestion(activeQuizFocusIdx);
+            }
+        }
+        function stepFocusOneQuestion(delta) {
+            if(!activeQuizQuestions || !activeQuizQuestions.length) return;
+            let nextIdx = Math.max(0, Math.min(activeQuizQuestions.length - 1, activeQuizFocusIdx + delta));
+            focusAndScrollQuizQuestion(nextIdx);
+        }
+        function toggleDesktopSidebar(forceCollapse) {
+            let scr = document.getElementById('quiz-screen');
+            let lbl = document.getElementById('desktop-sidebar-toggle-label');
+            if(!scr) return;
+            let next = (typeof forceCollapse === 'boolean') ? forceCollapse : !scr.classList.contains('sidebar-collapsed');
+            scr.classList.toggle('sidebar-collapsed', next);
+            if(lbl) lbl.innerText = next ? 'Hiện bảng câu' : 'Ẩn bảng câu';
+        }
+        function syncMobilePassageFab() {
+            let fab = document.getElementById('mobile-passage-fab');
+            if(!fab) return;
+            let q = activeQuizQuestions && activeQuizQuestions[activeQuizFocusIdx];
+            let hasPass = !!(q && q.sectionPassage && q.sectionPassage.trim());
+            fab.classList.toggle('is-available', hasPass);
+            if(!hasPass) toggleMobilePassageSheet(false);
+        }
+        function toggleMobilePassageSheet(forceState) {
+            let sheet = document.getElementById('mobile-passage-sheet');
+            let body = document.getElementById('mobile-passage-sheet-body');
+            if(!sheet) return;
+            let next = (typeof forceState === 'boolean') ? forceState : !sheet.classList.contains('is-open');
+            if(next) {
+                let q = activeQuizQuestions && activeQuizQuestions[activeQuizFocusIdx];
+                if(!q || !q.sectionPassage) return;
+                if(body) body.innerHTML = richText(q.sectionPassage, getImagesForSet(q.srcSetId));
+                if(typeof toggleMobileNavDrawer === 'function') toggleMobileNavDrawer(false);
+            }
+            sheet.classList.toggle('is-open', next);
+        }
+        function jumpToNextUnanswered() {
+            if(!activeQuizQuestions || !activeQuizQuestions.length) return;
+            let total = activeQuizQuestions.length;
+            let start = (activeQuizFocusIdx + 1) % total;
+            for(let offset = 0; offset < total; offset++) {
+                let i = (start + offset) % total;
+                let nb = document.getElementById('nav_btn_' + i);
+                if(nb && !nb.classList.contains('answered')) {
+                    focusAndScrollQuizQuestion(i);
+                    return;
+                }
+            }
+            showToast('Bạn đã hoàn thành tất cả các câu hỏi!');
+        }
+        function requestSubmitQuiz() {
+            let modal = document.getElementById('smart-submit-modal');
+            let summary = document.getElementById('smart-submit-summary');
+            let jumpBtn = document.getElementById('smart-submit-jump-btn');
+            if(!modal || !summary) { submitQuiz(); return; }
+            let missingNums = [];
+            let markedNums = [];
+            activeQuizQuestions.forEach((q, idx) => {
+                let nb = document.getElementById('nav_btn_' + idx);
+                let disp = getQuestionDisplayNum(activeQuizQuestions, idx);
+                if(nb && !nb.classList.contains('answered')) missingNums.push(disp);
+                if(nb && nb.classList.contains('bookmarked')) markedNums.push(disp);
+            });
+            let total = activeQuizQuestions.length;
+            let done = total - missingNums.length;
+            let lines = [`<div>Đã hoàn thành: <b>${done}/${total} câu</b>.</div>`];
+            if(missingNums.length > 0) {
+                let preview = missingNums.slice(0, 12).join(', ') + (missingNums.length > 12 ? ', ...' : '');
+                lines.push(`<div style="margin-top:6px; color:#d97706;"><b>Còn ${missingNums.length} câu chưa làm:</b> ${preview}</div>`);
+            } else {
+                lines.push(`<div style="margin-top:6px; color:#10b981; font-weight:700;">Bạn đã trả lời đầy đủ tất cả các câu hỏi.</div>`);
+            }
+            if(markedNums.length > 0) {
+                let mPreview = markedNums.slice(0, 12).join(', ') + (markedNums.length > 12 ? ', ...' : '');
+                lines.push(`<div style="margin-top:6px; color:var(--text-muted);"><b>Câu đang đánh dấu sao (☆):</b> ${mPreview}</div>`);
+            }
+            summary.innerHTML = lines.join('');
+            if(jumpBtn) jumpBtn.style.display = missingNums.length > 0 ? 'inline-flex' : 'none';
+            modal.style.display = 'flex';
+        }
+        function closeSmartSubmitModal() {
+            let modal = document.getElementById('smart-submit-modal');
+            if(modal) modal.style.display = 'none';
+        }
+
         function setCurrentFocusQuestion(idx) {
             if(!activeQuizQuestions || !activeQuizQuestions.length) return;
             idx = Math.max(0, Math.min(activeQuizQuestions.length - 1, idx));
             activeQuizFocusIdx = idx;
             document.querySelectorAll('#question-nav-grid .nav-btn.is-current').forEach(b => b.classList.remove('is-current'));
             let curBtn = document.getElementById('nav_btn_' + idx);
-            if(curBtn) curBtn.classList.add('is-current');
+            if(curBtn) {
+                curBtn.classList.add('is-current');
+                try { curBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch(e) {}
+            }
+            document.querySelectorAll('#quiz-container .question-box.is-active-focus').forEach(b => b.classList.remove('is-active-focus'));
+            let curBox = document.getElementById('q_box_' + idx);
+            if(curBox) curBox.classList.add('is-active-focus');
+            if(focusOneQuestionMode) syncFocusOneQuestionUI();
+            syncMobilePassageFab();
         }
 
         function focusAndScrollQuizQuestion(idx) {
@@ -8792,6 +9111,21 @@ function hexToRgba(hex, alpha) {
                 }
                 if(e.shiftKey) return;
 
+                if(key === 'n' || key === 'N') {
+                    e.preventDefault();
+                    if(typeof toggleQuestionNoteDrawer === 'function') toggleQuestionNoteDrawer(activeQuizFocusIdx);
+                    return;
+                }
+                if(key === '[' || key === ']') {
+                    let tabs = Array.from(document.querySelectorAll('#quiz-part-tabs .quiz-part-tab')).filter(t => t.getAttribute('data-sec-idx') !== 'all');
+                    if(tabs.length > 1) {
+                        e.preventDefault();
+                        let curIdx = tabs.findIndex(t => t.classList.contains('active'));
+                        let nextIdx = key === ']' ? ((curIdx + 1) % tabs.length) : ((curIdx - 1 + tabs.length) % tabs.length);
+                        switchQuizSectionTab(tabs[nextIdx].getAttribute('data-sec-idx'), true);
+                    }
+                    return;
+                }
                 if(key === 'ArrowRight') {
                     e.preventDefault();
                     focusAndScrollQuizQuestion(activeQuizFocusIdx + 1);
@@ -9184,6 +9518,63 @@ function hexToRgba(hex, alpha) {
 
             buildQuestionNavGrid();
             setupQuizFocusObserver();
+            syncFocusOneQuestionUI();
+            syncMobilePassageFab();
+            if(!window.__mobileSwipeBound) {
+                window.__mobileSwipeBound = true;
+                let sx = 0, sy = 0;
+                let qc = document.getElementById('quiz-container');
+                if(qc) {
+                    qc.addEventListener('change', function(ev) {
+                        if(focusOneQuestionMode && !quizInstantMode) {
+                            let autoCb = document.getElementById('focus-auto-next-cb');
+                            if(autoCb && autoCb.checked && ev.target && ev.target.type === 'radio' && String(ev.target.name || '').startsWith('question_')) {
+                                setTimeout(() => { if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1); }, 320);
+                            }
+                        }
+                    });
+                    qc.addEventListener('touchstart', function(e) {
+                        if(!e.touches || e.touches.length !== 1) return;
+                        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+                    }, { passive: true });
+                    qc.addEventListener('touchend', function(e) {
+                        if(!e.changedTouches || e.changedTouches.length !== 1) return;
+                        let dx = e.changedTouches[0].clientX - sx;
+                        let dy = e.changedTouches[0].clientY - sy;
+                        if(Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+                            if(focusOneQuestionMode) {
+                                stepFocusOneQuestion(dx < 0 ? 1 : -1);
+                            } else {
+                                let tabs = Array.from(document.querySelectorAll('#quiz-part-tabs .quiz-part-tab')).filter(t => t.getAttribute('data-sec-idx') !== 'all');
+                                if(tabs.length > 1) {
+                                    let ci = tabs.findIndex(t => t.classList.contains('active'));
+                                    if(ci >= 0) {
+                                        let ni = dx < 0 ? Math.min(tabs.length - 1, ci + 1) : Math.max(0, ci - 1);
+                                        if(ni !== ci) switchQuizSectionTab(tabs[ni].getAttribute('data-sec-idx'), true);
+                                    }
+                                }
+                            }
+                        }
+                    }, { passive: true });
+                }
+                let fc = document.getElementById('flashcard-screen');
+                if(fc) {
+                    let fx = 0, fy = 0;
+                    fc.addEventListener('touchstart', function(e) {
+                        if(!e.touches || e.touches.length !== 1) return;
+                        fx = e.touches[0].clientX; fy = e.touches[0].clientY;
+                    }, { passive: true });
+                    fc.addEventListener('touchend', function(e) {
+                        if(!e.changedTouches || e.changedTouches.length !== 1) return;
+                        let dx = e.changedTouches[0].clientX - fx;
+                        let dy = e.changedTouches[0].clientY - fy;
+                        if(Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.7) {
+                            if(dx < 0 && typeof nextFlashcard === 'function') nextFlashcard();
+                            else if(dx > 0 && typeof prevFlashcard === 'function') prevFlashcard();
+                        }
+                    }, { passive: true });
+                }
+            }
 
             let sb = document.getElementById('submit-btn');
             if(sb) sb.style.display = 'inline-flex';
@@ -9576,7 +9967,14 @@ function hexToRgba(hex, alpha) {
                 } else if(q.isTrueFalse) {
                     let countChosen = 0;
                     q.options.forEach((opt, oIdx) => {
-                        if(document.querySelector(`input[name="tf_${idx}_${oIdx}"]:checked`)) countChosen++;
+                        let checked = document.querySelector(`input[name="tf_${idx}_${oIdx}"]:checked`);
+                        let anyInput = checked || document.querySelector(`input[name="tf_${idx}_${oIdx}"]`);
+                        let row = anyInput ? anyInput.closest('.tf-item-row') : null;
+                        if(row) {
+                            row.classList.toggle('tf-chosen-true', !!(checked && checked.value === 'true'));
+                            row.classList.toggle('tf-chosen-false', !!(checked && checked.value === 'false'));
+                        }
+                        if(checked) countChosen++;
                     });
                     isAnswered = (countChosen === q.options.length);
                 } else {
@@ -9617,9 +10015,13 @@ function hexToRgba(hex, alpha) {
             if(mobDockProg) mobDockProg.innerText = `${answeredCount}/${activeQuizQuestions.length}`;
 
             let barFill = document.getElementById('progress-bar-fill');
-            if(barFill && activeQuizQuestions.length > 0) {
+            let topBar = document.getElementById('quiz-progress-top-bar');
+            let topBarFill = document.getElementById('quiz-progress-top-bar-fill');
+            if(activeQuizQuestions.length > 0) {
                 let pct = (answeredCount / activeQuizQuestions.length) * 100;
-                barFill.style.width = pct + '%';
+                if(barFill) barFill.style.width = pct + '%';
+                if(topBarFill) topBarFill.style.width = pct + '%';
+                if(topBar && quizActive) topBar.style.display = 'block';
             }
 
             // Cập nhật tiến độ và trạng thái hoàn thành từng tab phần
@@ -9895,14 +10297,17 @@ function hexToRgba(hex, alpha) {
             });
 
             let retryBtn = document.getElementById('retry-incorrect-btn');
+            let stickyRetryBtn = document.getElementById('sticky-retry-wrong-btn');
             let retryCount = (lastQuizOrigin !== 'single') ? incorrectQuestionSnapshots.length : incorrectQuestionIndices.length;
             if(retryCount > 0) {
                 retryBtn.style.display = 'inline-flex';
                 retryBtn.innerHTML = `
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
                     Làm lại ${retryCount} câu chưa đúng`;
+                if(stickyRetryBtn) { stickyRetryBtn.style.display = 'inline-flex'; stickyRetryBtn.innerText = `Làm lại ${retryCount} câu sai`; }
             } else {
                 retryBtn.style.display = 'none';
+                if(stickyRetryBtn) stickyRetryBtn.style.display = 'none';
             }
 
             let score10 = maxTotal > 0 ? (earned / maxTotal) * 10 : 0;
@@ -9922,6 +10327,9 @@ function hexToRgba(hex, alpha) {
             document.getElementById('submit-btn').style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'none';
             document.getElementById('result-screen').style.display = 'block';
+            let topBar = document.getElementById('quiz-progress-top-bar'); if(topBar) topBar.style.display = 'none';
+            if(typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet(false);
+            if(typeof closeSmartSubmitModal === 'function') closeSmartSubmitModal();
             if(typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(true);
             applyQuizBgPause(false);
             disconnectQuizFocusObserver();
@@ -11868,14 +12276,14 @@ function hexToRgba(hex, alpha) {
 
         /* ================= HE THONG THONG BAO CAP NHAT UNG DUNG ================= */
         let CURRENT_APP_UPDATE = {
-            id: 'update_2026_12_18_shuffle_v2',
-            badge: 'Nâng cấp xáo trộn & hiệu năng',
-            title: 'Đại tu hệ thống xáo trộn đề và tối ưu tốc độ tải trang',
-            summary: 'Nâng cấp toàn diện cơ chế trộn câu hỏi, trộn đáp án (kể cả Đúng/Sai) kèm chống lặp giữa các lượt làm, giảm hơn 40% dung lượng tải trang và bổ sung các tiện ích lọc/tìm kiếm mới.',
+            id: 'update_2026_12_19_uiux_suite',
+            badge: 'Nâng cấp UI/UX toàn diện',
+            title: 'Cập nhật 13 cải tiến giao diện cho Điện thoại & Máy tính',
+            summary: 'Khắc phục lỗi cắt lề bảng câu hỏi trên màn hình nhỏ và bổ sung loạt tiện ích làm bài thực tế: chế độ Từng câu một, xác nhận nộp bài thông minh, ngăn kéo Xem đoạn văn và ẩn/hiện bảng câu hỏi.',
             items: [
-                'Hệ thống xáo trộn mới chuẩn ngẫu nhiên: Dùng bộ sinh ngẫu nhiên crypto, tự động chống lặp thứ tự phần/câu và vị trí chữ cái đáp án đúng giữa các lượt làm; hỗ trợ đảo cả ý Đúng/Sai (a–e), đảo các bài Cloze/Reading và tùy chọn Trộn xuyên phần.',
-                'Tối ưu dung lượng tải trang (~42% nhẹ hơn): Bỏ nhân đôi kho đề trong index.html, tải trực tiếp từ de_thi.json kèm bộ nhớ đệm ngoại tuyến giúp mở nhanh hơn và giảm tải RAM trên điện thoại.',
-                'Nâng cấp trải nghiệm ôn tập: Thêm lọc kỳ thi (CK1 / GK1 / Đã ghim) và ghim bộ đề lên đầu, lọc dạng câu khi trộn nhiều bộ đề, tìm câu hỏi không dấu, chấm trả lời ngắn linh hoạt hơn và thanh nổi bật thứ hạng cá nhân trên Bảng Điểm.'
+                'Sửa lỗi bảng câu hỏi & tối ưu Mobile: Bảng số câu hiển thị đủ 5 cột không còn bị cắt lề phải; bổ sung nút nổi Xem đoạn văn (Bottom Sheet), thu gọn bộ lọc trang chủ và thao tác vuốt ngang chuyển phần/thẻ.',
+                'Trải nghiệm làm bài mượt mà: Thêm thanh tiến độ 3px bám đỉnh, chế độ Từng câu một (kèm tự chuyển câu), nút nhảy tới câu Chưa làm →, tô màu nhẹ theo lựa chọn Đúng/Sai và hộp xác nhận nộp bài liệt kê rõ câu bỏ sót.',
+                'Tối ưu không gian Máy tính & Trang chủ: Gom nút phụ trên thẻ bộ đề vào menu ba chấm (⋯), thêm nút Ẩn/Hiện bảng số câu trên laptop, thanh kết quả bám đỉnh, đồng bộ cuộn câu đang làm và phím tắt [ ] chuyển phần.'
             ]
         };
 
