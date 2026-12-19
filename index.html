@@ -134,9 +134,25 @@
         }
 
         body.focus-mode .top-toolbar { display: none !important; }
+        body.focus-mode #quiz-sidebar,
+        body.focus-mode #quiz-sidebar-resizer,
+        body.focus-mode #quiz-marker-bar,
+        body.focus-mode #quiz-part-tabs,
+        body.focus-mode #quiz-screen .quiz-top-bar,
+        body.focus-mode .scroll-nav-stack,
+        body.focus-mode #trans-floating-widget,
+        body.focus-mode #mobile-quiz-dock,
+        body.focus-mode #mobile-nav-backdrop,
+        body.focus-mode #bg-fx-canvas { display: none !important; }
+        body.focus-mode #quiz-screen {
+            max-width: 980px;
+            margin: 18px auto 32px;
+            padding: 18px 20px;
+        }
+        body.focus-mode #quiz-screen.split-view-active { max-width: 1220px; }
         .exit-focus-btn { 
             display: none; position: fixed; top: 18px; right: 18px; z-index: 1000; 
-            background: rgba(15, 23, 42, 0.75); color: white; border: 1px solid rgba(255,255,255,0.15); 
+            background: rgba(15, 23, 42, 0.82); color: white; border: 1px solid rgba(255,255,255,0.18); 
             border-radius: 50%; width: 44px; height: 44px; cursor: pointer; 
             backdrop-filter: blur(12px); box-shadow: var(--shadow-md);
             align-items: center; justify-content: center; transition: all 0.2s;
@@ -3497,6 +3513,10 @@
         <div class="quiz-top-bar" style="margin-bottom: 14px; border:none; background:transparent; padding:0;">
             <h2 id="quiz-header-title" style="margin:0; font-size: 1.6rem; font-weight:800; color:var(--text-color);">Làm Bài Thi</h2>
             <div class="quiz-top-controls">
+                <button type="button" id="quiz-focus-mode-btn" class="layout-tune-btn" onclick="toggleFocusMode()" title="Bật chế độ Tập trung (ẩn toàn bộ thanh công cụ và bảng số câu; nhấn Esc để thoát)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                    <span id="quiz-focus-mode-label">Tập trung</span>
+                </button>
                 <button type="button" id="focus-one-q-btn" class="layout-tune-btn" onclick="toggleFocusOneQuestionMode()" title="Chuyển chế độ hiển thị Từng câu một / Cuộn dài">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="14" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>
                     <span id="focus-one-q-label">Từng câu</span>
@@ -5598,8 +5618,16 @@ function hexToRgba(hex, alpha) {
                 }
             };
         })();
-        function toggleFocusMode() {
-            document.body.classList.toggle('focus-mode');
+        function toggleFocusMode(forceState) {
+            let next = (typeof forceState === 'boolean') ? forceState : !document.body.classList.contains('focus-mode');
+            document.body.classList.toggle('focus-mode', next);
+            if(next && typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(true);
+            let qBtn = document.getElementById('quiz-focus-mode-btn');
+            if(qBtn) qBtn.classList.toggle('active', next);
+            if(typeof window.bgFX === 'object' && window.bgFX && typeof window.bgFX.setExamPause === 'function') {
+                window.bgFX.setExamPause(next || quizActive);
+            }
+            if(next) showToast('Đã bật chế độ Tập trung. Bấm nút ✕ góc phải trên hoặc phím Esc để thoát.');
         }
 
         function togglePreviewMode() {
@@ -6951,6 +6979,7 @@ function hexToRgba(hex, alpha) {
 
         function backToManager() {
             try { sessionStorage.removeItem('azota_quiz_was_active'); } catch(e) {}
+            if(document.body.classList.contains('focus-mode')) toggleFocusMode(false);
             let topBar = document.getElementById('quiz-progress-top-bar'); if(topBar) topBar.style.display = 'none';
             if(typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet(false);
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
@@ -6970,6 +6999,7 @@ function hexToRgba(hex, alpha) {
 
         function backToSetup() {
             try { sessionStorage.removeItem('azota_quiz_was_active'); } catch(e) {}
+            if(document.body.classList.contains('focus-mode')) toggleFocusMode(false);
             let topBar = document.getElementById('quiz-progress-top-bar'); if(topBar) topBar.style.display = 'none';
             if(typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet(false);
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
@@ -9132,6 +9162,11 @@ function hexToRgba(hex, alpha) {
                 if(transWidget && !transWidget.classList.contains('hidden') && !transWidget.classList.contains('minimized')) return;
 
                 let key = e.key;
+                if(key === 'Escape' && document.body.classList.contains('focus-mode')) {
+                    e.preventDefault();
+                    toggleFocusMode(false);
+                    return;
+                }
                 if((e.shiftKey && (key === 'b' || key === 'B')) || (!e.shiftKey && (key === 'm' || key === 'M'))) {
                     let bBtn = document.querySelector(`#q_box_${activeQuizFocusIdx} .bookmark-btn`);
                     if(bBtn) {
@@ -10358,6 +10393,7 @@ function hexToRgba(hex, alpha) {
             document.getElementById('submit-btn').style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'none';
             document.getElementById('result-screen').style.display = 'block';
+            if(document.body.classList.contains('focus-mode')) toggleFocusMode(false);
             let topBar = document.getElementById('quiz-progress-top-bar'); if(topBar) topBar.style.display = 'none';
             if(typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet(false);
             if(typeof closeSmartSubmitModal === 'function') closeSmartSubmitModal();
