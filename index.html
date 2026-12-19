@@ -9008,6 +9008,21 @@ function hexToRgba(hex, alpha) {
             if(modal) modal.style.display = 'none';
         }
 
+        let programmaticScrollLockUntil = 0;
+
+        function scrollNavBtnIntoGridView(btn) {
+            if(!btn) return;
+            let grid = document.getElementById('question-nav-grid');
+            if(!grid || grid.scrollHeight <= grid.clientHeight) return;
+            let bRect = btn.getBoundingClientRect();
+            let gRect = grid.getBoundingClientRect();
+            if(bRect.top < gRect.top) {
+                grid.scrollTop -= (gRect.top - bRect.top + 6);
+            } else if(bRect.bottom > gRect.bottom) {
+                grid.scrollTop += (bRect.bottom - gRect.bottom + 6);
+            }
+        }
+
         function setCurrentFocusQuestion(idx) {
             if(!activeQuizQuestions || !activeQuizQuestions.length) return;
             idx = Math.max(0, Math.min(activeQuizQuestions.length - 1, idx));
@@ -9016,7 +9031,7 @@ function hexToRgba(hex, alpha) {
             let curBtn = document.getElementById('nav_btn_' + idx);
             if(curBtn) {
                 curBtn.classList.add('is-current');
-                try { curBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch(e) {}
+                scrollNavBtnIntoGridView(curBtn);
             }
             document.querySelectorAll('#quiz-container .question-box.is-active-focus').forEach(b => b.classList.remove('is-active-focus'));
             let curBox = document.getElementById('q_box_' + idx);
@@ -9030,6 +9045,7 @@ function hexToRgba(hex, alpha) {
             idx = Math.max(0, Math.min(activeQuizQuestions.length - 1, idx));
             let q = activeQuizQuestions[idx];
             if(!q) return;
+            programmaticScrollLockUntil = Date.now() + 900;
             let qSec = q.section !== undefined ? String(q.section) : '0';
             if(typeof activeQuizSectionTab !== 'undefined' && activeQuizSectionTab !== 'all' && activeQuizSectionTab !== qSec) {
                 switchQuizSectionTab(qSec, false);
@@ -9038,7 +9054,21 @@ function hexToRgba(hex, alpha) {
             if(typeof toggleMobileNavDrawer === 'function' && window.innerWidth < 900) toggleMobileNavDrawer(false);
             let targetBox = document.getElementById(`q_box_${idx}`);
             if(targetBox) {
-                try { targetBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e) { targetBox.scrollIntoView(); }
+                let qCol = targetBox.closest('.quiz-sec-questions-col');
+                if(qCol && qCol.scrollHeight > qCol.clientHeight + 4 && getComputedStyle(qCol).overflowY !== 'visible') {
+                    let cRect = qCol.getBoundingClientRect();
+                    let tRect = targetBox.getBoundingClientRect();
+                    let dest = Math.max(0, qCol.scrollTop + (tRect.top - cRect.top) - 12);
+                    qCol.scrollTo({ top: dest, behavior: 'smooth' });
+                } else {
+                    let topOffset = (window.innerWidth < 900) ? 18 : 28;
+                    let destY = Math.max(0, targetBox.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - topOffset);
+                    try {
+                        window.scrollTo({ top: destY, behavior: 'smooth' });
+                    } catch(e) {
+                        window.scrollTo(0, destY);
+                    }
+                }
             }
         }
 
@@ -9060,6 +9090,7 @@ function hexToRgba(hex, alpha) {
             };
             if(typeof IntersectionObserver !== 'undefined') {
                 quizFocusObserver = new IntersectionObserver((entries) => {
+                    if(Date.now() < programmaticScrollLockUntil) return;
                     let best = null;
                     entries.forEach(en => {
                         if(en.isIntersecting && (!best || en.intersectionRatio > best.intersectionRatio)) {
