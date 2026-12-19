@@ -9615,13 +9615,16 @@ function hexToRgba(hex, alpha) {
                 let qc = document.getElementById('quiz-container');
                 if(qc) {
                     qc.addEventListener('change', function(ev) {
-                        if(focusOneQuestionMode && !quizInstantMode) {
+                        if(focusOneQuestionMode) {
                             let autoCb = document.getElementById('focus-auto-next-cb');
                             let inp = ev.target;
                             if(inp && inp.type === 'radio' && String(inp.name || '').startsWith('question_')) {
                                 let qIdx = parseInt(String(inp.name).replace('question_', ''), 10);
                                 let qObj = activeQuizQuestions && activeQuizQuestions[qIdx];
                                 let optIdx = parseInt(inp.value, 10);
+                                if(quizInstantMode && typeof evaluateInstantQuestion === 'function') {
+                                    evaluateInstantQuestion(qIdx);
+                                }
                                 let isAutoNext = !!(autoCb && autoCb.checked);
                                 if(isAutoNext && qObj && Array.isArray(qObj.options) && qObj.options[optIdx]) {
                                     let qBox = document.getElementById('q_box_' + qIdx);
