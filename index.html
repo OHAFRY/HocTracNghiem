@@ -160,6 +160,8 @@
         }
         .exit-focus-btn:hover { transform: scale(1.08); background: #0f172a; }
         body.focus-mode .exit-focus-btn { display: flex; }
+        .focus-submit-btn { display:none; position:fixed; top:18px; right:70px; z-index:1000; height:44px; padding:0 16px; border-radius:999px; font-size:13px; font-weight:800; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; cursor:pointer; align-items:center; gap:6px; box-shadow:var(--shadow-md); }
+        body.focus-mode.quiz-focus-submittable .focus-submit-btn { display:inline-flex; }
 
         /* Top Bar */
         .top-toolbar { 
@@ -888,7 +890,7 @@
         }
         #quiz-container > .section-heading:first-child, #review-container > .section-heading:first-child, #preview-content-container > .section-heading:first-child { margin-top: 0; }
         .passage-box {
-            background: var(--input-bg); border: 1px solid var(--panel-border);
+            background: var(--card-bg); border: 1px solid var(--panel-border);
             border-left: 4px solid var(--accent-color); border-radius: 14px;
             padding: 16px 20px; margin: 12px 0 20px 0; text-align: left;
             box-shadow: var(--shadow-sm);
@@ -1165,7 +1167,7 @@
             display: flex; justify-content: space-between; align-items: center; gap: 12px;
             margin: 18px 0 6px; padding-top: 14px; border-top: 1px dashed var(--panel-border);
         }
-        .nav-section-label { grid-column: 1 / -1; font-size: 11px; font-weight: 800; color: var(--accent-color); margin-top: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .nav-section-label { grid-column: 1 / -1; font-size: 11px; font-weight: 800; color: var(--accent-color); margin-top: 8px; text-transform: uppercase; letter-spacing: 0.05em; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 
         .resume-banner { 
             background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.35); 
@@ -1175,9 +1177,10 @@
 
         /* Nút Lên đầu trang & Xuống cuối trang */
         .scroll-nav-stack {
-            position: fixed; bottom: 26px; right: 26px; z-index: 99999 !important;
+            position: fixed; bottom: 26px; right: 26px; z-index: 930;
             display: flex; flex-direction: column; gap: 8px; pointer-events: none;
         }
+        body.mobile-nav-open .scroll-nav-stack, body.mobile-marker-open .scroll-nav-stack { display: none !important; }
         .back-to-top { 
             width: 48px; height: 48px; 
             background: var(--accent-gradient); color: #ffffff; border: none; border-radius: 50%; 
@@ -1568,7 +1571,7 @@
 
         /* Popover chỉnh sửa note của mark đã tạo */
         .hl-note-popover {
-            position: absolute; z-index: 999999; width: 295px; max-width: calc(100vw - 24px);
+            position: absolute; z-index: 999995; width: 295px; max-width: calc(100vw - 24px);
             background: var(--panel-bg); color: var(--text-color); border-radius: 14px;
             padding: 12px; border: 1.5px solid var(--panel-border);
             box-shadow: var(--shadow-lg); display: none; text-align: left;
@@ -2316,7 +2319,7 @@
         /* ================= GOOGLE TRANSLATE STYLES ================= */
         /* Quick Popover khi bôi đen chữ */
         .translate-quick-popover {
-            position: absolute; z-index: 999999;
+            position: absolute; z-index: 999995;
             background: #ffffff; color: #0f172a;
             border-radius: 14px; padding: 10px 14px;
             box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.06);
@@ -2396,7 +2399,7 @@
 
         /* Bảng Dịch Google Nổi Mini (Floating Widget) */
         .trans-floating-widget {
-            position: fixed; bottom: 24px; right: 24px; z-index: 999998;
+            position: fixed; bottom: 24px; right: 24px; z-index: 999990;
             width: 360px; max-width: calc(100vw - 32px);
             background: #ffffff; color: #0f172a;
             border-radius: 20px;
@@ -2829,8 +2832,9 @@
                 bottom: calc(80px + env(safe-area-inset-bottom)); right: 12px;
             }
             body.quiz-screen-mobile .trans-floating-widget.minimized {
-                bottom: calc(80px + env(safe-area-inset-bottom)); left: 12px; right: auto;
+                bottom: calc(122px + env(safe-area-inset-bottom)); left: 12px; right: auto;
             }
+            #quiz-screen.view-animated { animation: none !important; }
             /* #9 Mobile collapsible filters */
             .mobile-filter-toggle-btn { display: inline-flex !important; }
             #deck-filters-collapsible { display: none; }
@@ -2872,8 +2876,8 @@
         }
 
         /* #5 True/False row tint by chosen value */
-        .tf-item-row.tf-chosen-true { background: rgba(16, 185, 129, 0.08) !important; border-color: rgba(16, 185, 129, 0.35) !important; }
-        .tf-item-row.tf-chosen-false { background: rgba(239, 68, 68, 0.07) !important; border-color: rgba(239, 68, 68, 0.32) !important; }
+        .tf-item-row.tf-chosen-true:not(.is-instant-correct):not(.is-instant-wrong) { background: rgba(16, 185, 129, 0.08) !important; border-color: rgba(16, 185, 129, 0.35) !important; }
+        .tf-item-row.tf-chosen-false:not(.is-instant-correct):not(.is-instant-wrong) { background: rgba(239, 68, 68, 0.07) !important; border-color: rgba(239, 68, 68, 0.32) !important; }
 
         /* #6 Focus 1-question mode */
         #quiz-screen.focus-one-q-mode .question-box { display: none !important; }
@@ -2941,6 +2945,7 @@
 
         /* #11 Desktop sidebar collapse */
         @media (min-width: 900px) {
+            #mobile-passage-sheet { display: none !important; }
             #quiz-screen.sidebar-collapsed #quiz-sidebar,
             #quiz-screen.sidebar-collapsed #quiz-sidebar-resizer { display: none !important; }
         }
@@ -2980,6 +2985,7 @@
     <div id="toast-notify" class="toast-notify"></div>
 
     <!-- Nút thoát Focus Mode -->
+    <button type="button" id="focus-submit-btn" class="focus-submit-btn" onclick="requestSubmitQuiz()" title="Nộp bài thi">✓ Nộp bài</button>
     <button class="exit-focus-btn" onclick="toggleFocusMode()" title="Đóng">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
@@ -3659,7 +3665,8 @@
                             <input type="checkbox" id="focus-auto-next-cb" checked> Tự chuyển câu
                         </label>
                     </div>
-                    <button type="button" class="btn" style="padding:8px 16px; font-size:13px;" onclick="stepFocusOneQuestion(1)">Câu tiếp →</button>
+                    <button type="button" class="btn" id="focus-one-q-next-btn" style="padding:8px 16px; font-size:13px;" onclick="stepFocusOneQuestion(1)">Câu tiếp →</button>
+                    <button type="button" class="btn btn-pass" id="focus-one-q-submit-btn" style="display:none; padding:8px 16px; font-size:13px;" onclick="requestSubmitQuiz()">✓ Nộp bài</button>
                 </div>
             </div>
 
@@ -3854,6 +3861,7 @@
         // 3 BỘ ĐỀ GỐC CỐ ĐỊNH (Tự động cập nhật / reset đồng bộ)
         const REMOTE_BANK_CACHE_KEY = 'azota_remote_bank_cache_v1';
         let DEFAULT_SETS = (window.__PRELOADED_DEFAULT_SETS && typeof window.__PRELOADED_DEFAULT_SETS === 'object') ? window.__PRELOADED_DEFAULT_SETS : {};
+        let remoteBankSyncState = 'idle';
 
         let appData = { sets: {} };
         let currentActiveSetId = null;
@@ -4045,11 +4053,16 @@
 
         // TỰ ĐỘNG ĐỒNG BỘ KHO ĐỀ TỪ DE_THI.JSON (Học sinh chỉ cần mở web là có đề mới)
         async function syncRemoteBank() {
+            if (Object.keys(appData.sets).length === 0) {
+                remoteBankSyncState = 'loading';
+                renderSetsManager();
+            }
             try {
                 let res = await fetch('de_thi.json?v=' + Date.now());
                 if(res.ok) {
                     let remoteData = await res.json();
                     let remoteSets = remoteData.sets || remoteData;
+                    remoteBankSyncState = 'ready';
                     let wasEmpty = Object.keys(appData.sets).length === 0;
                     let updatedCount = 0;
                     for(let id in remoteSets) {
@@ -4085,6 +4098,8 @@
                             }
                         } catch(e) {}
                         if(!wasEmpty) showToast(updatedCount > 1 ? `Đã cập nhật ${updatedCount} bộ đề mới!` : "Đã cập nhật bộ đề mới!");
+                    } else if (wasEmpty) {
+                        renderSetsManager();
                     }
                     if(remoteData.scoreResetVersion && typeof applyLocalScoreResetKeepAttempts === 'function') {
                         if(applyLocalScoreResetKeepAttempts(String(remoteData.scoreResetVersion), SERVER_SCORE_RESET_KEY)) {
@@ -4095,9 +4110,13 @@
                         CURRENT_APP_UPDATE = Object.assign({}, CURRENT_APP_UPDATE, remoteData.appUpdate);
                         checkAppUpdateNotification();
                     }
+                } else {
+                    remoteBankSyncState = 'error';
+                    if (Object.keys(appData.sets).length === 0) renderSetsManager();
                 }
             } catch(e) {
-                // Đang offline hoặc mở dạng file:// -> Vẫn dùng dữ liệu an toàn
+                remoteBankSyncState = 'error';
+                if (Object.keys(appData.sets).length === 0) renderSetsManager();
             }
         }
 
@@ -4146,7 +4165,7 @@
                 if(scopeEl && scopeEl.textContent) {
                     sample = scopeEl.textContent;
                 } else {
-                    ['quiz-container', 'review-container', 'preview-content-container', 'fc-card-wrapper'].forEach(id => {
+                    ['quiz-container', 'review-container', 'preview-content-container', 'flashcard-screen'].forEach(id => {
                         let el = document.getElementById(id);
                         if(el && el.textContent) sample += '\n' + el.textContent;
                     });
@@ -5644,12 +5663,21 @@ function hexToRgba(hex, alpha) {
         function toggleFocusMode(forceState) {
             let next = (typeof forceState === 'boolean') ? forceState : !document.body.classList.contains('focus-mode');
             document.body.classList.toggle('focus-mode', next);
-            if(next && typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(true);
+            document.body.classList.toggle('quiz-focus-submittable', !!(next && quizActive));
+            clearFocusAdvanceTimer();
+            if(next) {
+                if(typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(false);
+                if(typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet(false);
+            } else if(quizActive) {
+                document.body.classList.add('quiz-screen-mobile');
+                if(typeof syncMobilePassageFab === 'function') syncMobilePassageFab();
+            }
             let qBtn = document.getElementById('quiz-focus-mode-btn');
             if(qBtn) qBtn.classList.toggle('active', next);
             if(typeof window.bgFX === 'object' && window.bgFX && typeof window.bgFX.setExamPause === 'function') {
                 window.bgFX.setExamPause(next || quizActive);
             }
+            setTimeout(updateScrollNavButtons, 50);
             if(next) showToast('Đã bật chế độ Tập trung. Bấm nút ✕ góc phải trên hoặc phím Esc để thoát.');
         }
 
@@ -5670,18 +5698,20 @@ function hexToRgba(hex, alpha) {
             }
         }
 
-        function getQuestionsFromVisualEditor() {
+        function getQuestionsFromVisualEditor(statsOut) {
             let container = document.getElementById('visual-questions-container');
             if(!container) return [];
             let nodes = container.querySelectorAll('.visual-q-card, .visual-section-card');
             let questions = [];
-            let curTitle = null, secId = 0;
+            let curTitle = null, curPassage = null, secId = 0, missingSA = 0;
 
             nodes.forEach(card => {
                 if(card.classList.contains('visual-section-card')) {
                     let secInput = card.querySelector('.v-sec-title');
+                    let passInput = card.querySelector('.v-sec-passage');
                     let t = secInput ? secInput.value.trim() : '';
-                    if(t) { secId++; curTitle = t; }
+                    let p = passInput ? passInput.value.trim() : '';
+                    if(t || p) { secId++; curTitle = t || null; curPassage = p || null; }
                     return;
                 }
 
@@ -5695,8 +5725,9 @@ function hexToRgba(hex, alpha) {
                 if(isSA) {
                     let saInput = card.querySelector('.v-sa-answer');
                     let answers = saInput ? saInput.value.split('|').map(x => x.trim()).filter(Boolean) : [];
+                    if(title && answers.length === 0) missingSA++;
                     if(title || answers.length) {
-                        questions.push({ title: title, options: [], isTrueFalse: false, isShortAnswer: true, answers: answers, explanation: explanation, section: secId, sectionTitle: curTitle });
+                        questions.push({ title: title, options: [], isTrueFalse: false, isShortAnswer: true, answers: answers, explanation: explanation, section: secId, sectionTitle: curTitle, sectionPassage: curPassage });
                     }
                     return;
                 }
@@ -5707,6 +5738,7 @@ function hexToRgba(hex, alpha) {
                     let ansInput = row.querySelector('.v-ans-text');
                     let ansText = ansInput ? ansInput.value.trim() : '';
                     if(isTF) {
+                        if(!ansText) return;
                         let check = row.querySelector('.v-tf-check');
                         let isChecked = check ? check.checked : false;
                         let letter = String.fromCharCode(97 + options.length);
@@ -5720,9 +5752,10 @@ function hexToRgba(hex, alpha) {
                 });
 
                 if(title || options.some(o => o.text.trim())) {
-                    questions.push({ title: title, options: options, isTrueFalse: isTF, isShortAnswer: false, explanation: explanation, section: secId, sectionTitle: curTitle });
+                    questions.push({ title: title, options: options, isTrueFalse: isTF, isShortAnswer: false, explanation: explanation, section: secId, sectionTitle: curTitle, sectionPassage: curPassage });
                 }
             });
+            if(statsOut && typeof statsOut === 'object') statsOut.missingSA = missingSA;
             return questions;
         }
 
@@ -5901,7 +5934,7 @@ function hexToRgba(hex, alpha) {
             if(q.isShortAnswer) {
                 ansSig = (q.answers || []).map(a => normalizeViText(a)).sort().join('|');
             } else if(Array.isArray(q.options)) {
-                ansSig = q.options.map(o => normalizeViText(String((o && o.text) || '').replace(/^[*]?[A-Da-d][\.\)]\s*/i, ''))).sort().join('|').slice(0, 120);
+                ansSig = q.options.map(o => normalizeViText(String((o && o.text) || '').replace(/^[*]?[A-Ea-e][\.\)]\s*/i, ''))).sort().join('|').slice(0, 120);
             }
             return `${srcSet}::${fnvHashStr(normT + '||' + ansSig)}`;
         }
@@ -6309,7 +6342,11 @@ function hexToRgba(hex, alpha) {
             if(statQEl) statQEl.innerText = totalQ;
             
             if(keys.length === 0) {
-                container.innerHTML = `<p style="opacity:0.6; text-align:center; padding: 24px 0;">Chưa có bộ đề nào! Bấm <b>Thêm đề mới</b> để tạo đề ôn tập.</p>`;
+                container.innerHTML = remoteBankSyncState === 'loading'
+                    ? `<p style="opacity:0.75; text-align:center; padding: 24px 0;">Đang tải kho đề ôn tập...</p>`
+                    : (remoteBankSyncState === 'error'
+                        ? `<div style="text-align:center; padding:22px 0;"><p style="color:#ef4444; font-weight:700; margin-bottom:10px;">Không thể tải kho đề. Vui lòng kiểm tra kết nối mạng.</p><button type="button" class="btn" onclick="syncRemoteBank()">Tải lại kho đề</button></div>`
+                        : `<p style="opacity:0.6; text-align:center; padding: 24px 0;">Chưa có bộ đề nào! Bấm <b>Thêm đề mới</b> để tạo đề ôn tập.</p>`);
                 return;
             }
 
@@ -6537,51 +6574,56 @@ function hexToRgba(hex, alpha) {
             }
         }
 
-        function openMixedQuizConfigModal() {
-            if(!requireAuth()) return;
+        function refreshMixedModalCounts() {
             let validIds = Array.from(selectedMixedSetIds).filter(id => appData.sets[id]);
-            if(validIds.length < 2) {
-                showToast('Hãy tích chọn ít nhất 2 bộ đề để trộn kiểm tra cùng lúc!');
-                return;
-            }
-            let modal = document.getElementById('mixed-quiz-modal');
+            let totalQ = 0, hasPassage = false, tagsHtml = '';
+            validIds.forEach(id => {
+                let s = appData.sets[id];
+                let qs = parseRawData(normalizeSectionSlashes(s.rawText || '')).filter(q => {
+                    if(mixedModalTypeFilter === 'mcq') return !q.isTrueFalse && !q.isShortAnswer;
+                    if(mixedModalTypeFilter === 'tf') return !!q.isTrueFalse;
+                    if(mixedModalTypeFilter === 'sa') return !!q.isShortAnswer;
+                    return true;
+                });
+                totalQ += qs.length;
+                if(qs.some(q => q.sectionPassage && q.sectionPassage.trim())) hasPassage = true;
+                tagsHtml += `<span class="mixed-set-tag">${escapeHtml(s.name)} (${qs.length} câu)</span>`;
+            });
             let tagsBox = document.getElementById('mixed-selected-tags');
             let sumEl = document.getElementById('mixed-total-summary');
             let passageHint = document.getElementById('mixed-passage-count-hint');
-            if(!modal) return;
-
-            let totalQ = 0;
-            let hasPassage = false;
-            let totalSetMins = 0;
-            let tagsHtml = '';
-            validIds.forEach(id => {
-                let s = appData.sets[id];
-                let qs = parseRawData(normalizeSectionSlashes(s.rawText || ''));
-                totalQ += qs.length;
-                if(qs.some(q => q.sectionPassage && q.sectionPassage.trim())) hasPassage = true;
-                if(s.timeLimit > 0) totalSetMins += Math.round(s.timeLimit / 60);
-                tagsHtml += `<span class="mixed-set-tag">${escapeHtml(s.name)} (${qs.length} câu)</span>`;
-            });
-            if(totalQ === 0) {
-                alert('Các bộ đề đã chọn chưa có câu hỏi hợp lệ!');
-                return;
-            }
+            let customInp = document.getElementById('mixed-custom-count');
+            let confirmBtn = document.getElementById('mixed-start-confirm-btn');
             if(tagsBox) tagsBox.innerHTML = tagsHtml;
             if(sumEl) sumEl.innerText = `${validIds.length} bộ • ${totalQ} câu`;
             if(passageHint) passageHint.style.display = hasPassage ? 'block' : 'none';
-
-            mixedModalSelectedCount = 0;
-            let customInp = document.getElementById('mixed-custom-count');
-            if(customInp) {
-                customInp.max = totalQ;
-                customInp.value = '';
-            }
+            if(customInp) { customInp.max = totalQ; if(mixedModalSelectedCount > totalQ) { mixedModalSelectedCount = 0; customInp.value = ''; } }
             document.querySelectorAll('#mixed-count-presets .mixed-count-chip').forEach(b => {
                 let c = parseInt(b.getAttribute('data-count'), 10) || 0;
                 b.disabled = (c > 0 && c > totalQ);
                 b.style.opacity = b.disabled ? '0.45' : '';
-                b.classList.toggle('active', c === 0);
+                b.classList.toggle('active', c === mixedModalSelectedCount);
             });
+            if(confirmBtn) { confirmBtn.disabled = totalQ === 0; confirmBtn.style.opacity = totalQ === 0 ? '0.5' : ''; confirmBtn.innerText = totalQ === 0 ? 'Không có câu phù hợp' : 'Bắt đầu làm bài ngay'; }
+            return totalQ;
+        }
+        function openMixedQuizConfigModal() {
+            if(!requireAuth()) return;
+            let validIds = Array.from(selectedMixedSetIds).filter(id => appData.sets[id]);
+            if(validIds.length < 2) { showToast('Hãy tích chọn ít nhất 2 bộ đề để trộn kiểm tra cùng lúc!'); return; }
+            let modal = document.getElementById('mixed-quiz-modal');
+            if(!modal) return;
+            let totalSetMins = 0;
+            validIds.forEach(id => { let s = appData.sets[id]; if(s.timeLimit > 0) totalSetMins += Math.round(s.timeLimit / 60); });
+            mixedModalTypeFilter = 'all';
+            mixedModalSelectedCount = 0;
+            document.querySelectorAll('#mixed-type-presets .mixed-count-chip').forEach(el => {
+                el.classList.toggle('active', el.getAttribute('data-qtype') === 'all');
+            });
+            let customInp = document.getElementById('mixed-custom-count');
+            if(customInp) customInp.value = '';
+            let totalQ = refreshMixedModalCounts();
+            if(totalQ === 0) { alert('Các bộ đề đã chọn chưa có câu hỏi hợp lệ!'); return; }
             let minsInp = document.getElementById('mixed-timer-mins');
             let unlimCb = document.getElementById('mixed-unlimited-time');
             if(unlimCb) unlimCb.checked = false;
@@ -6611,6 +6653,7 @@ function hexToRgba(hex, alpha) {
             document.querySelectorAll('#mixed-type-presets .mixed-count-chip').forEach(el => {
                 el.classList.toggle('active', el.getAttribute('data-qtype') === mixedModalTypeFilter);
             });
+            refreshMixedModalCounts();
         }
 
         function onMixedCustomCountInput(val) {
@@ -6735,14 +6778,17 @@ function hexToRgba(hex, alpha) {
                 }
                 chosenUnits = shuffleArray(chosenUnits);
             } else {
-                // Nối tiếp theo từng bộ đề
-                perSetUnits.forEach((uList, si) => {
+                // Nối tiếp theo từng bộ đề (giới hạn tổng không vượt targetCount)
+                let totalGot = 0;
+                perSetUnits.forEach((uList) => {
+                    if(totalGot >= targetCount) return;
                     let setTotal = uList.reduce((acc, u) => acc + u.items.length, 0);
                     let quota = Math.max(1, Math.round(targetCount * (setTotal / totalAvailable)));
                     let got = 0;
-                    for(let i = 0; i < uList.length && got < quota; i++) {
+                    for(let i = 0; i < uList.length && got < quota && totalGot < targetCount; i++) {
                         chosenUnits.push(uList[i]);
                         got += uList[i].items.length;
+                        totalGot += uList[i].items.length;
                     }
                 });
             }
@@ -6781,9 +6827,9 @@ function hexToRgba(hex, alpha) {
                     let secId = nextSecId++;
                     let pItems = u.items.slice();
                     let isCloze = (u.sectionTitle && /cloze|điền từ|numbered blanks|chỗ trống/i.test(u.sectionTitle))
-                        || (u.sectionPassage && /\(\d+\)\s*_{2,}/.test(u.sectionPassage));
-                    let isRanged = u.sectionTitle && /^\s*\[\s*\d+\s*-\s*\d+\s*\]/.test(u.sectionTitle);
-                    if(smartMix && (isRanged || !isCloze) && pItems.length > 1) {
+                        || (u.sectionPassage && /\(\d+\)\s*_{2,}/.test(u.sectionPassage))
+                        || pItems.some(it => /\bblank\s*\(\d+\)|chỗ\s*trống\s*\(\d+\)/i.test(it.title || ''));
+                    if(smartMix && !isCloze && pItems.length > 1) {
                         pItems = shuffleArray(pItems);
                     }
                     let shortSet = shortenSetBadgeName(u.srcSetName);
@@ -6964,7 +7010,11 @@ function hexToRgba(hex, alpha) {
                 document.getElementById('timer-secs').value = sec;
             }
 
-            switchEditorTab('text');
+            toggleUnlimitedTime();
+            let ps = document.getElementById('preview-q-search'); if(ps) ps.value = '';
+            let vc = document.getElementById('visual-questions-container'); if(vc) vc.innerHTML = '';
+            let pv = document.getElementById('editor-visual-pane'); if(pv) pv.style.display = 'none';
+            switchEditorTab('text', true);
             setupScrollableToolbar();
             document.getElementById('manage-screen').style.display = 'none';
             document.getElementById('setup-screen').style.display = 'block';
@@ -7003,6 +7053,9 @@ function hexToRgba(hex, alpha) {
         function backToManager() {
             try { sessionStorage.removeItem('azota_quiz_was_active'); } catch(e) {}
             if(document.body.classList.contains('focus-mode')) toggleFocusMode(false);
+            if(typeof clearFocusAdvanceTimer === 'function') clearFocusAdvanceTimer();
+            if(typeof hideSelectionPopovers === 'function') hideSelectionPopovers();
+            document.body.classList.remove('quiz-focus-submittable');
             let topBar = document.getElementById('quiz-progress-top-bar'); if(topBar) topBar.style.display = 'none';
             if(typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet(false);
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
@@ -7023,6 +7076,9 @@ function hexToRgba(hex, alpha) {
         function backToSetup() {
             try { sessionStorage.removeItem('azota_quiz_was_active'); } catch(e) {}
             if(document.body.classList.contains('focus-mode')) toggleFocusMode(false);
+            if(typeof clearFocusAdvanceTimer === 'function') clearFocusAdvanceTimer();
+            if(typeof hideSelectionPopovers === 'function') hideSelectionPopovers();
+            document.body.classList.remove('quiz-focus-submittable');
             let topBar = document.getElementById('quiz-progress-top-bar'); if(topBar) topBar.style.display = 'none';
             if(typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet(false);
             let fc = document.getElementById('flashcard-screen'); if(fc) fc.style.display = 'none';
@@ -7057,14 +7113,14 @@ function hexToRgba(hex, alpha) {
                 if(isPreviewActive) updateLivePreview();
             });
         }
-        function switchEditorTab(mode) {
+        function switchEditorTab(mode, skipVisualSync = false) {
             let btnText = document.getElementById('tab-btn-text');
             let btnVisual = document.getElementById('tab-btn-visual');
             let paneText = document.getElementById('editor-text-pane');
             let paneVisual = document.getElementById('editor-visual-pane');
 
             if(mode === 'text') {
-                if(paneVisual && paneVisual.style.display !== 'none') {
+                if(!skipVisualSync && paneVisual && paneVisual.style.display !== 'none') {
                     let vQuestions = getQuestionsFromVisualEditor();
                     if(vQuestions.length > 0) {
                         document.getElementById('raw-questions-input').value = questionsToRawText(vQuestions);
@@ -7289,7 +7345,9 @@ function hexToRgba(hex, alpha) {
             let lastSection = null; let secCount = 0; let hasSections = questions.some(q => q && q.sectionTitle);
             let isCont = shouldNumberContinuously(questions);
             questions.forEach((q, idx) => {
-                if(q.sectionTitle && q.section !== lastSection) { text += '\\ ' + q.sectionTitle + '\n\n' + (q.sectionPassage ? q.sectionPassage + '\n\n' : ''); lastSection = q.section; secCount = 0; } secCount++; let displayNum = (hasSections && !isCont) ? secCount : (idx + 1);
+                if(q.sectionTitle && q.section !== lastSection) { text += '\\ ' + q.sectionTitle + '\n\n' + (q.sectionPassage ? q.sectionPassage + '\n\n' : ''); lastSection = q.section; secCount = 0; }
+                else if(!q.sectionTitle && q.sectionPassage && q.section !== lastSection) { text += q.sectionPassage + '\n\n'; lastSection = q.section; secCount = 0; }
+                secCount++; let displayNum = (hasSections && !isCont) ? secCount : (idx + 1);
                 lastSection = q.section;
                 if(q.isShortAnswer) {
                     text += `${SA_MARKER}Câu ${displayNum}. ${q.title}\nĐA: ${(q.answers || []).join(' | ')}\n`;
@@ -7554,15 +7612,21 @@ function hexToRgba(hex, alpha) {
             return collectZoneTextNodes(zoneEl).map(n => n.nodeValue).join('');
         }
 
+        function renderAllMatchingZones(zoneKey) {
+            if (!zoneKey) return;
+            let sel = `#quiz-container [data-hl-zone="${CSS.escape(zoneKey)}"], #mobile-passage-sheet-body[data-hl-zone="${CSS.escape(zoneKey)}"]`;
+            document.querySelectorAll(sel).forEach(el => renderZoneHighlights(el, zoneKey));
+        }
         function resolveSelectionToSingleZone(range) {
             if (!range || range.collapsed) return null;
             let qc = document.getElementById('quiz-container');
-            if (!qc) return null;
+            let mb = document.getElementById('mobile-passage-sheet-body');
+            if (!qc && !mb) return null;
 
             function getZoneOf(node) {
                 if (!node) return null;
                 let el = node.nodeType === 3 ? node.parentElement : node;
-                if (!el || !qc.contains(el)) return null;
+                if (!el || ((!qc || !qc.contains(el)) && (!mb || !mb.contains(el)))) return null;
                 return el.closest('[data-hl-zone]');
             }
 
@@ -7575,12 +7639,12 @@ function hexToRgba(hex, alpha) {
             let workRange = range.cloneRange();
             if (!zStart && zEnd) {
                 let startEl = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
-                let wrap = zEnd.closest('.option-item, .tf-item-row, .question-title, .passage-box');
+                let wrap = zEnd.closest('.option-item, .tf-item-row, .question-title, .passage-box, #mobile-passage-sheet-body');
                 if (!wrap || !startEl || !wrap.contains(startEl)) return null;
                 workRange.setStart(zEnd, 0);
             } else if (zStart && !zEnd) {
                 let endEl = range.endContainer.nodeType === 3 ? range.endContainer.parentElement : range.endContainer;
-                let wrap = zStart.closest('.option-item, .tf-item-row, .question-title, .passage-box');
+                let wrap = zStart.closest('.option-item, .tf-item-row, .question-title, .passage-box, #mobile-passage-sheet-body');
                 if (!wrap || !endEl || !wrap.contains(endEl)) return null;
                 workRange.setEnd(zStart, zStart.childNodes.length);
             }
@@ -7790,7 +7854,7 @@ function hexToRgba(hex, alpha) {
                 locLabel: meta.locLabel
             };
             spliceHighlightInterval(selInfo.zoneEl, selInfo.zoneKey, selInfo.startOffset, selInfo.endOffset, rec);
-            renderZoneHighlights(selInfo.zoneEl, selInfo.zoneKey);
+            renderAllMatchingZones(selInfo.zoneKey);
             updateMarkerTotalCount();
             saveSession();
             return rec;
@@ -7799,7 +7863,7 @@ function hexToRgba(hex, alpha) {
         function eraseQuizHighlightRange(selInfo) {
             if (!selInfo || !selInfo.zoneEl || !selInfo.zoneKey) return;
             spliceHighlightInterval(selInfo.zoneEl, selInfo.zoneKey, selInfo.startOffset, selInfo.endOffset, null);
-            renderZoneHighlights(selInfo.zoneEl, selInfo.zoneKey);
+            renderAllMatchingZones(selInfo.zoneKey);
             updateMarkerTotalCount();
             saveSession();
         }
@@ -7812,8 +7876,7 @@ function hexToRgba(hex, alpha) {
             let item = findHighlightById(hlId);
             if (!item) return;
             quizAnnotations.highlights = quizAnnotations.highlights.filter(h => String(h.id) !== String(hlId));
-            let zoneEl = findZoneElement(item.zoneKey);
-            if (zoneEl) renderZoneHighlights(zoneEl, item.zoneKey);
+            renderAllMatchingZones(item.zoneKey);
             if (String(activeEditingHlId) === String(hlId)) closeHlNotePopover();
             updateMarkerTotalCount();
             saveSession();
@@ -7941,8 +8004,7 @@ function hexToRgba(hex, alpha) {
             });
             quizAnnotations = { highlights: [], qNotes: {}, passageNotes: {}, nextId: 1 };
             zones.forEach(zk => {
-                let el = findZoneElement(zk);
-                if (el) unwrapZoneMarks(el);
+                document.querySelectorAll(`#quiz-container [data-hl-zone="${CSS.escape(zk)}"], #mobile-passage-sheet-body[data-hl-zone="${CSS.escape(zk)}"]`).forEach(el => unwrapZoneMarks(el));
             });
             closeHlNotePopover();
             updateMarkerTotalCount();
@@ -8069,8 +8131,7 @@ function hexToRgba(hex, alpha) {
             if (!item) return;
             if (field === 'pen' && MARKER_PEN_META[val] && val !== 'eraser') item.pen = val;
             if (field === 'color' && MARKER_COLOR_META[val]) item.color = val;
-            let zEl = findZoneElement(item.zoneKey);
-            if (zEl) renderZoneHighlights(zEl, item.zoneKey);
+            renderAllMatchingZones(item.zoneKey);
             document.querySelectorAll('#hl-note-popover [data-hl-edit-pen]').forEach(b => {
                 b.classList.toggle('active', b.getAttribute('data-hl-edit-pen') === item.pen);
             });
@@ -8089,8 +8150,7 @@ function hexToRgba(hex, alpha) {
             if (!item) return;
             let ta = document.getElementById('hl-pop-textarea');
             item.note = ta ? ta.value.trim() : '';
-            let zEl = findZoneElement(item.zoneKey);
-            if (zEl) renderZoneHighlights(zEl, item.zoneKey);
+            renderAllMatchingZones(item.zoneKey);
             updateMarkerTotalCount();
             saveSession();
             closeHlNotePopover();
@@ -8507,17 +8567,22 @@ function hexToRgba(hex, alpha) {
             return result;
         }
 
-        function renderVisualSection(title) {
+        function renderVisualSection(title, passage = '') {
             let container = document.getElementById('visual-questions-container');
             if(container.querySelector('p')) container.innerHTML = '';
             let card = document.createElement('div');
             card.className = 'visual-section-card';
+            let hasP = !!(passage && String(passage).trim());
             card.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
                     <div><b>Tiêu đề phần</b> <span style="font-size:11px; opacity:0.7;">(đảo câu chỉ trong phần này)</span></div>
-                    <button class="btn btn-fail" style="padding: 4px 8px; font-size: 11px; min-height: 28px;" onclick="this.closest('.visual-section-card').remove(); updateLivePreview();">Xóa</button>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:11px; min-height:28px;" onclick="let p=this.closest('.visual-section-card').querySelector('.v-sec-passage'); p.style.display=p.style.display==='none'?'block':'none';">+ Đoạn văn</button>
+                        <button class="btn btn-fail" style="padding: 4px 8px; font-size: 11px; min-height: 28px;" onclick="this.closest('.visual-section-card').remove(); updateLivePreview();">Xóa</button>
+                    </div>
                 </div>
-                <input type="text" class="v-sec-title" placeholder="VD: I. Trắc nghiệm nhiều lựa chọn" value="${escapeHtml(title || '')}" style="margin-bottom:0;">`;
+                <input type="text" class="v-sec-title" placeholder="VD: I. Trắc nghiệm nhiều lựa chọn" value="${escapeHtml(title || '')}" style="margin-bottom:${hasP ? '8px' : '0'};">
+                <textarea class="v-sec-passage" rows="3" placeholder="Đoạn văn đọc hiểu / đề bài chung của phần..." style="display:${hasP ? 'block' : 'none'}; height:auto; min-height:70px; font-family:inherit; margin-bottom:0;">${escapeHtml(passage || '')}</textarea>`;
             container.appendChild(card);
         }
 
@@ -8533,7 +8598,7 @@ function hexToRgba(hex, alpha) {
             }
 
             questions.forEach((q, qIdx) => {
-                if(isNewSection(questions, qIdx)) renderVisualSection(q.sectionTitle);
+                if(isNewSection(questions, qIdx) || (qIdx === 0 && q.sectionPassage)) renderVisualSection(q.sectionTitle, q.sectionPassage || '');
                 renderSingleVisualQuestion(qIdx, q.title, q.options, q.isTrueFalse, q.isShortAnswer ? q.answers : null, getQuestionDisplayNum(questions, qIdx), q.explanation || '');
             });
         }
@@ -8612,60 +8677,17 @@ function hexToRgba(hex, alpha) {
             let cards = document.querySelectorAll('.visual-q-card');
             cards.forEach((card, idx) => {
                 card.setAttribute('data-q-index', idx);
-                let nodes = document.querySelectorAll('#visual-questions-container > .visual-q-card, #visual-questions-container > .visual-section-card'); let hasSec = Array.from(nodes).some(n => n.classList.contains('visual-section-card')); let secIdx = 0; nodes.forEach(n => { if(n.classList.contains('visual-section-card')) secIdx = 0; else if(n.classList.contains('visual-q-card')) { secIdx++; if(n === card) { card.querySelector('b').innerText = 'CÃ¢u ' + (hasSec ? secIdx : (idx + 1)); } } })
+                let nodes = document.querySelectorAll('#visual-questions-container > .visual-q-card, #visual-questions-container > .visual-section-card'); let hasSec = Array.from(nodes).some(n => n.classList.contains('visual-section-card')); let secIdx = 0; nodes.forEach(n => { if(n.classList.contains('visual-section-card')) secIdx = 0; else if(n.classList.contains('visual-q-card')) { secIdx++; if(n === card) { card.querySelector('b').innerText = 'Câu ' + (hasSec ? secIdx : (idx + 1)); } } })
                 card.querySelectorAll('input[type="radio"]').forEach(r => r.setAttribute('name', `v_correct_${idx}`));
             });
             updateLivePreview();
         }
 
         function syncVisualToText() {
-            let nodes = document.querySelectorAll('#visual-questions-container > .visual-q-card, #visual-questions-container > .visual-section-card');
-            let questions = [];
-            let missingSA = 0;
-            let curTitle = null, secId = 0;
-
-            nodes.forEach(card => {
-                if(card.classList.contains('visual-section-card')) {
-                    let t = card.querySelector('.v-sec-title').value.trim();
-                    if(t) { secId++; curTitle = t; }
-                    return;
-                }
-
-                let isTF = card.getAttribute('data-tf') === '1';
-                let isSA = card.getAttribute('data-sa') === '1';
-                let title = card.querySelector('.v-q-title').value.trim();
-                let expEl = card.querySelector('.v-q-explain');
-                let explanation = expEl ? expEl.value.trim() : '';
-
-                if(isSA) {
-                    let answers = card.querySelector('.v-sa-answer').value.split('|').map(x => x.trim()).filter(Boolean);
-                    if(title && answers.length === 0) missingSA++;
-                    if(title || answers.length) questions.push({ title: title, options: [], isTrueFalse: false, isShortAnswer: true, answers: answers, explanation: explanation, section: secId, sectionTitle: curTitle });
-                    return;
-                }
-
-                let rows = card.querySelectorAll('.visual-ans-row');
-                let options = [];
-                rows.forEach((row, rIdx) => {
-                    let ansText = row.querySelector('.v-ans-text').value.trim();
-                    if(isTF) {
-                        if(!ansText) return;
-                        let letter = String.fromCharCode(97 + options.length);
-                        options.push({ text: `${letter}) ${ansText}`, correct: row.querySelector('.v-tf-check').checked });
-                    } else {
-                        let isChecked = row.querySelector('input[type="radio"]').checked;
-                        let letter = String.fromCharCode(65 + rIdx);
-                        options.push({ text: `${letter}. ${ansText}`, correct: isChecked });
-                    }
-                });
-
-                if(title || options.some(o => o.text)) {
-                    questions.push({ title: title, options: options, isTrueFalse: isTF, explanation: explanation, section: secId, sectionTitle: curTitle });
-                }
-            });
-
+            let st = {};
+            let questions = getQuestionsFromVisualEditor(st);
             document.getElementById('raw-questions-input').value = questionsToRawText(questions);
-            alert(missingSA > 0 ? `Đã đồng bộ sang văn bản!\nCó ${missingSA} câu trả lời ngắn chưa nhập đáp án.` : "Đã đồng bộ sang văn bản!");
+            alert(st.missingSA > 0 ? `Đã đồng bộ sang văn bản!\nCó ${st.missingSA} câu trả lời ngắn chưa nhập đáp án.` : "Đã đồng bộ sang văn bản!");
             updateLivePreview();
         }
 
@@ -8954,6 +8976,14 @@ function hexToRgba(hex, alpha) {
             }
         }
 
+        function clearFocusAdvanceTimer() {
+            if(window.__focusAdvanceTimer) { clearTimeout(window.__focusAdvanceTimer); window.__focusAdvanceTimer = null; }
+        }
+        function hideSelectionPopovers() {
+            if(typeof closeHlNotePopover === 'function') closeHlNotePopover();
+            let tp = document.getElementById('translate-quick-popover');
+            if(tp) tp.style.display = 'none';
+        }
         let focusOneQuestionMode = false;
         function syncFocusOneQuestionUI() {
             let scr = document.getElementById('quiz-screen');
@@ -8969,9 +8999,15 @@ function hexToRgba(hex, alpha) {
                 if(cur) cur.classList.add('is-focus-visible');
                 let cnt = document.getElementById('focus-one-q-counter');
                 if(cnt) cnt.innerText = `Câu ${activeQuizFocusIdx + 1} / ${activeQuizQuestions.length}`;
+                let atLast = activeQuizFocusIdx >= activeQuizQuestions.length - 1;
+                let nb = document.getElementById('focus-one-q-next-btn');
+                let sb = document.getElementById('focus-one-q-submit-btn');
+                if(nb) nb.style.display = atLast ? 'none' : '';
+                if(sb) sb.style.display = atLast ? 'inline-flex' : 'none';
             }
         }
         function toggleFocusOneQuestionMode(forceState) {
+            clearFocusAdvanceTimer();
             focusOneQuestionMode = (typeof forceState === 'boolean') ? forceState : !focusOneQuestionMode;
             syncFocusOneQuestionUI();
             if(focusOneQuestionMode && activeQuizQuestions.length > 0) {
@@ -8979,6 +9015,7 @@ function hexToRgba(hex, alpha) {
             }
         }
         function stepFocusOneQuestion(delta) {
+            clearFocusAdvanceTimer();
             if(!activeQuizQuestions || !activeQuizQuestions.length) return;
             let nextIdx = Math.max(0, Math.min(activeQuizQuestions.length - 1, activeQuizFocusIdx + delta));
             focusAndScrollQuizQuestion(nextIdx);
@@ -9007,8 +9044,14 @@ function hexToRgba(hex, alpha) {
             if(next) {
                 let q = activeQuizQuestions && activeQuizQuestions[activeQuizFocusIdx];
                 if(!q || !q.sectionPassage) return;
-                if(body) body.innerHTML = richText(q.sectionPassage, getImagesForSet(q.srcSetId));
+                if(body) {
+                    let sKey = q.section !== undefined ? q.section : 0;
+                    body.setAttribute('data-hl-zone', `sec:${sKey}:passage`);
+                    body.innerHTML = richText(q.sectionPassage, getImagesForSet(q.srcSetId));
+                    renderZoneHighlights(body, `sec:${sKey}:passage`);
+                }
                 if(typeof toggleMobileNavDrawer === 'function') toggleMobileNavDrawer(false);
+                if(typeof toggleMobileMarkerBar === 'function') toggleMobileMarkerBar(false);
             }
             sheet.classList.toggle('is-open', next);
         }
@@ -9094,6 +9137,8 @@ function hexToRgba(hex, alpha) {
         }
 
         function focusAndScrollQuizQuestion(idx) {
+            clearFocusAdvanceTimer();
+            hideSelectionPopovers();
             if(!activeQuizQuestions || !activeQuizQuestions.length) return;
             idx = Math.max(0, Math.min(activeQuizQuestions.length - 1, idx));
             let q = activeQuizQuestions[idx];
@@ -9159,6 +9204,21 @@ function hexToRgba(hex, alpha) {
             setCurrentFocusQuestion(0);
         }
 
+        function stepQuizSectionTab(delta, wrapAround) {
+            let tabs = Array.from(document.querySelectorAll('#quiz-part-tabs .quiz-part-tab')).filter(t => t.getAttribute('data-sec-idx') !== 'all');
+            if(tabs.length <= 1) return false;
+            let ci = tabs.findIndex(t => t.classList.contains('active'));
+            let baseIdx = ci;
+            if(baseIdx < 0) {
+                let curQ = activeQuizQuestions && activeQuizQuestions[activeQuizFocusIdx];
+                let curSec = curQ ? String(curQ.section !== undefined ? curQ.section : 0) : '';
+                let found = tabs.findIndex(t => t.getAttribute('data-sec-idx') === curSec);
+                baseIdx = found >= 0 ? found : 0;
+            }
+            let ni = wrapAround ? ((baseIdx + delta + tabs.length) % tabs.length) : Math.max(0, Math.min(tabs.length - 1, baseIdx + delta));
+            if(ci < 0 || ni !== ci) { switchQuizSectionTab(tabs[ni].getAttribute('data-sec-idx'), true); return true; }
+            return false;
+        }
         if(!window.__quizKbdShortcutsBound) {
             window.__quizKbdShortcutsBound = true;
             document.addEventListener('keydown', function(e) {
@@ -9176,19 +9236,27 @@ function hexToRgba(hex, alpha) {
                     }
                 }
 
-                let modalIds = ['custom-auth-modal', 'leaderboard-modal', 'admin-dashboard-modal', 'app-update-modal', 'mixed-quiz-modal'];
+                let key = e.key;
+                let modalIds = ['auth-modal', 'leaderboard-modal', 'admin-dashboard-modal', 'app-update-modal', 'mixed-quiz-modal', 'smart-submit-modal'];
                 for(let i = 0; i < modalIds.length; i++) {
                     let m = document.getElementById(modalIds[i]);
-                    if(m && m.style.display && m.style.display !== 'none') return;
+                    if(m && m.style.display && m.style.display !== 'none') {
+                        if(key === 'Escape') {
+                            if(modalIds[i] === 'smart-submit-modal' && typeof closeSmartSubmitModal === 'function') { e.preventDefault(); closeSmartSubmitModal(); }
+                            else if(modalIds[i] === 'mixed-quiz-modal' && typeof closeMixedQuizConfigModal === 'function') { e.preventDefault(); closeMixedQuizConfigModal(); }
+                            else if(modalIds[i] === 'leaderboard-modal' && typeof closeLeaderboardModal === 'function') { e.preventDefault(); closeLeaderboardModal(); }
+                            else if(modalIds[i] === 'app-update-modal' && typeof closeAppUpdateModal === 'function') { e.preventDefault(); closeAppUpdateModal(true); }
+                        }
+                        return;
+                    }
                 }
                 let transWidget = document.getElementById('trans-floating-widget');
                 if(transWidget && !transWidget.classList.contains('hidden') && !transWidget.classList.contains('minimized')) return;
 
-                let key = e.key;
-                if(key === 'Escape' && document.body.classList.contains('focus-mode')) {
-                    e.preventDefault();
-                    toggleFocusMode(false);
-                    return;
+                if(key === 'Escape') {
+                    let ps = document.getElementById('mobile-passage-sheet');
+                    if(ps && ps.classList.contains('is-open')) { e.preventDefault(); toggleMobilePassageSheet(false); return; }
+                    if(document.body.classList.contains('focus-mode')) { e.preventDefault(); toggleFocusMode(false); return; }
                 }
                 if((e.shiftKey && (key === 'b' || key === 'B')) || (!e.shiftKey && (key === 'm' || key === 'M'))) {
                     let bBtn = document.querySelector(`#q_box_${activeQuizFocusIdx} .bookmark-btn`);
@@ -9206,13 +9274,7 @@ function hexToRgba(hex, alpha) {
                     return;
                 }
                 if(key === '[' || key === ']') {
-                    let tabs = Array.from(document.querySelectorAll('#quiz-part-tabs .quiz-part-tab')).filter(t => t.getAttribute('data-sec-idx') !== 'all');
-                    if(tabs.length > 1) {
-                        e.preventDefault();
-                        let curIdx = tabs.findIndex(t => t.classList.contains('active'));
-                        let nextIdx = key === ']' ? ((curIdx + 1) % tabs.length) : ((curIdx - 1 + tabs.length) % tabs.length);
-                        switchQuizSectionTab(tabs[nextIdx].getAttribute('data-sec-idx'), true);
-                    }
+                    if(stepQuizSectionTab(key === ']' ? 1 : -1, true)) e.preventDefault();
                     return;
                 }
                 if(key === 'ArrowRight') {
@@ -9232,7 +9294,7 @@ function hexToRgba(hex, alpha) {
                     if(rad && !rad.disabled) {
                         e.preventDefault();
                         rad.checked = true;
-                        saveDraftAndCheckProgress(activeQuizFocusIdx);
+                        rad.dispatchEvent(new Event('change', { bubbles: true }));
                     }
                 }
             });
@@ -9383,6 +9445,7 @@ function hexToRgba(hex, alpha) {
         let activeQuizSectionTab = 'all';
 
         function switchQuizSectionTab(secTarget, shouldScroll = true) {
+            hideSelectionPopovers();
             activeQuizSectionTab = (secTarget === 'all') ? 'all' : String(secTarget);
             let groups = document.querySelectorAll('#quiz-container .quiz-section-group');
             let firstVisibleQIdx = null;
@@ -9506,7 +9569,7 @@ function hexToRgba(hex, alpha) {
                         } else {
                             html += `<div class="sa-wrap">
                                 <label class="sa-label" for="sa_${qIndex}">Câu trả lời của bạn:</label>
-                                <input type="text" class="sa-input" id="sa_${qIndex}" name="sa_${qIndex}" placeholder="Nhập đáp án (số hoặc biểu thức)..." autocomplete="off" autocapitalize="off" spellcheck="false" oninput="saveDraftAndCheckProgress(${qIndex})">
+                                <input type="text" class="sa-input" id="sa_${qIndex}" name="sa_${qIndex}" placeholder="Nhập đáp án (số hoặc biểu thức)..." autocomplete="off" autocapitalize="off" spellcheck="false" oninput="saveDraftAndCheckProgress(${qIndex})" onkeydown="if(event.key==='Enter'){event.preventDefault();if(focusOneQuestionMode&&document.getElementById('focus-auto-next-cb')?.checked)stepFocusOneQuestion(1);}">
                             </div>`;
                         }
                     } else if(q.isTrueFalse) {
@@ -9615,48 +9678,56 @@ function hexToRgba(hex, alpha) {
                 let qc = document.getElementById('quiz-container');
                 if(qc) {
                     qc.addEventListener('change', function(ev) {
-                        if(focusOneQuestionMode) {
-                            let autoCb = document.getElementById('focus-auto-next-cb');
-                            let inp = ev.target;
-                            if(inp && inp.type === 'radio' && String(inp.name || '').startsWith('question_')) {
-                                let qIdx = parseInt(String(inp.name).replace('question_', ''), 10);
-                                let qObj = activeQuizQuestions && activeQuizQuestions[qIdx];
-                                let optIdx = parseInt(inp.value, 10);
-                                if(quizInstantMode && typeof evaluateInstantQuestion === 'function') {
-                                    evaluateInstantQuestion(qIdx);
-                                }
-                                let isAutoNext = !!(autoCb && autoCb.checked);
-                                if(isAutoNext && qObj && Array.isArray(qObj.options) && qObj.options[optIdx]) {
-                                    let qBox = document.getElementById('q_box_' + qIdx);
-                                    if(qBox) {
-                                        qBox.querySelectorAll('.option-item').forEach(el => el.classList.remove('focus-flash-correct', 'focus-flash-wrong', 'focus-flash-correct-hint'));
-                                        let pickedLabel = inp.closest('.option-item');
-                                        let isRight = !!qObj.options[optIdx].correct;
-                                        if(isRight) {
-                                            if(pickedLabel) pickedLabel.classList.add('focus-flash-correct');
-                                        } else {
-                                            if(pickedLabel) pickedLabel.classList.add('focus-flash-wrong');
-                                            let rightIdx = qObj.options.findIndex(o => !!o.correct);
-                                            if(rightIdx >= 0) {
-                                                let rightInp = qBox.querySelector(`input[name="question_${qIdx}"][value="${rightIdx}"]`);
-                                                let rightLbl = rightInp ? rightInp.closest('.option-item') : null;
-                                                if(rightLbl) rightLbl.classList.add('focus-flash-correct-hint');
-                                            }
+                        if(!focusOneQuestionMode) return;
+                        let autoCb = document.getElementById('focus-auto-next-cb');
+                        if(!(autoCb && autoCb.checked)) return;
+                        let inp = ev.target;
+                        if(!inp || inp.type !== 'radio') return;
+                        let nm = String(inp.name || '');
+                        if(nm.startsWith('question_')) {
+                            let qIdx = parseInt(nm.replace('question_', ''), 10);
+                            let qObj = activeQuizQuestions && activeQuizQuestions[qIdx];
+                            let optIdx = parseInt(inp.value, 10);
+                            if(qObj && Array.isArray(qObj.options) && qObj.options[optIdx]) {
+                                let qBox = document.getElementById('q_box_' + qIdx);
+                                let isRight = !!qObj.options[optIdx].correct;
+                                if(qBox) {
+                                    qBox.querySelectorAll('.option-item').forEach(el => el.classList.remove('focus-flash-correct', 'focus-flash-wrong', 'focus-flash-correct-hint'));
+                                    let pickedLabel = inp.closest('.option-item');
+                                    if(isRight) {
+                                        if(pickedLabel) pickedLabel.classList.add('focus-flash-correct');
+                                    } else {
+                                        if(pickedLabel) pickedLabel.classList.add('focus-flash-wrong');
+                                        let rightIdx = qObj.options.findIndex(o => !!o.correct);
+                                        if(rightIdx >= 0) {
+                                            let rightInp = qBox.querySelector(`input[name="question_${qIdx}"][value="${rightIdx}"]`);
+                                            let rightLbl = rightInp ? rightInp.closest('.option-item') : null;
+                                            if(rightLbl) rightLbl.classList.add('focus-flash-correct-hint');
                                         }
-                                        clearTimeout(window.__focusAdvanceTimer);
-                                        let delayMs = isRight ? 200 : 600;
-                                        window.__focusAdvanceTimer = setTimeout(() => {
-                                            if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) {
-                                                stepFocusOneQuestion(1);
-                                            }
-                                        }, delayMs);
                                     }
-                                    return;
                                 }
-                                if(autoCb && autoCb.checked) {
-                                    clearTimeout(window.__focusAdvanceTimer);
-                                    window.__focusAdvanceTimer = setTimeout(() => { if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1); }, 320);
-                                }
+                                clearFocusAdvanceTimer();
+                                window.__focusAdvanceTimer = setTimeout(() => {
+                                    if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1);
+                                }, isRight ? 200 : 600);
+                            }
+                        } else if(nm.startsWith('tf_')) {
+                            let mTf = nm.match(/^tf_(\d+)_(\d+)$/);
+                            if(!mTf) return;
+                            let qIdx = parseInt(mTf[1], 10);
+                            let qObj = activeQuizQuestions && activeQuizQuestions[qIdx];
+                            let qBox = document.getElementById('q_box_' + qIdx);
+                            if(!qObj || !qBox || !Array.isArray(qObj.options)) return;
+                            let done = 0, ok = 0;
+                            qObj.options.forEach((o, oi) => {
+                                let r = qBox.querySelector(`input[name="tf_${qIdx}_${oi}"]:checked`);
+                                if(r) { done++; if(r.value === (o.correct ? 'true' : 'false')) ok++; }
+                            });
+                            if(done === qObj.options.length && done > 0) {
+                                clearFocusAdvanceTimer();
+                                window.__focusAdvanceTimer = setTimeout(() => {
+                                    if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1);
+                                }, ok === done ? 250 : 600);
                             }
                         }
                     });
@@ -9669,18 +9740,8 @@ function hexToRgba(hex, alpha) {
                         let dx = e.changedTouches[0].clientX - sx;
                         let dy = e.changedTouches[0].clientY - sy;
                         if(Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.8) {
-                            if(focusOneQuestionMode) {
-                                stepFocusOneQuestion(dx < 0 ? 1 : -1);
-                            } else {
-                                let tabs = Array.from(document.querySelectorAll('#quiz-part-tabs .quiz-part-tab')).filter(t => t.getAttribute('data-sec-idx') !== 'all');
-                                if(tabs.length > 1) {
-                                    let ci = tabs.findIndex(t => t.classList.contains('active'));
-                                    if(ci >= 0) {
-                                        let ni = dx < 0 ? Math.min(tabs.length - 1, ci + 1) : Math.max(0, ci - 1);
-                                        if(ni !== ci) switchQuizSectionTab(tabs[ni].getAttribute('data-sec-idx'), true);
-                                    }
-                                }
-                            }
+                            if(focusOneQuestionMode) stepFocusOneQuestion(dx < 0 ? 1 : -1);
+                            else stepQuizSectionTab(dx < 0 ? 1 : -1, false);
                         }
                     }, { passive: true });
                 }
@@ -9901,6 +9962,15 @@ function hexToRgba(hex, alpha) {
             instantCheckedMap[qIndex] = { checked: true, isFull: isRight };
             typesetMath(fb);
             saveDraftAndCheckProgress(qIndex, null, true);
+            if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) {
+                let autoCb = document.getElementById('focus-auto-next-cb');
+                if(autoCb && autoCb.checked) {
+                    clearFocusAdvanceTimer();
+                    window.__focusAdvanceTimer = setTimeout(() => {
+                        if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1);
+                    }, isRight ? 250 : 600);
+                }
+            }
         }
 
         function restoreInstantCheckedStates() {
@@ -10074,7 +10144,11 @@ function hexToRgba(hex, alpha) {
         }
         function exitQuiz() {
             if(!confirm('Thoát bài thi? Bài đang làm sẽ bị hủy.')) return;
-            if(timerInterval) clearInterval(timerInterval);
+            quizActive = false;
+            if(typeof clearFocusAdvanceTimer === 'function') clearFocusAdvanceTimer();
+            if(typeof hideSelectionPopovers === 'function') hideSelectionPopovers();
+            document.body.classList.remove('quiz-focus-submittable');
+            if(timerInterval) { clearInterval(timerInterval); timerInterval = null; }
             clearSession();
             resetQuizAnnotations(true);
             applyQuizBgPause(false);
@@ -10193,6 +10267,9 @@ function hexToRgba(hex, alpha) {
                 if(remainingSeconds <= 60) timerBox.classList.add('danger');
                 if(remainingSeconds <= 0) {
                     clearInterval(timerInterval);
+                    timerInterval = null;
+                    if(!quizActive) return;
+                    if(typeof closeSmartSubmitModal === 'function') closeSmartSubmitModal();
                     alert("Đã hết thời gian làm bài. Bài thi sẽ được tự động nộp.");
                     submitQuiz();
                 }
@@ -10259,9 +10336,9 @@ function hexToRgba(hex, alpha) {
             let status = (color === '#10b981') ? 'correct' : 'incorrect';
             let idAttr = cardId ? ` id="${escapeHtml(cardId)}"` : '';
             return `
-                <div class="review-card"${idAttr} data-status="${status}" style="background: rgba(150,150,150,0.03); padding: 18px 20px; border-radius: 16px; margin-bottom: 14px; border: 1px solid var(--panel-border); border-left: 5px solid ${color}; transition: all 0.2s ease;">
+                <div class="review-card"${idAttr} data-status="${status}" style="background: rgba(150,150,150,0.03); padding: 18px 20px; border-radius: 16px; margin-bottom: 14px; border: 1px solid var(--panel-border); border-left: 5px solid ${color}; transition: all 0.2s ease; overflow-wrap: anywhere; word-break: break-word;">
                     <div style="font-weight: 700; margin-bottom: 10px; font-size: 15.5px; color: var(--text-color); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
-                        <span>${title}</span>
+                        <span style="min-width:0;">${title}</span>
                         ${badge}
                     </div>
                     ${body}
@@ -10282,6 +10359,11 @@ function hexToRgba(hex, alpha) {
         }
 
         function submitQuiz() {
+            if(!quizActive) return;
+            quizActive = false;
+            if(typeof clearFocusAdvanceTimer === 'function') clearFocusAdvanceTimer();
+            if(timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            document.body.classList.remove('quiz-focus-submittable');
             let annSnapshot = captureQuizAnnotationsSnapshot();
             closeHlNotePopover();
             let transPop = document.getElementById('translate-quick-popover');
@@ -10517,12 +10599,12 @@ function hexToRgba(hex, alpha) {
                 if(practiceNoteEl) practiceNoteEl.style.display = 'none';
                 if(lbCard) lbCard.style.display = '';
 
-            // Tá»± Ä‘á»™ng Ä‘á»“ng bá»™ káº¿t quáº£ lÃªn Báº£ng Vinh Danh
+            // Tự động đồng bộ kết quả lên Bảng Vinh Danh
             let timeTakenSec = quizStartedAt ? Math.max(1, Math.round((Date.now() - quizStartedAt) / 1000)) : 60;
             let mSec = Math.floor(timeTakenSec / 60);
             let sSec = timeTakenSec % 60;
             let tDisp = (mSec > 0 ? mSec + 'p ' : '') + sSec + 's';
-            syncQuizScoreToLeaderboard(score10, setObj.name || 'Bá»™ Ä‘á»', timeTakenSec, tDisp);
+            syncQuizScoreToLeaderboard(score10, setObj.name || 'Bộ đề', timeTakenSec, tDisp);
             }
             document.getElementById('review-container').innerHTML = reviewHTML;
             filterReviewCards('all', document.querySelector('#review-filter-bar .review-filter-btn'));
@@ -10746,6 +10828,9 @@ function hexToRgba(hex, alpha) {
                     });
                     bodyContent += `</div>`;
                 }
+                if (q.explanation) {
+                    bodyContent += `<p style="margin:4pt 0 2pt 18pt; font-size:11pt; color:#0f766e;"><b>Giải thích:</b> ${escapeHtml(q.explanation).replace(/\n/g, '<br>')}</p>`;
+                }
 
                 bodyContent += `</div>`;
             });
@@ -10882,6 +10967,9 @@ function hexToRgba(hex, alpha) {
             currentFcIndex = 0;
             currentFcFilter = 'all';
 
+            if(timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            let topBarFc = document.getElementById('quiz-progress-top-bar'); if(topBarFc) topBarFc.style.display = 'none';
+            if(document.body.classList.contains('focus-mode')) toggleFocusMode(false);
             document.getElementById('manage-screen').style.display = 'none';
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('quiz-screen').style.display = 'none';
@@ -11022,6 +11110,10 @@ function hexToRgba(hex, alpha) {
                 backHtml += `</div>`;
             }
 
+            if(q.explanation) {
+                backHtml += `<div class="q-explain-box" style="margin-top:10px; text-align:left;"><b>Giải thích:</b> ${richText(q.explanation)}</div>`;
+            }
+
             let backEl = document.getElementById('fc-back-content');
             if(backEl) backEl.innerHTML = backHtml;
 
@@ -11030,7 +11122,7 @@ function hexToRgba(hex, alpha) {
             let nextBtn = document.getElementById('fc-next-btn');
             if(nextBtn) nextBtn.disabled = (currentFcIndex === list.length - 1);
 
-            let key = `${currentActiveSetId}_${currentFcIndex}`;
+            let key = getQuestionFingerprint(q, currentActiveSetId);
             let isMastered = !!fcMastered[key];
             let masterBtn = document.getElementById('fc-master-btn');
             if(masterBtn) {
@@ -11070,7 +11162,10 @@ function hexToRgba(hex, alpha) {
         }
 
         function toggleFcMastered() {
-            let key = `${currentActiveSetId}_${currentFcIndex}`;
+            let list = getFilteredFcQuestions();
+            let q = list[currentFcIndex];
+            if(!q) return;
+            let key = getQuestionFingerprint(q, currentActiveSetId);
             fcMastered[key] = !fcMastered[key];
             renderFlashcard();
             if(fcMastered[key]) showToast('Đã đánh dấu thuộc câu này.');
@@ -11177,8 +11272,8 @@ function hexToRgba(hex, alpha) {
 
             <div class="lb-list-container" id="lb-items-list">
                 <div style="text-align:center; padding:40px 20px; opacity:0.7;">
-                    <div style="font-size:28px; margin-bottom:8px;">â³</div>
-                    <div>Äang táº£i báº£ng xáº¿p háº¡ng...</div>
+                    <div style="font-size:28px; margin-bottom:8px;">⏳</div>
+                    <div>Đang tải bảng xếp hạng...</div>
                 </div>
             </div>
         </div>
@@ -11327,7 +11422,7 @@ function hexToRgba(hex, alpha) {
 
             <div style="display:flex; gap:10px; justify-content:flex-end;">
                 <button type="button" class="btn btn-secondary" onclick="closeMixedQuizConfigModal()">Hủy</button>
-                <button type="button" class="btn" onclick="startMixedQuizFromModal()">Bắt đầu làm bài ngay</button>
+                <button type="button" id="mixed-start-confirm-btn" class="btn" onclick="startMixedQuizFromModal()">Bắt đầu làm bài ngay</button>
             </div>
         </div>
     </div>
@@ -11954,8 +12049,8 @@ function hexToRgba(hex, alpha) {
             if (forceRefresh || cachedLeaderboard.length === 0) {
                 container.innerHTML = `
                     <div style="text-align:center; padding:40px 20px; opacity:0.7;">
-                        <div style="font-size:28px; margin-bottom:8px;">â³</div>
-                        <div>Äang táº£i dá»¯ liá»‡u Ä‘iá»ƒm má»›i nháº¥t tá»« Google Sheets...</div>
+                        <div style="font-size:28px; margin-bottom:8px;">⏳</div>
+                        <div>Đang tải dữ liệu điểm mới nhất từ Google Sheets...</div>
                     </div>`;
             }
 
@@ -11972,7 +12067,7 @@ function hexToRgba(hex, alpha) {
                     console.error("Leaderboard fetch error:", err);
                     container.innerHTML = `
                         <div style="text-align:center; padding:40px 20px; opacity:0.8; color:#ef4444;">
-                            <div style="font-size:26px; margin-bottom:6px;">âš ï¸</div>
+                            <div style="font-size:26px; margin-bottom:6px;">⚠️</div>
                             <div>Chưa thể tải bảng điểm. Vui lòng thử lại!</div>
                         </div>`;
                 });
@@ -12008,6 +12103,21 @@ function hexToRgba(hex, alpha) {
                 }
                 return (a.timeSeconds || 999999) - (b.timeSeconds || 999999);
             });
+            let userSetMap = {};
+            if (filterSet === 'all') {
+                list.forEach(it => {
+                    let u = String(it.username || '').trim().toLowerCase();
+                    if (!userSetMap[u]) userSetMap[u] = new Set();
+                    if (it.setName) userSetMap[u].add(it.setName);
+                });
+                let seen = new Set();
+                list = list.filter(it => {
+                    let u = String(it.username || '').trim().toLowerCase();
+                    if (seen.has(u)) return false;
+                    seen.add(u);
+                    return true;
+                });
+            }
 
             let currentUser = (typeof getCurrentUser === 'function' && getCurrentUser()) ? String(getCurrentUser().username || '').trim().toLowerCase() : '';
             let myBestIdx = currentUser ? list.findIndex(item => String(item.username || '').trim().toLowerCase() === currentUser) : -1;
@@ -12030,13 +12140,15 @@ function hexToRgba(hex, alpha) {
                 let timeStr = item.timeDisplay || (item.timeSeconds ? `${Math.floor(item.timeSeconds/60)}p ${item.timeSeconds%60}s` : '--');
                 let attStr = item.attempts ? `Lần ${item.attempts} ⚡` : 'Lần 1';
 
+                let uKey = String(item.username || '').trim().toLowerCase();
+                let extraSets = (filterSet === 'all' && userSetMap[uKey] && userSetMap[uKey].size > 1) ? ` (+${userSetMap[uKey].size - 1} đề)` : '';
                 html += `
                     <div class="lb-item-row ${rankClass}"${isMe ? ' style="border-color:var(--accent-color); box-shadow:0 0 0 1px var(--accent-color);"' : ''}>
                         <div class="lb-rank-badge ${rank > 3 ? 'lb-rank-normal' : ''}">${medal}</div>
                         <div>
                             <div style="font-weight:800; font-size:15px; color:var(--text-color);">${escapeHtml(item.username)}</div>
                             <div style="font-size:12.5px; opacity:0.75; display:flex; gap:8px; align-items:center; margin-top:2px;">
-                                <span style="background:rgba(var(--accent-rgb),0.1); color:var(--accent-color); padding:1px 6px; border-radius:6px; font-weight:700;">${escapeHtml(item.setName)}</span>
+                                <span style="background:rgba(var(--accent-rgb),0.1); color:var(--accent-color); padding:1px 6px; border-radius:6px; font-weight:700;">${escapeHtml(item.setName)}${extraSets}</span>
                                 <span>• ${attStr}</span>
                             </div>
                         </div>
@@ -12045,7 +12157,7 @@ function hexToRgba(hex, alpha) {
                             <span>${timeStr}</span>
                         </div>
                         <div class="lb-score-pill">
-                            ${Number(item.score).toFixed(item.score % 1 === 0 ? 1 : 2)} đ</div>
+                            ${fmtNum(Number(item.score) || 0)} đ</div>
                     </div>
                 `;
             });
@@ -12703,7 +12815,7 @@ function hexToRgba(hex, alpha) {
                 isSelectingTextInOption = false;
                 return;
             }
-            if (quizActive && e.target.closest && e.target.closest('#quiz-container mark.quiz-hl-mark')) {
+            if (quizActive && e.target.closest && e.target.closest('#quiz-container mark.quiz-hl-mark, #mobile-passage-sheet-body mark.quiz-hl-mark')) {
                 let sel = window.getSelection();
                 if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
                 let markEl = e.target.closest('mark.quiz-hl-mark');
