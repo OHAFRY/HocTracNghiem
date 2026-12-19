@@ -714,7 +714,7 @@
         }
         .nav-grid { 
             display: grid; grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--nav-btn-size, 38px) + 4px), 100%), 1fr)); gap: 7px; 
-            max-height: 380px; overflow-y: auto; overflow-x: hidden; margin-top: 10px; padding-right: 4px;
+            max-height: 380px; overflow-y: auto; overflow-x: hidden; margin-top: 10px; padding: 4px 6px 6px 4px;
             transition: all 0.25s ease; min-width: 0; width: 100%; box-sizing: border-box;
         }
         .nav-grid-sec-label { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
@@ -1026,7 +1026,7 @@
         }
         .nav-filter-btn:hover { border-color: var(--accent-color); color: var(--text-color); }
         .nav-filter-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
-        .nav-btn.is-current { outline: 2px solid var(--accent-color); outline-offset: 1px; }
+        .nav-btn.is-current { outline: none; border-color: var(--accent-color) !important; box-shadow: 0 0 0 2px var(--accent-color); }
         .nav-grid-empty {
             grid-column: 1 / -1; text-align: center; font-size: 12px; color: var(--text-muted);
             padding: 12px 6px;
@@ -2761,7 +2761,7 @@
             #quiz-sidebar .nav-grid, #quiz-sidebar .nav-grid.collapsed {
                 display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
                 gap: 8px !important; max-height: 38vh !important; width: 100% !important; min-width: 0 !important;
-                overflow-x: hidden !important; padding-right: 2px !important; box-sizing: border-box !important;
+                overflow-x: hidden !important; padding: 4px !important; box-sizing: border-box !important;
             }
             #quiz-sidebar .nav-btn { min-width: 0 !important; width: 100% !important; min-height: 46px !important; height: 46px !important; font-size: 14px !important; border-radius: 10px !important; padding: 0 !important; }
             .nav-filter-bar { min-width: 0; max-width: 100%; }

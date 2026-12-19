@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-19-focusmode';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-19-navring';
 const CORE_ASSETS = [
     './',
     './index.html',
