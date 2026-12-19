@@ -2964,6 +2964,65 @@
             color: var(--text-color);
         }
 
+        /* === XBOX GAMEPAD CONTROLLER UI === */
+        body.gp-nav-active .gp-focus {
+            outline: 3px solid var(--accent-color) !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.24) !important;
+            border-radius: 10px;
+            position: relative;
+            z-index: 4;
+        }
+        body.gp-connected #gp-hud-pill { display: inline-flex !important; }
+        .gp-hud-pill {
+            background: rgba(16, 185, 129, 0.14) !important;
+            border-color: rgba(16, 185, 129, 0.45) !important;
+            color: #059669 !important;
+            font-weight: 800;
+            gap: 5px;
+        }
+        [data-theme="dark"] .gp-hud-pill { color: #34d399 !important; }
+        .gp-btn-glyph {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px;
+            font-size: 10.5px; font-weight: 800; line-height: 1; color: #fff;
+            vertical-align: middle; margin: 0 2px;
+        }
+        .gp-g-a { background: #16a34a; }
+        .gp-g-b { background: #dc2626; }
+        .gp-g-x { background: #2563eb; }
+        .gp-g-y { background: #d97706; }
+        .gp-g-s { background: #475569; border-radius: 5px; }
+        .gp-hint-xbox { display: none; margin-top: 4px; font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+        body.gp-connected .gp-hint-xbox { display: block; }
+        .gp-sa-keypad {
+            position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+            width: min(360px, calc(100vw - 24px)); z-index: 10000000;
+            background: var(--card-bg); border: 1.5px solid var(--accent-color);
+            border-radius: 18px; padding: 14px; box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+            display: none;
+        }
+        .gp-sa-preview {
+            background: rgba(148,163,184,0.12); border: 1px solid var(--panel-border);
+            border-radius: 10px; padding: 8px 12px; font-size: 16px; font-weight: 800;
+            min-height: 38px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+            color: var(--text-color); word-break: break-all;
+        }
+        .gp-sa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+        .gp-sa-key {
+            padding: 10px 6px; border-radius: 10px; border: 1px solid var(--panel-border);
+            background: var(--panel-bg); color: var(--text-color); font-size: 15px; font-weight: 800;
+            cursor: pointer; text-align: center; transition: transform 0.1s ease;
+        }
+        .gp-sa-key.is-ok { background: #10b981; color: #fff; border-color: #10b981; }
+        .gp-sa-key.is-warn { color: #ef4444; border-color: rgba(239,68,68,0.4); }
+        .gp-help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 10px 0 14px; font-size: 12.5px; }
+        .gp-help-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 7px 10px; border-radius: 10px; background: rgba(148,163,184,0.08);
+            border: 1px solid var(--panel-border);
+        }
+
     </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-E26SXQ6QDW"></script>
@@ -3089,6 +3148,10 @@
             <!-- 6. Tập trung -->
             <button class="icon-btn" onclick="toggleFocusMode()" title="Chế độ tập trung">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+            <!-- 7. Trạng thái Tay cầm Xbox (ẩn khi chưa kết nối) -->
+            <button type="button" class="topbar-pill-btn gp-hud-pill" id="gp-hud-pill" onclick="window.XboxGamepad && window.XboxGamepad.toggleHelp()" title="Tay cầm Xbox đang kết nối — Bấm xem sơ đồ nút & cài đặt rung" style="display:none;">
+                <span>🎮 Xbox</span>
             </button>
         </div>
     </div>
@@ -3730,7 +3793,9 @@
                         <div class="legend-item"><span class="legend-dot dot-answered"></span> Đã làm</div>
                         <div class="legend-item"><span class="legend-dot dot-marked"></span> Đánh dấu</div>
                     </div>
-                    <div class="quiz-kbd-hint">Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> chọn · <kbd>←</kbd><kbd>→</kbd> câu · <kbd>M</kbd> sao · <kbd>N</kbd> note · <kbd>[</kbd><kbd>]</kbd> phần</div>
+                    <div class="quiz-kbd-hint">Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> chọn · <kbd>←</kbd><kbd>→</kbd> câu · <kbd>M</kbd> sao · <kbd>N</kbd> note · <kbd>[</kbd><kbd>]</kbd> phần
+                        <div class="gp-hint-xbox">Xbox: <span class="gp-btn-glyph gp-g-a">A</span> chọn · <span class="gp-btn-glyph gp-g-b">B</span> lùi · <span class="gp-btn-glyph gp-g-x">X</span> sao · <span class="gp-btn-glyph gp-g-y">Y</span> chưa làm · <span class="gp-btn-glyph gp-g-s">LB/RB</span> câu · <span class="gp-btn-glyph gp-g-s">LT/RT</span> phần · <span class="gp-btn-glyph gp-g-s">☰</span> nộp</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -6975,14 +7040,22 @@ function hexToRgba(hex, alpha) {
             renderSetsManager();
         }
 
+        function askAppConfirm(msg, onYes) {
+            if (window.XboxGamepad && window.XboxGamepad.isActive()) {
+                window.XboxGamepad.openConfirm(msg, onYes);
+                return;
+            }
+            if (confirm(msg)) onYes();
+        }
+
         function deleteSet(id) {
             if(Object.keys(appData.sets).length <= 1) return alert("Phải giữ lại ít nhất 1 bộ đề!");
-            if(confirm("Bạn có chắc muốn xóa bộ đề này?")) {
+            askAppConfirm("Bạn có chắc muốn xóa bộ đề này?", () => {
                 delete appData.sets[id];
                 if(DEFAULT_SETS[id]) deletedBaseSetIds.add(id);
                 saveAppData();
                 renderSetsManager();
-            }
+            });
         }
 
         function openSet(id) {
@@ -7984,32 +8057,33 @@ function hexToRgba(hex, alpha) {
                 showToast('Chưa có đánh dấu hay ghi chú nào để xóa.');
                 return;
             }
-            if (!confirm('Xóa toàn bộ các đoạn đã tô bút nhớ và ghi chú trong bài làm hiện tại?')) return;
-            let zones = new Set(quizAnnotations.highlights.map(h => h.zoneKey));
-            Object.keys(quizAnnotations.qNotes).forEach(qIdx => {
-                let inp = document.getElementById(`q_note_input_${qIdx}`);
-                let btn = document.getElementById(`q_note_btn_${qIdx}`);
-                let dr = document.getElementById(`q_note_drawer_${qIdx}`);
-                if (inp) inp.value = '';
-                if (btn) btn.classList.remove('has-note');
-                if (dr) dr.style.display = 'none';
+            askAppConfirm('Xóa toàn bộ các đoạn đã tô bút nhớ và ghi chú trong bài làm hiện tại?', () => {
+                let zones = new Set(quizAnnotations.highlights.map(h => h.zoneKey));
+                Object.keys(quizAnnotations.qNotes).forEach(qIdx => {
+                    let inp = document.getElementById(`q_note_input_${qIdx}`);
+                    let btn = document.getElementById(`q_note_btn_${qIdx}`);
+                    let dr = document.getElementById(`q_note_drawer_${qIdx}`);
+                    if (inp) inp.value = '';
+                    if (btn) btn.classList.remove('has-note');
+                    if (dr) dr.style.display = 'none';
+                });
+                Object.keys(quizAnnotations.passageNotes).forEach(secIdx => {
+                    let inp = document.getElementById(`sec_note_input_${secIdx}`);
+                    let btn = document.getElementById(`sec_note_btn_${secIdx}`);
+                    let dr = document.getElementById(`sec_note_drawer_${secIdx}`);
+                    if (inp) inp.value = '';
+                    if (btn) btn.classList.remove('has-note');
+                    if (dr) dr.style.display = 'none';
+                });
+                quizAnnotations = { highlights: [], qNotes: {}, passageNotes: {}, nextId: 1 };
+                zones.forEach(zk => {
+                    document.querySelectorAll(`#quiz-container [data-hl-zone="${CSS.escape(zk)}"], #mobile-passage-sheet-body[data-hl-zone="${CSS.escape(zk)}"]`).forEach(el => unwrapZoneMarks(el));
+                });
+                closeHlNotePopover();
+                updateMarkerTotalCount();
+                saveSession();
+                showToast('Đã xóa sạch toàn bộ bút nhớ và ghi chú.');
             });
-            Object.keys(quizAnnotations.passageNotes).forEach(secIdx => {
-                let inp = document.getElementById(`sec_note_input_${secIdx}`);
-                let btn = document.getElementById(`sec_note_btn_${secIdx}`);
-                let dr = document.getElementById(`sec_note_drawer_${secIdx}`);
-                if (inp) inp.value = '';
-                if (btn) btn.classList.remove('has-note');
-                if (dr) dr.style.display = 'none';
-            });
-            quizAnnotations = { highlights: [], qNotes: {}, passageNotes: {}, nextId: 1 };
-            zones.forEach(zk => {
-                document.querySelectorAll(`#quiz-container [data-hl-zone="${CSS.escape(zk)}"], #mobile-passage-sheet-body[data-hl-zone="${CSS.escape(zk)}"]`).forEach(el => unwrapZoneMarks(el));
-            });
-            closeHlNotePopover();
-            updateMarkerTotalCount();
-            saveSession();
-            showToast('Đã xóa sạch toàn bộ bút nhớ và ghi chú.');
         }
 
         function toggleMarkerLiveDrawer() {
@@ -10143,18 +10217,19 @@ function hexToRgba(hex, alpha) {
             renderResumeBanner();
         }
         function exitQuiz() {
-            if(!confirm('Thoát bài thi? Bài đang làm sẽ bị hủy.')) return;
-            quizActive = false;
-            if(typeof clearFocusAdvanceTimer === 'function') clearFocusAdvanceTimer();
-            if(typeof hideSelectionPopovers === 'function') hideSelectionPopovers();
-            document.body.classList.remove('quiz-focus-submittable');
-            if(timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-            clearSession();
-            resetQuizAnnotations(true);
-            applyQuizBgPause(false);
-            disconnectQuizFocusObserver();
-            if((lastQuizOrigin === 'single' || lastQuizOrigin === 'weak') && currentActiveSetId) backToSetup();
-            else backToManager();
+            askAppConfirm('Thoát bài thi? Bài đang làm sẽ bị hủy.', () => {
+                quizActive = false;
+                if(typeof clearFocusAdvanceTimer === 'function') clearFocusAdvanceTimer();
+                if(typeof hideSelectionPopovers === 'function') hideSelectionPopovers();
+                document.body.classList.remove('quiz-focus-submittable');
+                if(timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+                clearSession();
+                resetQuizAnnotations(true);
+                applyQuizBgPause(false);
+                disconnectQuizFocusObserver();
+                if((lastQuizOrigin === 'single' || lastQuizOrigin === 'weak') && currentActiveSetId) backToSetup();
+                else backToManager();
+            });
         }
 
         function updateNavGridProgress() {
@@ -13020,6 +13095,779 @@ function hexToRgba(hex, alpha) {
             setupTranslator();
         }
 
+        /* ================= XBOX GAMEPAD CONTROLLER (W3C STANDARD XINPUT) ================= */
+        (function() {
+            const MODAL_IDS = ['admin-dashboard-modal', 'auth-modal', 'leaderboard-modal', 'app-update-modal', 'mixed-quiz-modal', 'smart-submit-modal'];
+            const FOCUS_SEL = 'button, a[href], input:not([type="hidden"]), select, textarea, .deck-card, label.option-item, .tf-square-btn, .review-card, .fc-sec-pill, .quiz-part-tab, .nav-btn, .deck-filter-chip';
+            let connected = false, navActive = false, running = false, rafId = null, lastTs = 0;
+            let prevBtns = new Array(17).fill(false);
+            let trigState = { lt: false, rt: false };
+            let stickDir = null;
+            let dirState = {
+                up: { active: false, nextAt: 0, count: 0 },
+                down: { active: false, nextAt: 0, count: 0 },
+                left: { active: false, nextAt: 0, count: 0 },
+                right: { active: false, nextAt: 0, count: 0 }
+            };
+            let viewDownAt = 0, viewLongFired = false;
+            let focusedEl = null;
+            let rsScrollPassage = true;
+            let saTargetInput = null;
+            let confirmCb = null;
+            let lastMouseX = 0, lastMouseY = 0;
+            let hapticsEnabled = true;
+            try { hapticsEnabled = localStorage.getItem('azota_gp_haptics') !== '0'; } catch(e) {}
+
+            function getActivePad() {
+                if (!navigator.getGamepads) return null;
+                let pads = navigator.getGamepads();
+                if (!pads) return null;
+                for (let i = 0; i < pads.length; i++) {
+                    if (pads[i] && pads[i].connected) return pads[i];
+                }
+                return null;
+            }
+
+            function vibrate(duration, weak, strong) {
+                if (!hapticsEnabled) return;
+                let pad = getActivePad();
+                if (!pad || !pad.vibrationActuator || typeof pad.vibrationActuator.playEffect !== 'function') return;
+                try {
+                    pad.vibrationActuator.playEffect('dual-rumble', {
+                        startDelay: 0, duration: duration || 25,
+                        weakMagnitude: weak !== undefined ? weak : 0.35,
+                        strongMagnitude: strong !== undefined ? strong : 0.15
+                    }).catch(() => {});
+                } catch(e) {}
+            }
+
+            function setFocus(el) {
+                if (focusedEl && focusedEl !== el) focusedEl.classList.remove('gp-focus');
+                focusedEl = el || null;
+                if (focusedEl) {
+                    focusedEl.classList.add('gp-focus');
+                    try { focusedEl.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch(e) {}
+                }
+            }
+
+            function activateNavMode() {
+                if (!navActive) {
+                    navActive = true;
+                    document.body.classList.add('gp-nav-active');
+                }
+            }
+
+            function deactivateNavMode() {
+                if (navActive) {
+                    navActive = false;
+                    document.body.classList.remove('gp-nav-active');
+                    if (focusedEl) focusedEl.classList.remove('gp-focus');
+                }
+            }
+
+            function isVisibleEl(el) {
+                if (!el || el.disabled) return false;
+                if (el.getAttribute && el.getAttribute('aria-hidden') === 'true') return false;
+                let cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+                let r = el.getBoundingClientRect();
+                return r.width > 1 && r.height > 1;
+            }
+
+            function getActiveLayer() {
+                let cm = document.getElementById('gp-confirm-modal');
+                if (cm && cm.style.display && cm.style.display !== 'none') return { type: 'confirm', root: cm };
+                let hp = document.getElementById('gp-help-popover');
+                if (hp && hp.style.display && hp.style.display !== 'none') return { type: 'help', root: hp };
+                let kp = document.getElementById('gp-sa-keypad');
+                if (kp && kp.style.display && kp.style.display !== 'none') return { type: 'keypad', root: kp };
+                for (let i = 0; i < MODAL_IDS.length; i++) {
+                    let m = document.getElementById(MODAL_IDS[i]);
+                    if (m && m.style.display && m.style.display !== 'none') return { type: 'modal', id: MODAL_IDS[i], root: m };
+                }
+                let lt = document.getElementById('layout-tune-popover');
+                if (lt && lt.classList.contains('is-open')) return { type: 'popover', id: 'layout-tune-popover', root: lt };
+                let ps = document.getElementById('mobile-passage-sheet');
+                if (ps && ps.classList.contains('is-open') && getComputedStyle(ps).display !== 'none') return { type: 'passage-sheet', root: ps };
+                let screens = [
+                    ['quiz', 'quiz-screen'], ['flashcard', 'flashcard-screen'],
+                    ['setup', 'setup-screen'], ['result', 'result-screen'], ['manage', 'manage-screen']
+                ];
+                for (let i = 0; i < screens.length; i++) {
+                    let s = document.getElementById(screens[i][1]);
+                    if (s && s.style.display !== 'none') return { type: screens[i][0], root: s };
+                }
+                return { type: 'manage', root: document.body };
+            }
+
+            function getCandidates(root) {
+                return Array.from((root || document.body).querySelectorAll(FOCUS_SEL)).filter(el => {
+                    if (!isVisibleEl(el)) return false;
+                    if (el.closest('label.option-item') && el !== el.closest('label.option-item')) return false;
+                    if (el.closest('.tf-square-btn') && el !== el.closest('.tf-square-btn')) return false;
+                    if (root && root.id === 'manage-screen' && el.closest('.deck-card') && el !== el.closest('.deck-card')) return false;
+                    return true;
+                });
+            }
+
+            function findNextFocusable2D(cur, dir, root) {
+                let cands = getCandidates(root);
+                if (!cands.length) return null;
+                if (!cur || !cands.includes(cur)) return cands[0];
+                let cr = cur.getBoundingClientRect();
+                let cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+                let best = null, bestScore = Infinity;
+                for (let i = 0; i < cands.length; i++) {
+                    let el = cands[i];
+                    if (el === cur) continue;
+                    let r = el.getBoundingClientRect();
+                    let ex = r.left + r.width / 2, ey = r.top + r.height / 2;
+                    let dx = ex - cx, dy = ey - cy;
+                    let primary = 0, cross = 0;
+                    if (dir === 'up') { if (dy >= -4) continue; primary = -dy; cross = Math.abs(dx); }
+                    else if (dir === 'down') { if (dy <= 4) continue; primary = dy; cross = Math.abs(dx); }
+                    else if (dir === 'left') { if (dx >= -4) continue; primary = -dx; cross = Math.abs(dy); }
+                    else if (dir === 'right') { if (dx <= 4) continue; primary = dx; cross = Math.abs(dy); }
+                    let score = primary + cross * 2.6;
+                    if (score < bestScore) { bestScore = score; best = el; }
+                }
+                if (best) return best;
+                let idx = cands.indexOf(cur);
+                if (dir === 'down' || dir === 'right') return cands[(idx + 1) % cands.length];
+                return cands[(idx - 1 + cands.length) % cands.length];
+            }
+
+            function getQuizQuestionTargets(qIdx) {
+                let box = document.getElementById('q_box_' + qIdx);
+                if (!box || !isVisibleEl(box)) return [];
+                let q = activeQuizQuestions && activeQuizQuestions[qIdx];
+                if (!q) return [];
+                if (q.isShortAnswer) {
+                    let inp = box.querySelector('.sa-input');
+                    return inp && isVisibleEl(inp) ? [inp] : [];
+                }
+                if (q.isTrueFalse) {
+                    return Array.from(box.querySelectorAll('.tf-item-row')).filter(isVisibleEl);
+                }
+                return Array.from(box.querySelectorAll('label.option-item')).filter(isVisibleEl);
+            }
+
+            function focusQuizQuestionFirst(qIdx) {
+                let targets = getQuizQuestionTargets(qIdx);
+                if (!targets.length) return;
+                let first = targets[0];
+                if (first.classList.contains('tf-item-row')) {
+                    let tBtn = first.querySelector('.tf-square-btn');
+                    if (tBtn) { setFocus(tBtn); return; }
+                }
+                setFocus(first);
+            }
+
+            function handleQuizDirection(dir) {
+                let qIdx = typeof activeQuizFocusIdx === 'number' ? activeQuizFocusIdx : 0;
+                let q = activeQuizQuestions && activeQuizQuestions[qIdx];
+                let box = document.getElementById('q_box_' + qIdx);
+                if (!q || !box) return;
+
+                if (q.isTrueFalse) {
+                    let rows = Array.from(box.querySelectorAll('.tf-item-row')).filter(isVisibleEl);
+                    if (!rows.length) return;
+                    let curRow = focusedEl ? focusedEl.closest('.tf-item-row') : null;
+                    let rIdx = curRow ? rows.indexOf(curRow) : -1;
+                    let curCol = 0;
+                    if (focusedEl && curRow) {
+                        let btns = Array.from(curRow.querySelectorAll('.tf-square-btn'));
+                        curCol = Math.max(0, btns.indexOf(focusedEl));
+                    }
+                    if (dir === 'left' || dir === 'right') {
+                        if (rIdx < 0) rIdx = 0;
+                        let btns = Array.from(rows[rIdx].querySelectorAll('.tf-square-btn'));
+                        let nextCol = dir === 'right' ? Math.min(btns.length - 1, curCol + 1) : Math.max(0, curCol - 1);
+                        if (btns[nextCol]) setFocus(btns[nextCol]);
+                        return;
+                    }
+                    if (dir === 'down') {
+                        if (rIdx < rows.length - 1) {
+                            let btns = Array.from(rows[rIdx + 1].querySelectorAll('.tf-square-btn'));
+                            if (btns[curCol] || btns[0]) setFocus(btns[curCol] || btns[0]);
+                        } else if (qIdx < activeQuizQuestions.length - 1) {
+                            focusAndScrollQuizQuestion(qIdx + 1);
+                            focusQuizQuestionFirst(qIdx + 1);
+                        }
+                        return;
+                    }
+                    if (dir === 'up') {
+                        if (rIdx > 0) {
+                            let btns = Array.from(rows[rIdx - 1].querySelectorAll('.tf-square-btn'));
+                            if (btns[curCol] || btns[0]) setFocus(btns[curCol] || btns[0]);
+                        } else if (qIdx > 0) {
+                            focusAndScrollQuizQuestion(qIdx - 1);
+                            focusQuizQuestionFirst(qIdx - 1);
+                        }
+                        return;
+                    }
+                }
+
+                if (dir === 'left' || dir === 'right') {
+                    let nextQ = qIdx + (dir === 'right' ? 1 : -1);
+                    if (nextQ >= 0 && nextQ < activeQuizQuestions.length) {
+                        focusAndScrollQuizQuestion(nextQ);
+                        focusQuizQuestionFirst(nextQ);
+                    }
+                    return;
+                }
+
+                let targets = getQuizQuestionTargets(qIdx);
+                if (!targets.length) return;
+                let idx = targets.indexOf(focusedEl);
+                if (dir === 'down') {
+                    if (idx < 0) { setFocus(targets[0]); return; }
+                    if (idx < targets.length - 1) { setFocus(targets[idx + 1]); return; }
+                    if (!focusOneQuestionMode && qIdx < activeQuizQuestions.length - 1) {
+                        focusAndScrollQuizQuestion(qIdx + 1);
+                        focusQuizQuestionFirst(qIdx + 1);
+                    }
+                } else if (dir === 'up') {
+                    if (idx < 0) { setFocus(targets[targets.length - 1]); return; }
+                    if (idx > 0) { setFocus(targets[idx - 1]); return; }
+                    if (!focusOneQuestionMode && qIdx > 0) {
+                        focusAndScrollQuizQuestion(qIdx - 1);
+                        let prevT = getQuizQuestionTargets(qIdx - 1);
+                        if (prevT.length) setFocus(prevT[prevT.length - 1]);
+                    }
+                }
+            }
+
+            function handleDirection(dir) {
+                let layer = getActiveLayer();
+                if (layer.type === 'quiz') {
+                    handleQuizDirection(dir);
+                    return;
+                }
+                if (layer.type === 'flashcard' && (dir === 'left' || dir === 'right')) {
+                    if (dir === 'right' && typeof nextFlashcard === 'function') nextFlashcard();
+                    if (dir === 'left' && typeof prevFlashcard === 'function') prevFlashcard();
+                    vibrate(15, 0.2, 0.05);
+                    return;
+                }
+                if (focusedEl && (focusedEl.type === 'range' || focusedEl.type === 'number') && (dir === 'left' || dir === 'right')) {
+                    let step = parseFloat(focusedEl.step) || 1;
+                    let curV = parseFloat(focusedEl.value) || 0;
+                    let minV = focusedEl.min !== '' ? parseFloat(focusedEl.min) : -Infinity;
+                    let maxV = focusedEl.max !== '' ? parseFloat(focusedEl.max) : Infinity;
+                    let nv = Math.max(minV, Math.min(maxV, curV + (dir === 'right' ? step : -step)));
+                    focusedEl.value = String(nv);
+                    focusedEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    focusedEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    return;
+                }
+                let next = findNextFocusable2D(focusedEl, dir, layer.root);
+                if (next) setFocus(next);
+            }
+
+            function openSaKeypad(inp) {
+                if (!inp || inp.disabled) return;
+                saTargetInput = inp;
+                let kp = document.getElementById('gp-sa-keypad');
+                let prev = document.getElementById('gp-sa-preview-text');
+                if (prev) prev.textContent = inp.value || '';
+                if (kp) {
+                    kp.style.display = 'block';
+                    let firstKey = kp.querySelector('.gp-sa-key[data-gp-key="7"]');
+                    if (firstKey) setFocus(firstKey);
+                }
+            }
+
+            function closeSaKeypad(commitAndCheck) {
+                let kp = document.getElementById('gp-sa-keypad');
+                if (kp) kp.style.display = 'none';
+                let target = saTargetInput;
+                saTargetInput = null;
+                if (target) {
+                    setFocus(target);
+                    if (commitAndCheck) {
+                        let m = String(target.id || '').match(/^sa_(\d+)$/);
+                        if (m) {
+                            let qIdx = parseInt(m[1], 10);
+                            if (quizInstantMode && typeof checkInstantShortAnswer === 'function') {
+                                checkInstantShortAnswer(qIdx);
+                                let info = instantCheckedMap && instantCheckedMap[qIdx];
+                                if (info) vibrate(info.isFull ? 35 : 65, info.isFull ? 0.45 : 0.75, info.isFull ? 0.2 : 0.6);
+                            } else if (focusOneQuestionMode && document.getElementById('focus-auto-next-cb')?.checked) {
+                                stepFocusOneQuestion(1);
+                                focusQuizQuestionFirst(activeQuizFocusIdx);
+                            }
+                        }
+                    }
+                }
+            }
+
+            function applySaKey(k) {
+                if (!saTargetInput || saTargetInput.disabled) return;
+                if (k === 'BACK') saTargetInput.value = saTargetInput.value.slice(0, -1);
+                else if (k === 'CLEAR') saTargetInput.value = '';
+                else if (k === 'DONE') { closeSaKeypad(true); return; }
+                else saTargetInput.value += k;
+                saTargetInput.dispatchEvent(new Event('input', { bubbles: true }));
+                let prev = document.getElementById('gp-sa-preview-text');
+                if (prev) prev.textContent = saTargetInput.value;
+                vibrate(15, 0.2, 0.05);
+            }
+
+            function openConfirm(msg, onYes) {
+                confirmCb = typeof onYes === 'function' ? onYes : null;
+                let m = document.getElementById('gp-confirm-modal');
+                let msgEl = document.getElementById('gp-confirm-msg');
+                if (msgEl) msgEl.textContent = msg || 'Xác nhận thao tác?';
+                if (m) m.style.display = 'flex';
+                let cancelBtn = document.getElementById('gp-confirm-cancel-btn');
+                if (cancelBtn) setFocus(cancelBtn);
+            }
+
+            function closeConfirm(accepted) {
+                let m = document.getElementById('gp-confirm-modal');
+                if (m) m.style.display = 'none';
+                let cb = confirmCb;
+                confirmCb = null;
+                if (accepted && cb) cb();
+            }
+
+            function toggleHelp(force) {
+                let hp = document.getElementById('gp-help-popover');
+                if (!hp) return;
+                let willOpen = typeof force === 'boolean' ? force : (hp.style.display === 'none' || !hp.style.display);
+                hp.style.display = willOpen ? 'flex' : 'none';
+                let cb = document.getElementById('gp-haptic-toggle');
+                if (cb) cb.checked = hapticsEnabled;
+                if (willOpen) {
+                    let closeBtn = hp.querySelector('.btn');
+                    if (closeBtn) setFocus(closeBtn);
+                }
+            }
+
+            function closeHelp() { toggleHelp(false); }
+
+            function triggerInstantRumble(qIdx) {
+                if (!quizInstantMode || !instantCheckedMap || !instantCheckedMap[qIdx]) return;
+                let ok = !!instantCheckedMap[qIdx].isFull;
+                if (ok) vibrate(35, 0.45, 0.2);
+                else {
+                    vibrate(60, 0.75, 0.6);
+                    setTimeout(() => vibrate(60, 0.75, 0.6), 110);
+                }
+            }
+
+            function handlePressA() {
+                let layer = getActiveLayer();
+                if (layer.type === 'confirm' || layer.type === 'help' || layer.type === 'modal' || layer.type === 'popover') {
+                    if (!focusedEl || !layer.root.contains(focusedEl)) {
+                        let first = getCandidates(layer.root)[0];
+                        if (first) setFocus(first);
+                    }
+                    if (focusedEl) { focusedEl.click(); vibrate(20, 0.3, 0.1); }
+                    return;
+                }
+                if (layer.type === 'keypad') {
+                    if (focusedEl && focusedEl.dataset && focusedEl.dataset.gpKey) applySaKey(focusedEl.dataset.gpKey);
+                    return;
+                }
+                if (layer.type === 'flashcard') {
+                    if (typeof flipFlashcard === 'function') flipFlashcard();
+                    vibrate(20, 0.3, 0.1);
+                    return;
+                }
+                if (layer.type === 'manage') {
+                    if (!focusedEl || !layer.root.contains(focusedEl)) {
+                        let firstCard = layer.root.querySelector('.deck-card');
+                        if (firstCard && isVisibleEl(firstCard)) setFocus(firstCard);
+                    }
+                    if (focusedEl && focusedEl.classList.contains('deck-card')) {
+                        let sid = focusedEl.getAttribute('data-set-id');
+                        if (sid && typeof openSet === 'function') { openSet(sid); vibrate(22, 0.35, 0.12); }
+                        return;
+                    }
+                    if (focusedEl) { focusedEl.click(); vibrate(20, 0.3, 0.1); }
+                    return;
+                }
+                if (layer.type === 'quiz') {
+                    let qIdx = typeof activeQuizFocusIdx === 'number' ? activeQuizFocusIdx : 0;
+                    if (!focusedEl || !layer.root.contains(focusedEl)) focusQuizQuestionFirst(qIdx);
+                    if (!focusedEl) return;
+                    if (focusedEl.classList.contains('option-item')) {
+                        let rad = focusedEl.querySelector('input[type="radio"]');
+                        if (rad && !rad.disabled) {
+                            rad.checked = true;
+                            rad.dispatchEvent(new Event('change', { bubbles: true }));
+                            vibrate(20, 0.3, 0.1);
+                            triggerInstantRumble(qIdx);
+                        }
+                        return;
+                    }
+                    if (focusedEl.classList.contains('tf-square-btn')) {
+                        let rad = focusedEl.querySelector('input[type="radio"]');
+                        if (rad && !rad.disabled) {
+                            rad.checked = true;
+                            rad.dispatchEvent(new Event('change', { bubbles: true }));
+                            vibrate(20, 0.3, 0.1);
+                            triggerInstantRumble(qIdx);
+                            let row = focusedEl.closest('.tf-item-row');
+                            let box = document.getElementById('q_box_' + qIdx);
+                            if (row && box) {
+                                let rows = Array.from(box.querySelectorAll('.tf-item-row')).filter(isVisibleEl);
+                                let ri = rows.indexOf(row);
+                                if (ri >= 0 && ri < rows.length - 1) {
+                                    let nextBtn = rows[ri + 1].querySelector('.tf-square-btn');
+                                    if (nextBtn) setFocus(nextBtn);
+                                }
+                            }
+                        }
+                        return;
+                    }
+                    if (focusedEl.classList.contains('sa-input')) {
+                        openSaKeypad(focusedEl);
+                        vibrate(18, 0.25, 0.08);
+                        return;
+                    }
+                    focusedEl.click();
+                    vibrate(20, 0.3, 0.1);
+                    return;
+                }
+                if (focusedEl) { focusedEl.click(); vibrate(20, 0.3, 0.1); }
+            }
+
+            function handlePressB() {
+                let layer = getActiveLayer();
+                if (layer.type === 'confirm') { closeConfirm(false); return; }
+                if (layer.type === 'help') { closeHelp(); return; }
+                if (layer.type === 'keypad') { closeSaKeypad(false); return; }
+                if (layer.type === 'modal') {
+                    if (layer.id === 'smart-submit-modal' && typeof closeSmartSubmitModal === 'function') closeSmartSubmitModal();
+                    else if (layer.id === 'mixed-quiz-modal' && typeof closeMixedQuizConfigModal === 'function') closeMixedQuizConfigModal();
+                    else if (layer.id === 'leaderboard-modal' && typeof closeLeaderboardModal === 'function') closeLeaderboardModal();
+                    else if (layer.id === 'app-update-modal' && typeof closeAppUpdateModal === 'function') closeAppUpdateModal(true);
+                    else if (layer.id === 'auth-modal' && typeof closeAuthModal === 'function') closeAuthModal();
+                    else layer.root.style.display = 'none';
+                    return;
+                }
+                if (layer.type === 'popover') { layer.root.classList.remove('is-open'); return; }
+                if (layer.type === 'passage-sheet') { if (typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet(false); return; }
+                if (layer.type === 'quiz') {
+                    if (document.body.classList.contains('mobile-nav-open') || document.body.classList.contains('mobile-marker-open')) {
+                        if (typeof closeMobileQuizPanels === 'function') closeMobileQuizPanels(false);
+                        return;
+                    }
+                    if (document.body.classList.contains('focus-mode')) { toggleFocusMode(false); return; }
+                    if (typeof exitQuiz === 'function') exitQuiz();
+                    return;
+                }
+                if (layer.type === 'setup' || layer.type === 'flashcard' || layer.type === 'result') {
+                    if (typeof backToManager === 'function') backToManager();
+                }
+            }
+
+            function handlePressX() {
+                let layer = getActiveLayer();
+                if (layer.type === 'keypad') { applySaKey('BACK'); return; }
+                if (layer.type === 'quiz') {
+                    let bBtn = document.querySelector(`#q_box_${activeQuizFocusIdx} .bookmark-btn`);
+                    if (bBtn && typeof toggleBookmark === 'function') { toggleBookmark(bBtn, activeQuizFocusIdx); vibrate(18, 0.25, 0.1); }
+                    return;
+                }
+                if (layer.type === 'manage' && focusedEl && focusedEl.classList.contains('deck-card')) {
+                    let sid = focusedEl.getAttribute('data-set-id');
+                    let cb = focusedEl.querySelector('input[type="checkbox"]');
+                    if (sid && cb && typeof toggleDeckMultiSelect === 'function') {
+                        cb.checked = !cb.checked;
+                        toggleDeckMultiSelect(sid, cb.checked);
+                        vibrate(18, 0.25, 0.1);
+                    }
+                    return;
+                }
+                if (layer.type === 'flashcard' && typeof toggleFcMastered === 'function') {
+                    toggleFcMastered(); vibrate(18, 0.25, 0.1);
+                }
+            }
+
+            function handlePressY() {
+                let layer = getActiveLayer();
+                if (layer.type === 'keypad') { applySaKey('CLEAR'); return; }
+                if (layer.type === 'quiz' && typeof jumpToNextUnanswered === 'function') {
+                    jumpToNextUnanswered();
+                    focusQuizQuestionFirst(activeQuizFocusIdx);
+                    vibrate(18, 0.25, 0.1);
+                    return;
+                }
+                if (layer.type === 'manage' && focusedEl && focusedEl.classList.contains('deck-card')) {
+                    let sid = focusedEl.getAttribute('data-set-id');
+                    if (sid && typeof startFlashcardMode === 'function') { startFlashcardMode(sid); vibrate(20, 0.3, 0.1); }
+                    return;
+                }
+                if (layer.type === 'setup' && typeof startFlashcardMode === 'function') { startFlashcardMode(currentActiveSetId); return; }
+                if (layer.type === 'flashcard' && typeof shuffleFlashcards === 'function') { shuffleFlashcards(); vibrate(20, 0.3, 0.1); return; }
+                if (layer.type === 'result') {
+                    let rb = document.getElementById('retry-incorrect-btn');
+                    if (rb && rb.style.display !== 'none' && typeof startRetryIncorrect === 'function') startRetryIncorrect();
+                }
+            }
+
+            function cycleButtons(selector, delta) {
+                let btns = Array.from(document.querySelectorAll(selector)).filter(isVisibleEl);
+                if (btns.length <= 1) return;
+                let ci = btns.findIndex(b => b.classList.contains('active'));
+                let ni = ((ci < 0 ? 0 : ci) + delta + btns.length) % btns.length;
+                btns[ni].click();
+                vibrate(15, 0.2, 0.05);
+            }
+
+            function handleBumper(delta) {
+                let layer = getActiveLayer();
+                if (layer.type === 'quiz') {
+                    let nextQ = Math.max(0, Math.min((activeQuizQuestions ? activeQuizQuestions.length : 1) - 1, activeQuizFocusIdx + delta));
+                    focusAndScrollQuizQuestion(nextQ);
+                    focusQuizQuestionFirst(nextQ);
+                    vibrate(15, 0.2, 0.05);
+                } else if (layer.type === 'manage') {
+                    cycleButtons('#deck-filter-bar .deck-filter-chip', delta);
+                } else if (layer.type === 'flashcard') {
+                    if (delta > 0 && typeof nextFlashcard === 'function') nextFlashcard();
+                    if (delta < 0 && typeof prevFlashcard === 'function') prevFlashcard();
+                    vibrate(15, 0.2, 0.05);
+                } else if (layer.type === 'result') {
+                    cycleButtons('#review-filter-bar .review-filter-btn', delta);
+                }
+            }
+
+            function handleTrigger(delta) {
+                let layer = getActiveLayer();
+                if (layer.type === 'quiz' && typeof stepQuizSectionTab === 'function') {
+                    if (stepQuizSectionTab(delta, true)) {
+                        focusQuizQuestionFirst(activeQuizFocusIdx);
+                        vibrate(18, 0.25, 0.08);
+                    }
+                } else if (layer.type === 'manage') {
+                    cycleButtons('#deck-term-bar .deck-filter-chip', delta);
+                } else if (layer.type === 'flashcard') {
+                    cycleButtons('#fc-section-bar .fc-sec-pill', delta);
+                }
+            }
+
+            function handleMenuPress() {
+                let layer = getActiveLayer();
+                if (layer.type === 'keypad') { closeSaKeypad(true); return; }
+                if (layer.type === 'quiz' && typeof requestSubmitQuiz === 'function') {
+                    requestSubmitQuiz();
+                    let sm = document.getElementById('smart-submit-modal');
+                    if (sm && sm.style.display !== 'none') {
+                        let subBtn = sm.querySelector('.btn-pass') || sm.querySelector('.btn');
+                        if (subBtn) setFocus(subBtn);
+                    }
+                    return;
+                }
+                if (layer.type === 'manage') {
+                    if (typeof selectedMixedSetIds !== 'undefined' && selectedMixedSetIds.size >= 2 && typeof openMixedQuizConfigModal === 'function') {
+                        openMixedQuizConfigModal();
+                    } else {
+                        let rb = document.querySelector('#resume-banner button');
+                        if (rb && isVisibleEl(rb)) rb.click();
+                    }
+                    return;
+                }
+                if (layer.type === 'setup' && typeof startQuiz === 'function') { startQuiz(); return; }
+                if (layer.type === 'result' && typeof restartCurrentQuiz === 'function') { restartCurrentQuiz(); }
+            }
+
+            function handleRightStickScroll(axY, dt) {
+                if (Math.abs(axY) < 0.22) return;
+                let mag = (Math.abs(axY) - 0.22) / 0.78;
+                let speed = Math.sign(axY) * Math.pow(mag, 1.8) * 18 * (Math.min(dt, 50) / 16.67);
+                let layer = getActiveLayer();
+                if (layer.type === 'quiz') {
+                    let qScreen = document.getElementById('quiz-screen');
+                    if (qScreen && qScreen.classList.contains('split-view-active')) {
+                        let box = document.getElementById('q_box_' + activeQuizFocusIdx);
+                        let grp = box ? box.closest('.quiz-section-group') : null;
+                        let target = grp ? grp.querySelector(rsScrollPassage ? '.passage-body' : '.quiz-sec-questions-col') : null;
+                        if (target && target.scrollHeight > target.clientHeight + 4) { target.scrollTop += speed; return; }
+                    }
+                } else if (layer.type === 'flashcard') {
+                    let card = document.getElementById('fc-card');
+                    let face = card && card.classList.contains('flipped') ? document.getElementById('fc-back-content') : document.getElementById('fc-front-title');
+                    let sc = face ? (face.querySelector('div[style*="overflow-y"]') || face) : null;
+                    if (sc && sc.scrollHeight > sc.clientHeight + 4) { sc.scrollTop += speed; return; }
+                } else if (layer.type === 'modal' || layer.type === 'passage-sheet') {
+                    let sc = layer.root.querySelector('.lb-list-container, #mobile-passage-sheet-body, .mixed-modal-box') || layer.root;
+                    if (sc && sc.scrollHeight > sc.clientHeight + 4) { sc.scrollTop += speed; return; }
+                }
+                window.scrollBy(0, speed);
+            }
+
+            function tickOnce(now) {
+                let ts = typeof now === 'number' ? now : performance.now();
+                let dt = lastTs ? Math.max(1, ts - lastTs) : 16.67;
+                lastTs = ts;
+                let pad = getActivePad();
+                if (!pad) {
+                    if (connected) onDisconnected();
+                    return;
+                }
+                let btns = pad.buttons || [];
+                let axes = pad.axes || [];
+                let anyInput = false;
+                for (let i = 0; i < Math.min(btns.length, 17); i++) {
+                    if (btns[i] && (btns[i].pressed || btns[i].value > 0.5)) { anyInput = true; break; }
+                }
+                if (!anyInput && axes.length >= 2 && Math.hypot(axes[0] || 0, axes[1] || 0) >= 0.32) anyInput = true;
+                if (!anyInput && axes.length >= 4 && Math.abs(axes[3] || 0) >= 0.22) anyInput = true;
+                if (anyInput) activateNavMode();
+
+                let ax0 = axes[0] || 0, ax1 = axes[1] || 0;
+                let mag = Math.hypot(ax0, ax1);
+                if (mag < 0.20) stickDir = null;
+                else if (mag >= 0.32) {
+                    if (Math.abs(ax0) > Math.abs(ax1) * 1.25) stickDir = ax0 > 0 ? 'right' : 'left';
+                    else if (Math.abs(ax1) > Math.abs(ax0) * 1.25) stickDir = ax1 > 0 ? 'down' : 'up';
+                }
+
+                let curDirs = {
+                    up: !!(btns[12] && btns[12].pressed) || stickDir === 'up',
+                    down: !!(btns[13] && btns[13].pressed) || stickDir === 'down',
+                    left: !!(btns[14] && btns[14].pressed) || stickDir === 'left',
+                    right: !!(btns[15] && btns[15].pressed) || stickDir === 'right'
+                };
+                ['up', 'down', 'left', 'right'].forEach(d => {
+                    let st = dirState[d];
+                    if (curDirs[d]) {
+                        if (!st.active) {
+                            st.active = true; st.count = 0; st.nextAt = ts + 300;
+                            handleDirection(d);
+                        } else if (ts >= st.nextAt) {
+                            st.count++;
+                            st.nextAt = ts + (st.count >= 8 ? 75 : 110);
+                            handleDirection(d);
+                        }
+                    } else {
+                        st.active = false; st.count = 0;
+                    }
+                });
+
+                let ltVal = btns[6] ? (btns[6].value || (btns[6].pressed ? 1 : 0)) : 0;
+                let rtVal = btns[7] ? (btns[7].value || (btns[7].pressed ? 1 : 0)) : 0;
+                if (!trigState.lt && ltVal >= 0.55) { trigState.lt = true; handleTrigger(-1); }
+                else if (trigState.lt && ltVal < 0.35) trigState.lt = false;
+                if (!trigState.rt && rtVal >= 0.55) { trigState.rt = true; handleTrigger(1); }
+                else if (trigState.rt && rtVal < 0.35) trigState.rt = false;
+
+                let isDown = i => !!(btns[i] && btns[i].pressed);
+                if (isDown(0) && !prevBtns[0]) handlePressA();
+                if (isDown(1) && !prevBtns[1]) handlePressB();
+                if (isDown(2) && !prevBtns[2]) handlePressX();
+                if (isDown(3) && !prevBtns[3]) handlePressY();
+                if (isDown(4) && !prevBtns[4]) handleBumper(-1);
+                if (isDown(5) && !prevBtns[5]) handleBumper(1);
+                if (isDown(9) && !prevBtns[9]) handleMenuPress();
+                if (isDown(10) && !prevBtns[10]) {
+                    if (getActiveLayer().type === 'quiz' && typeof toggleFocusOneQuestionMode === 'function') toggleFocusOneQuestionMode();
+                }
+                if (isDown(11) && !prevBtns[11]) {
+                    if (getActiveLayer().type === 'quiz') {
+                        if (window.innerWidth < 900 && typeof toggleMobilePassageSheet === 'function') toggleMobilePassageSheet();
+                        else {
+                            let sb = document.getElementById('split-view-toggle-btn');
+                            let qs = document.getElementById('quiz-screen');
+                            if (qs && qs.classList.contains('split-view-active')) {
+                                rsScrollPassage = !rsScrollPassage;
+                                showToast(rsScrollPassage ? 'Cần phải: Cuộn Đoạn văn' : 'Cần phải: Cuộn Câu hỏi');
+                            } else if (sb && isVisibleEl(sb) && typeof toggleQuizSplitView === 'function') {
+                                toggleQuizSplitView();
+                            }
+                        }
+                    }
+                }
+                if (isDown(8)) {
+                    if (!prevBtns[8]) { viewDownAt = ts; viewLongFired = false; }
+                    else if (!viewLongFired && ts - viewDownAt >= 450) { viewLongFired = true; toggleHelp(); }
+                } else if (prevBtns[8] && !viewLongFired) {
+                    if (getActiveLayer().type === 'quiz' && typeof toggleFocusMode === 'function') toggleFocusMode();
+                    else toggleHelp();
+                }
+
+                for (let i = 0; i < 17; i++) prevBtns[i] = isDown(i);
+
+                if (axes.length >= 4) handleRightStickScroll(axes[3] || 0, dt);
+            }
+
+            function loop(ts) {
+                if (!running) return;
+                tickOnce(ts);
+                if (running) rafId = requestAnimationFrame(loop);
+            }
+
+            function startLoop() {
+                if (running || document.hidden) return;
+                running = true;
+                lastTs = 0;
+                rafId = requestAnimationFrame(loop);
+            }
+
+            function stopLoop() {
+                running = false;
+                if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+            }
+
+            function onConnected() {
+                connected = true;
+                document.body.classList.add('gp-connected');
+                startLoop();
+            }
+
+            function onDisconnected() {
+                if (getActivePad()) return;
+                connected = false;
+                document.body.classList.remove('gp-connected');
+                deactivateNavMode();
+                stopLoop();
+            }
+
+            window.addEventListener('gamepadconnected', () => {
+                onConnected();
+                if (typeof showToast === 'function') showToast('Đã kết nối tay cầm Xbox! Bấm giữ nút View (⧉) để xem sơ đồ nút.');
+            });
+            window.addEventListener('gamepaddisconnected', onDisconnected);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) stopLoop();
+                else if (connected && getActivePad()) startLoop();
+            });
+            document.addEventListener('mousemove', e => {
+                if (Math.hypot(e.clientX - lastMouseX, e.clientY - lastMouseY) > 6) {
+                    lastMouseX = e.clientX; lastMouseY = e.clientY;
+                    deactivateNavMode();
+                }
+            }, { passive: true });
+            document.addEventListener('mousedown', deactivateNavMode, { passive: true });
+            document.addEventListener('touchstart', deactivateNavMode, { passive: true });
+
+            document.addEventListener('click', e => {
+                let kBtn = e.target && e.target.closest ? e.target.closest('#gp-sa-keypad .gp-sa-key[data-gp-key]') : null;
+                if (kBtn) applySaKey(kBtn.dataset.gpKey);
+            });
+
+            if (getActivePad()) onConnected();
+
+            window.XboxGamepad = {
+                isRunning: () => running,
+                isConnected: () => connected,
+                isActive: () => connected && navActive,
+                getFocusedEl: () => focusedEl,
+                setFocus,
+                toggleHelp, closeHelp, openConfirm, closeConfirm, openSaKeypad, closeSaKeypad, tickOnce,
+                getHapticsEnabled: () => hapticsEnabled,
+                setHapticsEnabled: (v) => {
+                    hapticsEnabled = !!v;
+                    try { localStorage.setItem('azota_gp_haptics', hapticsEnabled ? '1' : '0'); } catch(e) {}
+                }
+            };
+        })();
+
 </script>
     <!-- GOOGLE TRANSLATE + BÚT NHỚ: POPUP NHANH KHI BÔI ĐEN -->
     <div id="translate-quick-popover" class="translate-quick-popover">
@@ -13146,6 +13994,78 @@ function hexToRgba(hex, alpha) {
         </div>
     </div>
 
+
+    <!-- XBOX GAMEPAD: HỘP XÁC NHẬN DOM KHÔNG TREO LUỒNG -->
+    <div id="gp-confirm-modal" class="custom-auth-modal-overlay" style="display:none; z-index:10000002;" onclick="if(event.target===this && window.XboxGamepad) window.XboxGamepad.closeConfirm(false)">
+        <div class="mixed-modal-box" style="max-width:410px;">
+            <h3 style="margin:0 0 10px; font-size:1.08rem; font-weight:800;">Xác nhận thao tác</h3>
+            <div id="gp-confirm-msg" style="font-size:13.5px; line-height:1.55; margin-bottom:16px; color:var(--text-color);"></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" id="gp-confirm-cancel-btn" onclick="window.XboxGamepad && window.XboxGamepad.closeConfirm(false)">Hủy (B)</button>
+                <button type="button" class="btn btn-pass" id="gp-confirm-ok-btn" onclick="window.XboxGamepad && window.XboxGamepad.closeConfirm(true)">Đồng ý (A)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- XBOX GAMEPAD: BÀN PHÍM SỐ ẢO CHO CÂU TRẢ LỜI NGẮN -->
+    <div id="gp-sa-keypad" class="gp-sa-keypad" role="dialog" aria-label="Bàn phím số ảo Xbox">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px; font-weight:700; color:var(--text-muted);">
+            <span>Bàn phím số Xbox (<span class="gp-btn-glyph gp-g-x">X</span> xóa · <span class="gp-btn-glyph gp-g-s">☰</span> xong)</span>
+            <button type="button" class="pop-pen-mini-btn" onclick="window.XboxGamepad && window.XboxGamepad.closeSaKeypad(false)">Đóng (B)</button>
+        </div>
+        <div class="gp-sa-preview"><span id="gp-sa-preview-text"></span><span style="opacity:0.45; font-size:11px;">Trả lời ngắn</span></div>
+        <div class="gp-sa-grid">
+            <button type="button" class="gp-sa-key" data-gp-key="7">7</button>
+            <button type="button" class="gp-sa-key" data-gp-key="8">8</button>
+            <button type="button" class="gp-sa-key" data-gp-key="9">9</button>
+            <button type="button" class="gp-sa-key is-warn" data-gp-key="BACK">⌫</button>
+            <button type="button" class="gp-sa-key" data-gp-key="4">4</button>
+            <button type="button" class="gp-sa-key" data-gp-key="5">5</button>
+            <button type="button" class="gp-sa-key" data-gp-key="6">6</button>
+            <button type="button" class="gp-sa-key" data-gp-key="-">-</button>
+            <button type="button" class="gp-sa-key" data-gp-key="1">1</button>
+            <button type="button" class="gp-sa-key" data-gp-key="2">2</button>
+            <button type="button" class="gp-sa-key" data-gp-key="3">3</button>
+            <button type="button" class="gp-sa-key" data-gp-key="/">/</button>
+            <button type="button" class="gp-sa-key" data-gp-key="0">0</button>
+            <button type="button" class="gp-sa-key" data-gp-key=",">,</button>
+            <button type="button" class="gp-sa-key" data-gp-key=".">.</button>
+            <button type="button" class="gp-sa-key is-ok" data-gp-key="DONE">✓</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+            <button type="button" class="gp-sa-key is-warn" style="flex:1; padding:7px; font-size:12.5px;" data-gp-key="CLEAR">Xóa hết (Y)</button>
+            <button type="button" class="gp-sa-key is-ok" style="flex:1.4; padding:7px; font-size:12.5px;" data-gp-key="DONE">Xác nhận / Kiểm tra</button>
+        </div>
+    </div>
+
+    <!-- XBOX GAMEPAD: HƯỚNG DẪN NÚT & CÀI ĐẶT RUNG -->
+    <div id="gp-help-popover" class="custom-auth-modal-overlay" style="display:none; z-index:10000001;" onclick="if(event.target===this && window.XboxGamepad) window.XboxGamepad.closeHelp()">
+        <div class="mixed-modal-box" style="max-width:560px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h3 style="margin:0; font-size:1.1rem; font-weight:800;">Điều khiển Tay cầm Xbox</h3>
+                <button type="button" class="pop-pen-mini-btn" onclick="window.XboxGamepad && window.XboxGamepad.closeHelp()">Đóng (B)</button>
+            </div>
+            <div class="gp-help-grid">
+                <div class="gp-help-row"><span>D-Pad / Cần trái</span><b>Di chuyển 2D / Chọn đáp án</b></div>
+                <div class="gp-help-row"><span>Cần phải (RS)</span><b>Cuộn trang / Đoạn văn</b></div>
+                <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-a">A</span> Đồng ý</span><b>Chọn đáp án / Lật thẻ / Mở</b></div>
+                <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-b">B</span> Quay lại</span><b>Đóng khay / Thoát an toàn</b></div>
+                <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-x">X</span> Đánh dấu</span><b>Gắn sao / Chọn trộn / Đã thuộc</b></div>
+                <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-y">Y</span> Nhanh</span><b>Câu chưa làm / Flashcard / Trộn</b></div>
+                <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">LB/RB</span></span><b>Câu trước / tiếp · Đổi môn</b></div>
+                <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">LT/RT</span></span><b>Phần trước / tiếp · Đổi kỳ</b></div>
+                <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">L3</span> / <span class="gp-btn-glyph gp-g-s">R3</span></span><b>Từng câu / Chia đôi-Đoạn văn</b></div>
+                <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">☰</span> / <span class="gp-btn-glyph gp-g-s">⧉</span></span><b>Nộp bài / Tập trung (giữ: HD)</b></div>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; margin-bottom:12px;">
+                <input type="checkbox" id="gp-haptic-toggle" checked onchange="window.XboxGamepad && window.XboxGamepad.setHapticsEnabled(this.checked)">
+                <span>Bật rung phản hồi (Dual-Rumble) khi chọn đáp án & chấm tức thì</span>
+            </label>
+            <div style="display:flex; justify-content:flex-end;">
+                <button type="button" class="btn" onclick="window.XboxGamepad && window.XboxGamepad.closeHelp()">Đã hiểu</button>
+            </div>
+        </div>
+    </div>
 
     <noscript><div class="statcounter"><a title="Web Analytics"
     href="https://statcounter.com/" target="_blank"><img class="statcounter"
