@@ -3193,26 +3193,74 @@
             border-radius: 50%; background: var(--accent-color); pointer-events: none;
         }
         .gp-sa-keypad {
-            position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
-            width: min(360px, calc(100vw - 24px)); z-index: 10000000;
+            position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+            width: min(410px, calc(100vw - 20px)); z-index: 10000000;
             background: var(--card-bg); border: 1.5px solid var(--accent-color);
-            border-radius: 18px; padding: 14px; box-shadow: 0 18px 48px rgba(0,0,0,0.28);
-            display: none;
+            border-radius: 18px; padding: 12px 14px; box-shadow: 0 20px 52px rgba(0,0,0,0.32);
+            display: none; transition: width 0.16s ease;
         }
+        .gp-sa-keypad.is-qwerty { width: min(560px, calc(100vw - 20px)); }
+        .gp-sa-head {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--text-muted); flex-wrap: wrap;
+        }
+        .gp-sa-tabs { display: inline-flex; gap: 4px; background: rgba(148,163,184,0.14); padding: 3px; border-radius: 10px; }
+        .gp-sa-tab {
+            padding: 4px 10px; border-radius: 7px; border: none; background: transparent;
+            color: var(--text-muted); font-size: 12px; font-weight: 800; cursor: pointer;
+        }
+        .gp-sa-tab.is-active { background: var(--accent-color); color: #fff; box-shadow: 0 2px 6px rgba(37,99,235,0.28); }
         .gp-sa-preview {
             background: rgba(148,163,184,0.12); border: 1px solid var(--panel-border);
             border-radius: 10px; padding: 8px 12px; font-size: 16px; font-weight: 800;
-            min-height: 38px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+            min-height: 40px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
             color: var(--text-color); word-break: break-all;
         }
-        .gp-sa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-        .gp-sa-key {
-            padding: 10px 6px; border-radius: 10px; border: 1px solid var(--panel-border);
-            background: var(--panel-bg); color: var(--text-color); font-size: 15px; font-weight: 800;
-            cursor: pointer; text-align: center; transition: transform 0.1s ease;
+        .gp-sa-caret {
+            display: inline-block; width: 2px; height: 1.05em; margin-left: 2px;
+            background: var(--accent-color); vertical-align: -2px;
+            animation: gpCaretBlink 0.9s steps(1) infinite;
         }
+        @keyframes gpCaretBlink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+        .gp-sa-pane { display: none; }
+        .gp-sa-pane.is-active { display: block; }
+        .gp-sa-grid-num { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .gp-sa-grid-abc { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+        .gp-sa-key {
+            padding: 10px 4px; border-radius: 10px; border: 1px solid var(--panel-border);
+            background: var(--panel-bg); color: var(--text-color); font-size: 15px; font-weight: 800;
+            cursor: pointer; text-align: center; transition: transform 0.08s ease, background 0.1s ease;
+            user-select: none; min-height: 40px;
+        }
+        .gp-sa-grid-abc .gp-sa-key { padding: 9px 2px; font-size: 14px; min-height: 38px; }
+        .gp-sa-key:active { transform: scale(0.95); }
         .gp-sa-key.is-ok { background: #10b981; color: #fff; border-color: #10b981; }
         .gp-sa-key.is-warn { color: #ef4444; border-color: rgba(239,68,68,0.4); }
+        .gp-sa-key.is-fn { background: rgba(37,99,235,0.1); color: var(--accent-color); border-color: rgba(37,99,235,0.3); font-size: 13px; }
+        .gp-sa-key.is-fn.is-shift-on { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+        .gp-sa-key.is-alpha-quick { background: rgba(148,163,184,0.12); font-size: 14.5px; }
+        .gp-sa-key.span-2 { grid-column: span 2; }
+        .gp-sa-key.span-4 { grid-column: span 4; }
+        .sa-kbd-trigger-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            padding: 8px 11px; border-radius: 10px; border: 1px solid var(--panel-border);
+            background: var(--panel-bg); color: var(--text-color); font-size: 13px; font-weight: 700;
+            cursor: pointer; flex-shrink: 0; transition: border-color 0.15s ease, transform 0.1s ease;
+        }
+        .sa-kbd-trigger-btn:hover { border-color: var(--accent-color); }
+        body.gp-connected .tf-header-row .tf-header-col:nth-child(2)::after {
+            content: ' (A)'; color: #10b981; font-size: 0.85em; font-weight: 900;
+        }
+        body.gp-connected .tf-header-row .tf-header-col:nth-child(3)::after {
+            content: ' (B)'; color: #ef4444; font-size: 0.85em; font-weight: 900;
+        }
+        body.gp-connected.gp-style-ps .tf-header-row .tf-header-col:nth-child(2)::after { content: ' (✕)'; }
+        body.gp-connected.gp-style-ps .tf-header-row .tf-header-col:nth-child(3)::after { content: ' (○)'; }
+        .tf-item-row.gp-focus {
+            border-color: var(--accent-color) !important;
+            box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.35) !important;
+            background: rgba(37, 99, 235, 0.06);
+        }
         .gp-help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 10px 0 14px; font-size: 12.5px; }
         .gp-help-row {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -9294,6 +9342,7 @@ function hexToRgba(hex, alpha) {
             if(!activeQuizQuestions || !activeQuizQuestions.length) return;
             let nextIdx = Math.max(0, Math.min(activeQuizQuestions.length - 1, activeQuizFocusIdx + delta));
             focusAndScrollQuizQuestion(nextIdx);
+            if(window.XboxGamepad && window.XboxGamepad.isActive()) window.XboxGamepad.focusQuestion(nextIdx);
         }
         function toggleDesktopSidebar(forceCollapse) {
             let scr = document.getElementById('quiz-screen');
@@ -9842,13 +9891,17 @@ function hexToRgba(hex, alpha) {
                                 <label class="sa-label" for="sa_${qIndex}">Câu trả lời của bạn:</label>
                                 <div class="sa-check-row">
                                     <input type="text" class="sa-input" id="sa_${qIndex}" name="sa_${qIndex}" placeholder="Nhập đáp án rồi nhấn Kiểm tra..." autocomplete="off" autocapitalize="off" spellcheck="false" oninput="saveDraftAndCheckProgress(${qIndex})" onkeydown="if(event.key==='Enter'){event.preventDefault();checkInstantShortAnswer(${qIndex});}">
+                                    <button type="button" class="sa-kbd-trigger-btn" title="Mở bàn phím ảo" onclick="window.XboxGamepad && window.XboxGamepad.openSaKeypad(document.getElementById('sa_${qIndex}'))">⌨️</button>
                                     <button type="button" class="btn btn-pass sa-check-btn" id="sa_check_btn_${qIndex}" onclick="checkInstantShortAnswer(${qIndex})">Kiểm tra</button>
                                 </div>
                             </div>`;
                         } else {
                             html += `<div class="sa-wrap">
                                 <label class="sa-label" for="sa_${qIndex}">Câu trả lời của bạn:</label>
-                                <input type="text" class="sa-input" id="sa_${qIndex}" name="sa_${qIndex}" placeholder="Nhập đáp án (số hoặc biểu thức)..." autocomplete="off" autocapitalize="off" spellcheck="false" oninput="saveDraftAndCheckProgress(${qIndex})" onkeydown="if(event.key==='Enter'){event.preventDefault();if(focusOneQuestionMode&&document.getElementById('focus-auto-next-cb')?.checked)stepFocusOneQuestion(1);}">
+                                <div class="sa-check-row">
+                                    <input type="text" class="sa-input" id="sa_${qIndex}" name="sa_${qIndex}" placeholder="Nhập đáp án (số hoặc biểu thức)..." autocomplete="off" autocapitalize="off" spellcheck="false" oninput="saveDraftAndCheckProgress(${qIndex})" onkeydown="if(event.key==='Enter'){event.preventDefault();if(focusOneQuestionMode&&document.getElementById('focus-auto-next-cb')?.checked)stepFocusOneQuestion(1);}">
+                                    <button type="button" class="sa-kbd-trigger-btn" title="Mở bàn phím ảo" onclick="window.XboxGamepad && window.XboxGamepad.openSaKeypad(document.getElementById('sa_${qIndex}'))">⌨️</button>
+                                </div>
                             </div>`;
                         }
                     } else if(q.isTrueFalse) {
@@ -13362,6 +13415,7 @@ function hexToRgba(hex, alpha) {
             let focusedEl = null;
             let rsScrollPassage = true;
             let saTargetInput = null;
+            let saLayout = 'num', saShift = false;
             let confirmCb = null;
             let lastMouseX = 0, lastMouseY = 0;
             let jumpToastTimer = null;
@@ -13398,9 +13452,9 @@ function hexToRgba(hex, alpha) {
                 let cc = document.getElementById('gp-confirm-cancel-btn'); if (cc) cc.textContent = `Hủy (${gl.b})`;
                 let co = document.getElementById('gp-confirm-ok-btn'); if (co) co.textContent = `Đồng ý (${gl.a})`;
                 let kpTitle = document.getElementById('gp-sa-keypad-title');
-                if (kpTitle) kpTitle.innerHTML = `Bàn phím số ${gl.label} (<span class="gp-btn-glyph gp-g-x">${gl.x}</span> xóa · <span class="gp-btn-glyph gp-g-s">${gl.menu}</span> xong)`;
+                if (kpTitle) kpTitle.innerHTML = `<span class="gp-btn-glyph gp-g-s">${gl.lb}/${gl.rb}</span> đổi · <span class="gp-btn-glyph gp-g-x">${gl.x}</span> xóa · <span class="gp-btn-glyph gp-g-y">${gl.y}</span> cách · <span class="gp-btn-glyph gp-g-s">${gl.menu}</span> xong`;
                 let kpClose = document.getElementById('gp-sa-keypad-close'); if (kpClose) kpClose.textContent = `Đóng (${gl.b})`;
-                let kpClear = document.getElementById('gp-sa-keypad-clear'); if (kpClear) kpClear.textContent = `Xóa hết (${gl.y})`;
+                let kpClear = document.getElementById('gp-sa-keypad-clear'); if (kpClear) kpClear.textContent = 'Xóa hết';
                 let hpTitle = document.getElementById('gp-help-title'); if (hpTitle) hpTitle.textContent = `Điều khiển & Hiệu chỉnh Tay cầm ${gl.label}`;
                 let hpClose = document.getElementById('gp-help-close-btn'); if (hpClose) hpClose.textContent = `Đóng (${gl.b})`;
                 let hpGrid = document.getElementById('gp-help-grid');
@@ -13409,6 +13463,8 @@ function hexToRgba(hex, alpha) {
                         <div class="gp-help-row"><span>D-Pad / Cần trái</span><b>Di chuyển 2D / Chọn đáp án</b></div>
                         <div class="gp-help-row"><span>Cần phải (RS)</span><b>Cuộn trang / Đoạn văn</b></div>
                         <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-a">${gl.a}</span> / <span class="gp-btn-glyph gp-g-b">${gl.b}</span></span><b>Đồng ý / Quay lại an toàn</b></div>
+                        <div class="gp-help-row"><span>Đúng-Sai: <span class="gp-btn-glyph gp-g-a">${gl.a}</span> / <span class="gp-btn-glyph gp-g-b">${gl.b}</span></span><b>Đúng / Sai (giữ ${gl.b} để thoát)</b></div>
+                        <div class="gp-help-row"><span>Trả lời ngắn</span><b>Tự mở bàn phím ảo 123 / ABC</b></div>
                         <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-x">${gl.x}</span> / <span class="gp-btn-glyph gp-g-y">${gl.y}</span></span><b>Gắn sao / Câu chưa làm</b></div>
                         <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">${gl.lb}/${gl.rb}</span> (giữ: ±5)</span><b>Câu trước / tiếp · Đổi môn</b></div>
                         <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">${gl.lt}/${gl.rt}</span></span><b>Phần trước / tiếp · Đổi kỳ</b></div>
@@ -13513,6 +13569,39 @@ function hexToRgba(hex, alpha) {
                 if (layer.type !== 'quiz') return false;
                 let q = activeQuizQuestions && activeQuizQuestions[activeQuizFocusIdx];
                 return !!(q && !q.isTrueFalse && !q.isShortAnswer && Array.isArray(q.options) && q.options.length === 4);
+            }
+
+            function isTfQuizContext() {
+                if (navGridMode || mouseMode) return false;
+                let layer = getActiveLayer();
+                if (layer.type !== 'quiz') return false;
+                if (document.body.classList.contains('mobile-nav-open') || document.body.classList.contains('mobile-marker-open')) return false;
+                let q = activeQuizQuestions && activeQuizQuestions[activeQuizFocusIdx];
+                if (!q || !q.isTrueFalse) return false;
+                if (focusedEl && focusedEl.closest('#q_box_' + activeQuizFocusIdx) && !focusedEl.classList.contains('tf-item-row') && !focusedEl.closest('.tf-item-row')) return false;
+                return true;
+            }
+
+            function selectTfAnswer(isTrue) {
+                let qIdx = typeof activeQuizFocusIdx === 'number' ? activeQuizFocusIdx : 0;
+                let box = document.getElementById('q_box_' + qIdx);
+                if (!box) return;
+                let rows = Array.from(box.querySelectorAll('.tf-item-row')).filter(isVisibleEl);
+                if (!rows.length) return;
+                let curRow = (focusedEl && focusedEl.closest) ? focusedEl.closest('.tf-item-row') : null;
+                if (!curRow || !rows.includes(curRow)) {
+                    curRow = rows.find(r => !r.querySelector('input[type="radio"]:checked')) || rows[0];
+                }
+                let rad = curRow.querySelector(`input[type="radio"][value="${isTrue ? 'true' : 'false'}"]`);
+                if (rad && !rad.disabled) {
+                    rad.checked = true;
+                    rad.dispatchEvent(new Event('change', { bubbles: true }));
+                    vibrate(18, 0.3, 0.1);
+                    triggerInstantRumble(qIdx);
+                    let ri = rows.indexOf(curRow);
+                    if (ri >= 0 && ri < rows.length - 1) setFocus(rows[ri + 1]);
+                    else setFocus(curRow);
+                }
             }
 
             function selectAbxyOption(btnIdx) {
@@ -13638,7 +13727,7 @@ function hexToRgba(hex, alpha) {
                 }
                 let layer = getActiveLayer();
                 if (layer.type === 'nav-grid') txt = `Lưới câu: D-Pad chọn · ${gl.lb}/${gl.rb} lọc · ${gl.a} nhảy tới câu · ${gl.b} đóng`;
-                else if (layer.type === 'keypad') txt = `Bàn phím số: D-Pad/${gl.a} nhập · ${gl.x} xóa · ${gl.y} xóa hết · ${gl.menu} xác nhận · ${gl.b} đóng`;
+                else if (layer.type === 'keypad') txt = `Bàn phím ${saLayout === 'abc' ? 'ABC' : '123'}: D-Pad/${gl.a} nhập · ${gl.lb}/${gl.rb} đổi 123/ABC · ${gl.x} xóa · ${gl.y} cách · ${gl.menu} xong · ${gl.b} đóng`;
                 else if (layer.type === 'confirm' || layer.type === 'modal' || layer.type === 'help') txt = `Hộp thoại: D-Pad di chuyển · ${gl.a} đồng ý · ${gl.b} đóng`;
                 else if (layer.type === 'flashcard') txt = `Flashcard: ${gl.a} Lật thẻ · ${gl.lb}/${gl.rb} Đổi thẻ · ${gl.x} Đã thuộc · ${gl.y} Trộn · ${gl.b} Trang chủ`;
                 else if (layer.type === 'setup') txt = `Cài đặt: D-Pad/${gl.a} tùy chỉnh · ${gl.menu} Bắt đầu thi · ${gl.y} Flashcard · ${gl.b} Quay lại`;
@@ -13647,8 +13736,8 @@ function hexToRgba(hex, alpha) {
                 else if (layer.type === 'quiz') {
                     let q = activeQuizQuestions && activeQuizQuestions[activeQuizFocusIdx];
                     if (isAbxyQuizContext()) txt = `MCQ Nhanh: ${gl.a}/${gl.b}/${gl.x}/${gl.y} = A/B/C/D · ↑ Sao · ↓ Chưa làm · ${gl.lb}/${gl.rb} Câu · ${gl.menu} Nộp`;
-                    else if (q && q.isTrueFalse) txt = `Đúng/Sai: ←/→ Đúng-Sai · ${gl.a} Chốt & xuống ý · ${gl.lb}/${gl.rb} Câu · ${gl.menu} Nộp`;
-                    else if (q && q.isShortAnswer) txt = `Trả lời ngắn: ${gl.a} Mở bàn phím số · ${gl.lb}/${gl.rb} Câu · ${gl.menu} Nộp`;
+                    else if (q && q.isTrueFalse) txt = `Đúng/Sai: ${gl.a} Đúng · ${gl.b} Sai · ↑/↓ Chọn ý · Giữ ${gl.b} Thoát · ${gl.lb}/${gl.rb} Câu · ${gl.menu} Nộp`;
+                    else if (q && q.isShortAnswer) txt = `Trả lời ngắn: ${gl.a} Mở bàn phím ảo · ${gl.lb}/${gl.rb} Câu · ${gl.menu} Nộp`;
                     else txt = `Thi: D-Pad Chọn · ${gl.a} Chốt · ${gl.x} Sao · ${gl.y} Chưa làm · ${gl.lb}/${gl.rb} Câu · Giữ ${gl.l3} Lưới`;
                 }
                 if (txt !== lastContextText) { lastContextText = txt; bar.textContent = txt; }
@@ -13791,15 +13880,18 @@ function hexToRgba(hex, alpha) {
                 return Array.from(box.querySelectorAll('label.option-item')).filter(isVisibleEl);
             }
 
-            function focusQuizQuestionFirst(qIdx) {
+            function focusQuizQuestionFirst(qIdx, opts) {
                 let targets = getQuizQuestionTargets(qIdx);
                 if (!targets.length) return;
                 let first = targets[0];
                 if (first.classList.contains('tf-item-row')) {
-                    let tBtn = first.querySelector('.tf-square-btn');
-                    if (tBtn) { setFocus(tBtn); return; }
+                    setFocus(first);
+                    return;
                 }
                 setFocus(first);
+                if (first.classList.contains('sa-input') && connected && navActive && !mouseMode && !navGridMode && !(opts && opts.skipAutoKeypad) && !first.disabled) {
+                    openSaKeypad(first);
+                }
             }
 
             function handleQuizDirection(dir) {
@@ -13811,35 +13903,29 @@ function hexToRgba(hex, alpha) {
                 if (q.isTrueFalse) {
                     let rows = Array.from(box.querySelectorAll('.tf-item-row')).filter(isVisibleEl);
                     if (!rows.length) return;
-                    let curRow = focusedEl ? focusedEl.closest('.tf-item-row') : null;
+                    let curRow = (focusedEl && focusedEl.closest) ? focusedEl.closest('.tf-item-row') : null;
                     let rIdx = curRow ? rows.indexOf(curRow) : -1;
-                    let curCol = 0;
-                    if (focusedEl && curRow) {
-                        let btns = Array.from(curRow.querySelectorAll('.tf-square-btn'));
-                        curCol = Math.max(0, btns.indexOf(focusedEl));
-                    }
                     if (dir === 'left' || dir === 'right') {
-                        if (rIdx < 0) rIdx = 0;
-                        let btns = Array.from(rows[rIdx].querySelectorAll('.tf-square-btn'));
-                        let nextCol = dir === 'right' ? Math.min(btns.length - 1, curCol + 1) : Math.max(0, curCol - 1);
-                        if (btns[nextCol]) setFocus(btns[nextCol]);
+                        let nextQ = qIdx + (dir === 'right' ? 1 : -1);
+                        if (nextQ >= 0 && nextQ < activeQuizQuestions.length) {
+                            focusAndScrollQuizQuestion(nextQ);
+                            focusQuizQuestionFirst(nextQ);
+                        }
                         return;
                     }
                     if (dir === 'down') {
-                        if (rIdx < rows.length - 1) {
-                            let btns = Array.from(rows[rIdx + 1].querySelectorAll('.tf-square-btn'));
-                            if (btns[curCol] || btns[0]) setFocus(btns[curCol] || btns[0]);
-                        } else if (qIdx < activeQuizQuestions.length - 1) {
+                        if (rIdx < 0) { setFocus(rows[0]); return; }
+                        if (rIdx < rows.length - 1) setFocus(rows[rIdx + 1]);
+                        else if (!focusOneQuestionMode && qIdx < activeQuizQuestions.length - 1) {
                             focusAndScrollQuizQuestion(qIdx + 1);
                             focusQuizQuestionFirst(qIdx + 1);
                         }
                         return;
                     }
                     if (dir === 'up') {
-                        if (rIdx > 0) {
-                            let btns = Array.from(rows[rIdx - 1].querySelectorAll('.tf-square-btn'));
-                            if (btns[curCol] || btns[0]) setFocus(btns[curCol] || btns[0]);
-                        } else if (qIdx > 0) {
+                        if (rIdx < 0) { setFocus(rows[rows.length - 1]); return; }
+                        if (rIdx > 0) setFocus(rows[rIdx - 1]);
+                        else if (!focusOneQuestionMode && qIdx > 0) {
                             focusAndScrollQuizQuestion(qIdx - 1);
                             focusQuizQuestionFirst(qIdx - 1);
                         }
@@ -13896,6 +13982,10 @@ function hexToRgba(hex, alpha) {
 
             function handleDirection(dir) {
                 let layer = getActiveLayer();
+                if (layer.type === 'keypad') {
+                    handleKeypadDirection(dir);
+                    return;
+                }
                 if (layer.type === 'quiz') {
                     handleQuizDirection(dir);
                     return;
@@ -13921,17 +14011,95 @@ function hexToRgba(hex, alpha) {
                 if (next) setFocus(next);
             }
 
+            function setSaShift(on) {
+                saShift = !!on;
+                let pane = document.getElementById('gp-sa-pane-abc');
+                if (pane) {
+                    pane.querySelectorAll('.gp-sa-key[data-gp-alpha="1"]').forEach(btn => {
+                        let k = btn.dataset.gpKey || '';
+                        btn.textContent = saShift ? k.toUpperCase() : k.toLowerCase();
+                    });
+                }
+                let shBtn = document.getElementById('gp-sa-shift-btn');
+                if (shBtn) shBtn.classList.toggle('is-shift-on', saShift);
+            }
+
+            function setSaLayout(mode) {
+                saLayout = mode === 'abc' ? 'abc' : 'num';
+                let kp = document.getElementById('gp-sa-keypad');
+                let pNum = document.getElementById('gp-sa-pane-num');
+                let pAbc = document.getElementById('gp-sa-pane-abc');
+                let tNum = document.getElementById('gp-sa-tab-num');
+                let tAbc = document.getElementById('gp-sa-tab-abc');
+                if (kp) kp.classList.toggle('is-qwerty', saLayout === 'abc');
+                if (pNum) pNum.classList.toggle('is-active', saLayout === 'num');
+                if (pAbc) pAbc.classList.toggle('is-active', saLayout === 'abc');
+                if (tNum) tNum.classList.toggle('is-active', saLayout === 'num');
+                if (tAbc) tAbc.classList.toggle('is-active', saLayout === 'abc');
+                let activePane = saLayout === 'abc' ? pAbc : pNum;
+                if (activePane) {
+                    let defKey = activePane.querySelector(saLayout === 'abc' ? '.gp-sa-key[data-gp-key="q"]' : '.gp-sa-key[data-gp-key="7"]') || activePane.querySelector('.gp-sa-key');
+                    if (defKey) setFocus(defKey);
+                }
+                updateContextBar();
+            }
+
+            function handleKeypadDirection(dir) {
+                let pane = document.getElementById(saLayout === 'abc' ? 'gp-sa-pane-abc' : 'gp-sa-pane-num');
+                if (!pane) return;
+                let keys = Array.from(pane.querySelectorAll('.gp-sa-key')).filter(isVisibleEl);
+                if (!keys.length) return;
+                if (!focusedEl || !keys.includes(focusedEl)) { setFocus(keys[0]); return; }
+                let rows = [];
+                keys.forEach(k => {
+                    let r = k.getBoundingClientRect();
+                    let cy = r.top + r.height / 2, cx = r.left + r.width / 2;
+                    let row = rows.find(rw => Math.abs(rw.cy - cy) < 14);
+                    if (!row) { row = { cy, items: [] }; rows.push(row); }
+                    row.items.push({ el: k, cx });
+                });
+                rows.sort((a, b) => a.cy - b.cy);
+                rows.forEach(rw => rw.items.sort((a, b) => a.cx - b.cx));
+                let rIdx = -1, cIdx = -1;
+                for (let ri = 0; ri < rows.length; ri++) {
+                    let ci = rows[ri].items.findIndex(it => it.el === focusedEl);
+                    if (ci >= 0) { rIdx = ri; cIdx = ci; break; }
+                }
+                if (rIdx < 0) { setFocus(keys[0]); return; }
+                if (dir === 'left' || dir === 'right') {
+                    let items = rows[rIdx].items;
+                    let nextC = (cIdx + (dir === 'right' ? 1 : -1) + items.length) % items.length;
+                    setFocus(items[nextC].el);
+                } else {
+                    let nextR = (rIdx + (dir === 'down' ? 1 : -1) + rows.length) % rows.length;
+                    let curCx = rows[rIdx].items[cIdx].cx;
+                    let best = rows[nextR].items[0], bestDist = Infinity;
+                    rows[nextR].items.forEach(it => {
+                        let d = Math.abs(it.cx - curCx);
+                        if (d < bestDist) { bestDist = d; best = it; }
+                    });
+                    if (best) setFocus(best.el);
+                }
+            }
+
             function openSaKeypad(inp) {
                 if (!inp || inp.disabled) return;
                 saTargetInput = inp;
                 let kp = document.getElementById('gp-sa-keypad');
                 let prev = document.getElementById('gp-sa-preview-text');
                 if (prev) prev.textContent = inp.value || '';
-                if (kp) {
-                    kp.style.display = 'block';
-                    let firstKey = kp.querySelector('.gp-sa-key[data-gp-key="7"]');
-                    if (firstKey) setFocus(firstKey);
+                let autoLayout = 'num';
+                let m = String(inp.id || '').match(/^sa_(\d+)$/);
+                if (m && typeof activeQuizQuestions !== 'undefined') {
+                    let q = activeQuizQuestions[parseInt(m[1], 10)];
+                    if (q && Array.isArray(q.answers) && q.answers.length) {
+                        let fitsNum = q.answers.some(a => /^[0-9a-eA-E\s,.\-\/%;:()]+$/.test(String(a || '').trim()));
+                        if (!fitsNum) autoLayout = 'abc';
+                    }
                 }
+                setSaShift(false);
+                if (kp) kp.style.display = 'block';
+                setSaLayout(autoLayout);
             }
 
             function closeSaKeypad(commitAndCheck) {
@@ -13951,19 +14119,25 @@ function hexToRgba(hex, alpha) {
                                 if (info) vibrate(info.isFull ? 35 : 65, info.isFull ? 0.45 : 0.75, info.isFull ? 0.2 : 0.6);
                             } else if (focusOneQuestionMode && document.getElementById('focus-auto-next-cb')?.checked) {
                                 stepFocusOneQuestion(1);
-                                focusQuizQuestionFirst(activeQuizFocusIdx);
                             }
                         }
                     }
                 }
+                updateContextBar();
             }
 
             function applySaKey(k) {
+                if (k === 'MODE_ABC') { setSaLayout('abc'); vibrate(15, 0.2, 0.05); return; }
+                if (k === 'MODE_NUM') { setSaLayout('num'); vibrate(15, 0.2, 0.05); return; }
+                if (k === 'SHIFT') { setSaShift(!saShift); vibrate(15, 0.2, 0.05); return; }
                 if (!saTargetInput || saTargetInput.disabled) return;
                 if (k === 'BACK') saTargetInput.value = saTargetInput.value.slice(0, -1);
                 else if (k === 'CLEAR') saTargetInput.value = '';
                 else if (k === 'DONE') { closeSaKeypad(true); return; }
-                else saTargetInput.value += k;
+                else {
+                    let ch = (saLayout === 'abc' && saShift && /^[a-z]$/.test(k)) ? k.toUpperCase() : k;
+                    saTargetInput.value += ch;
+                }
                 saTargetInput.dispatchEvent(new Event('input', { bubbles: true }));
                 let prev = document.getElementById('gp-sa-preview-text');
                 if (prev) prev.textContent = saTargetInput.value;
@@ -14154,7 +14328,7 @@ function hexToRgba(hex, alpha) {
 
             function handlePressY() {
                 let layer = getActiveLayer();
-                if (layer.type === 'keypad') { applySaKey('CLEAR'); return; }
+                if (layer.type === 'keypad') { applySaKey(' '); return; }
                 if (layer.type === 'quiz' && typeof jumpToNextUnanswered === 'function') {
                     jumpToNextUnanswered();
                     focusQuizQuestionFirst(activeQuizFocusIdx);
@@ -14185,6 +14359,11 @@ function hexToRgba(hex, alpha) {
 
             function handleBumper(delta, stepSize) {
                 let layer = getActiveLayer();
+                if (layer.type === 'keypad') {
+                    setSaLayout(saLayout === 'num' ? 'abc' : 'num');
+                    vibrate(15, 0.2, 0.05);
+                    return;
+                }
                 if (layer.type === 'nav-grid') {
                     cycleButtons('#nav-filter-bar .nav-filter-btn[data-filter]', delta);
                     return;
@@ -14194,7 +14373,7 @@ function hexToRgba(hex, alpha) {
                     let total = activeQuizQuestions ? activeQuizQuestions.length : 1;
                     let nextQ = Math.max(0, Math.min(total - 1, activeQuizFocusIdx + delta * step));
                     focusAndScrollQuizQuestion(nextQ);
-                    focusQuizQuestionFirst(nextQ);
+                    focusQuizQuestionFirst(nextQ, { skipAutoKeypad: step > 1 });
                     if (step > 1) showJumpToast(`Câu ${nextQ + 1} / ${total}`);
                     vibrate(15, 0.2, 0.05);
                 } else if (layer.type === 'manage') {
@@ -14364,8 +14543,8 @@ function hexToRgba(hex, alpha) {
                         let sp = savedQuizPos; savedQuizPos = null;
                         focusAndScrollQuizQuestion(sp.qIdx);
                         if (sp.subRow >= 0) {
-                            let rBtn = document.querySelector(`#tf_row_${sp.qIdx}_${sp.subRow} .tf-square-btn`);
-                            if (rBtn) setFocus(rBtn);
+                            let rRow = document.getElementById(`tf_row_${sp.qIdx}_${sp.subRow}`);
+                            if (rRow) setFocus(rRow);
                             else focusQuizQuestionFirst(sp.qIdx);
                         } else focusQuizQuestionFirst(sp.qIdx);
                     }
@@ -14415,6 +14594,7 @@ function hexToRgba(hex, alpha) {
                 }
 
                 let abxyNow = isAbxyQuizContext();
+                let tfNow = !abxyNow && isTfQuizContext();
                 if (abxyNow) {
                     if (isDown(0) && !prevBtns[0]) selectAbxyOption(0);
                     if (isDown(2) && !prevBtns[2]) selectAbxyOption(2);
@@ -14425,6 +14605,16 @@ function hexToRgba(hex, alpha) {
                     } else if (prevBtns[1] && !bLongFired) {
                         selectAbxyOption(1);
                     }
+                } else if (tfNow) {
+                    if (isDown(0) && !prevBtns[0]) selectTfAnswer(true);
+                    if (isDown(1)) {
+                        if (!prevBtns[1]) { bDownAt = ts; bLongFired = false; }
+                        else if (!bLongFired && ts - bDownAt >= 600) { bLongFired = true; handlePressB(); }
+                    } else if (prevBtns[1] && !bLongFired) {
+                        selectTfAnswer(false);
+                    }
+                    if (isDown(2) && !prevBtns[2]) handlePressX();
+                    if (isDown(3) && !prevBtns[3]) handlePressY();
                 } else {
                     if (isDown(0) && !prevBtns[0]) handlePressA();
                     if (isDown(1) && !prevBtns[1]) handlePressB();
@@ -14458,7 +14648,8 @@ function hexToRgba(hex, alpha) {
                         enterNavGridMode();
                     }
                 } else if (prevBtns[10] && !l3LongFired) {
-                    if (navGridMode) exitNavGridMode();
+                    if (getActiveLayer().type === 'keypad') { if (saLayout === 'abc') setSaShift(!saShift); }
+                    else if (navGridMode) exitNavGridMode();
                     else if (getActiveLayer().type === 'quiz' && typeof toggleFocusOneQuestionMode === 'function') toggleFocusOneQuestionMode();
                 }
 
@@ -14580,7 +14771,7 @@ function hexToRgba(hex, alpha) {
                 getPreferredPadIndex: () => preferredPadIndex,
                 getFocusedEl: () => focusedEl,
                 setFocus,
-                toggleHelp, closeHelp, openConfirm, closeConfirm, openSaKeypad, closeSaKeypad, tickOnce,
+                toggleHelp, closeHelp, openConfirm, closeConfirm, openSaKeypad, closeSaKeypad, setSaLayout, focusQuestion: focusQuizQuestionFirst, tickOnce,
                 vibrateWarning,
                 shouldAutoOneQ: () => connected && !!prefs.autoOneQ,
                 getPrefs: () => Object.assign({}, prefs),
@@ -14748,34 +14939,88 @@ function hexToRgba(hex, alpha) {
         </div>
     </div>
 
-    <!-- XBOX GAMEPAD: BÀN PHÍM SỐ ẢO CHO CÂU TRẢ LỜI NGẮN -->
-    <div id="gp-sa-keypad" class="gp-sa-keypad" role="dialog" aria-label="Bàn phím số ảo Xbox">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px; font-weight:700; color:var(--text-muted);">
-            <span id="gp-sa-keypad-title">Bàn phím số Xbox (<span class="gp-btn-glyph gp-g-x">X</span> xóa · <span class="gp-btn-glyph gp-g-s">☰</span> xong)</span>
+    <!-- XBOX GAMEPAD: BÀN PHÍM ẢO ĐẦY ĐỦ (123 & ABC QWERTY) CHO CÂU TRẢ LỜI NGẮN -->
+    <div id="gp-sa-keypad" class="gp-sa-keypad" role="dialog" aria-label="Bàn phím ảo câu trả lời ngắn">
+        <div class="gp-sa-head">
+            <div class="gp-sa-tabs">
+                <button type="button" id="gp-sa-tab-num" class="gp-sa-tab is-active" onclick="window.XboxGamepad && window.XboxGamepad.setSaLayout('num')">123</button>
+                <button type="button" id="gp-sa-tab-abc" class="gp-sa-tab" onclick="window.XboxGamepad && window.XboxGamepad.setSaLayout('abc')">ABC</button>
+            </div>
+            <span id="gp-sa-keypad-title"><span class="gp-btn-glyph gp-g-s">LB/RB</span> đổi · <span class="gp-btn-glyph gp-g-x">X</span> xóa · <span class="gp-btn-glyph gp-g-y">Y</span> cách · <span class="gp-btn-glyph gp-g-s">☰</span> xong</span>
             <button type="button" id="gp-sa-keypad-close" class="pop-pen-mini-btn" onclick="window.XboxGamepad && window.XboxGamepad.closeSaKeypad(false)">Đóng (B)</button>
         </div>
-        <div class="gp-sa-preview"><span id="gp-sa-preview-text"></span><span style="opacity:0.45; font-size:11px;">Trả lời ngắn</span></div>
-        <div class="gp-sa-grid">
-            <button type="button" class="gp-sa-key" data-gp-key="7">7</button>
-            <button type="button" class="gp-sa-key" data-gp-key="8">8</button>
-            <button type="button" class="gp-sa-key" data-gp-key="9">9</button>
-            <button type="button" class="gp-sa-key is-warn" data-gp-key="BACK">⌫</button>
-            <button type="button" class="gp-sa-key" data-gp-key="4">4</button>
-            <button type="button" class="gp-sa-key" data-gp-key="5">5</button>
-            <button type="button" class="gp-sa-key" data-gp-key="6">6</button>
-            <button type="button" class="gp-sa-key" data-gp-key="-">-</button>
-            <button type="button" class="gp-sa-key" data-gp-key="1">1</button>
-            <button type="button" class="gp-sa-key" data-gp-key="2">2</button>
-            <button type="button" class="gp-sa-key" data-gp-key="3">3</button>
-            <button type="button" class="gp-sa-key" data-gp-key="/">/</button>
-            <button type="button" class="gp-sa-key" data-gp-key="0">0</button>
-            <button type="button" class="gp-sa-key" data-gp-key=",">,</button>
-            <button type="button" class="gp-sa-key" data-gp-key=".">.</button>
-            <button type="button" class="gp-sa-key is-ok" data-gp-key="DONE">✓</button>
+        <div class="gp-sa-preview"><span><span id="gp-sa-preview-text"></span><span class="gp-sa-caret" aria-hidden="true"></span></span><span style="opacity:0.45; font-size:11px; flex-shrink:0;">Trả lời ngắn</span></div>
+        <div id="gp-sa-pane-num" class="gp-sa-pane is-active">
+            <div class="gp-sa-grid-num">
+                <button type="button" class="gp-sa-key" data-gp-key="7">7</button>
+                <button type="button" class="gp-sa-key" data-gp-key="8">8</button>
+                <button type="button" class="gp-sa-key" data-gp-key="9">9</button>
+                <button type="button" class="gp-sa-key is-warn" data-gp-key="BACK">⌫</button>
+                <button type="button" class="gp-sa-key is-fn" data-gp-key="MODE_ABC">ABC</button>
+                <button type="button" class="gp-sa-key" data-gp-key="4">4</button>
+                <button type="button" class="gp-sa-key" data-gp-key="5">5</button>
+                <button type="button" class="gp-sa-key" data-gp-key="6">6</button>
+                <button type="button" class="gp-sa-key" data-gp-key="-">-</button>
+                <button type="button" class="gp-sa-key" data-gp-key=",">,</button>
+                <button type="button" class="gp-sa-key" data-gp-key="1">1</button>
+                <button type="button" class="gp-sa-key" data-gp-key="2">2</button>
+                <button type="button" class="gp-sa-key" data-gp-key="3">3</button>
+                <button type="button" class="gp-sa-key" data-gp-key=".">.</button>
+                <button type="button" class="gp-sa-key" data-gp-key="/">/</button>
+                <button type="button" class="gp-sa-key" data-gp-key="0">0</button>
+                <button type="button" class="gp-sa-key" data-gp-key="%">%</button>
+                <button type="button" class="gp-sa-key" data-gp-key=";">;</button>
+                <button type="button" class="gp-sa-key is-fn" data-gp-key=" ">␣</button>
+                <button type="button" class="gp-sa-key is-ok" data-gp-key="DONE">✓</button>
+                <button type="button" class="gp-sa-key is-alpha-quick" data-gp-key="a">a</button>
+                <button type="button" class="gp-sa-key is-alpha-quick" data-gp-key="b">b</button>
+                <button type="button" class="gp-sa-key is-alpha-quick" data-gp-key="c">c</button>
+                <button type="button" class="gp-sa-key is-alpha-quick" data-gp-key="d">d</button>
+                <button type="button" class="gp-sa-key is-alpha-quick" data-gp-key="e">e</button>
+            </div>
+            <div style="display:flex; gap:7px; margin-top:7px;">
+                <button type="button" id="gp-sa-keypad-clear" class="gp-sa-key is-warn" style="flex:1; padding:7px; font-size:12.5px; min-height:36px;" data-gp-key="CLEAR">Xóa hết</button>
+                <button type="button" class="gp-sa-key is-ok" style="flex:1.5; padding:7px; font-size:12.5px; min-height:36px;" data-gp-key="DONE">Xác nhận / Kiểm tra</button>
+            </div>
         </div>
-        <div style="display:flex; gap:8px; margin-top:8px;">
-            <button type="button" id="gp-sa-keypad-clear" class="gp-sa-key is-warn" style="flex:1; padding:7px; font-size:12.5px;" data-gp-key="CLEAR">Xóa hết (Y)</button>
-            <button type="button" class="gp-sa-key is-ok" style="flex:1.4; padding:7px; font-size:12.5px;" data-gp-key="DONE">Xác nhận / Kiểm tra</button>
+        <div id="gp-sa-pane-abc" class="gp-sa-pane">
+            <div class="gp-sa-grid-abc">
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="q">q</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="w">w</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="e">e</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="r">r</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="t">t</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="y">y</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="u">u</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="i">i</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="o">o</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="p">p</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="a">a</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="s">s</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="d">d</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="f">f</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="g">g</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="h">h</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="j">j</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="k">k</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="l">l</button>
+                <button type="button" class="gp-sa-key is-warn" data-gp-key="BACK">⌫</button>
+                <button type="button" id="gp-sa-shift-btn" class="gp-sa-key is-fn" data-gp-key="SHIFT">⇧</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="z">z</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="x">x</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="c">c</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="v">v</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="b">b</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="n">n</button>
+                <button type="button" class="gp-sa-key" data-gp-alpha="1" data-gp-key="m">m</button>
+                <button type="button" class="gp-sa-key" data-gp-key="-">-</button>
+                <button type="button" class="gp-sa-key" data-gp-key=",">,</button>
+                <button type="button" class="gp-sa-key is-fn span-2" data-gp-key="MODE_NUM">123</button>
+                <button type="button" class="gp-sa-key is-fn span-4" data-gp-key=" ">␣ Cách</button>
+                <button type="button" class="gp-sa-key" data-gp-key=".">.</button>
+                <button type="button" class="gp-sa-key is-warn" data-gp-key="CLEAR">C</button>
+                <button type="button" class="gp-sa-key is-ok span-2" data-gp-key="DONE">✓ Xong</button>
+            </div>
         </div>
     </div>
 
