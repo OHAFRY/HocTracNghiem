@@ -2880,6 +2880,7 @@
         .tf-item-row.tf-chosen-false:not(.is-instant-correct):not(.is-instant-wrong) { background: rgba(239, 68, 68, 0.07) !important; border-color: rgba(239, 68, 68, 0.32) !important; }
 
         /* #6 Focus 1-question mode */
+        #quiz-screen.focus-one-q-mode:not(.split-view-active) { padding-bottom: 30vh; }
         #quiz-screen.focus-one-q-mode .question-box { display: none !important; }
         #quiz-screen.focus-one-q-mode .question-box.is-focus-visible { display: block !important; }
         #quiz-screen.focus-one-q-mode .quiz-section-group:not(:has(.question-box.is-focus-visible)) { display: none !important; }
@@ -9344,7 +9345,7 @@ function hexToRgba(hex, alpha) {
             focusOneQuestionMode = (typeof forceState === 'boolean') ? forceState : !focusOneQuestionMode;
             syncFocusOneQuestionUI();
             if(focusOneQuestionMode && activeQuizQuestions.length > 0) {
-                focusAndScrollQuizQuestion(activeQuizFocusIdx);
+                requestAnimationFrame(() => focusAndScrollQuizQuestion(activeQuizFocusIdx));
             }
         }
         function stepFocusOneQuestion(delta) {
@@ -9494,8 +9495,25 @@ function hexToRgba(hex, alpha) {
                     let dest = Math.max(0, qCol.scrollTop + (tRect.top - cRect.top) - 12);
                     qCol.scrollTo({ top: dest, behavior: 'smooth' });
                 } else {
-                    let topOffset = (window.innerWidth < 900) ? 18 : 28;
-                    let destY = Math.max(0, targetBox.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - topOffset);
+                    let scrollY = window.scrollY || window.pageYOffset || 0;
+                    let boxRect = targetBox.getBoundingClientRect();
+                    let destY;
+                    if(focusOneQuestionMode) {
+                        let navBar = document.getElementById('focus-one-q-nav');
+                        let navRect = (navBar && navBar.offsetParent !== null) ? navBar.getBoundingClientRect() : null;
+                        let blockTop = boxRect.top + scrollY;
+                        let blockBottom = (navRect ? Math.max(boxRect.bottom, navRect.bottom) : boxRect.bottom) + scrollY;
+                        let blockHeight = blockBottom - blockTop;
+                        let vh = window.innerHeight || 720;
+                        if(blockHeight <= vh - 28) {
+                            destY = Math.max(0, blockTop - Math.round((vh - blockHeight) / 2));
+                        } else {
+                            destY = Math.max(0, blockTop - ((window.innerWidth < 900) ? 12 : 16));
+                        }
+                    } else {
+                        let topOffset = (window.innerWidth < 900) ? 18 : 28;
+                        destY = Math.max(0, boxRect.top + scrollY - topOffset);
+                    }
                     try {
                         window.scrollTo({ top: destY, behavior: 'smooth' });
                     } catch(e) {
@@ -10054,26 +10072,32 @@ function hexToRgba(hex, alpha) {
                             let optIdx = parseInt(inp.value, 10);
                             if(qObj && Array.isArray(qObj.options) && qObj.options[optIdx]) {
                                 let qBox = document.getElementById('q_box_' + qIdx);
-                                let isRight = !!qObj.options[optIdx].correct;
                                 if(qBox) {
                                     qBox.querySelectorAll('.option-item').forEach(el => el.classList.remove('focus-flash-correct', 'focus-flash-wrong', 'focus-flash-correct-hint'));
-                                    let pickedLabel = inp.closest('.option-item');
-                                    if(isRight) {
-                                        if(pickedLabel) pickedLabel.classList.add('focus-flash-correct');
-                                    } else {
-                                        if(pickedLabel) pickedLabel.classList.add('focus-flash-wrong');
-                                        let rightIdx = qObj.options.findIndex(o => !!o.correct);
-                                        if(rightIdx >= 0) {
-                                            let rightInp = qBox.querySelector(`input[name="question_${qIdx}"][value="${rightIdx}"]`);
-                                            let rightLbl = rightInp ? rightInp.closest('.option-item') : null;
-                                            if(rightLbl) rightLbl.classList.add('focus-flash-correct-hint');
+                                }
+                                let delayMs = 180;
+                                if(quizInstantMode) {
+                                    let isRight = !!qObj.options[optIdx].correct;
+                                    if(qBox) {
+                                        let pickedLabel = inp.closest('.option-item');
+                                        if(isRight) {
+                                            if(pickedLabel) pickedLabel.classList.add('focus-flash-correct');
+                                        } else {
+                                            if(pickedLabel) pickedLabel.classList.add('focus-flash-wrong');
+                                            let rightIdx = qObj.options.findIndex(o => !!o.correct);
+                                            if(rightIdx >= 0) {
+                                                let rightInp = qBox.querySelector(`input[name="question_${qIdx}"][value="${rightIdx}"]`);
+                                                let rightLbl = rightInp ? rightInp.closest('.option-item') : null;
+                                                if(rightLbl) rightLbl.classList.add('focus-flash-correct-hint');
+                                            }
                                         }
                                     }
+                                    delayMs = isRight ? 200 : 600;
                                 }
                                 clearFocusAdvanceTimer();
                                 window.__focusAdvanceTimer = setTimeout(() => {
                                     if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1);
-                                }, isRight ? 200 : 600);
+                                }, delayMs);
                             }
                         } else if(nm.startsWith('tf_')) {
                             let mTf = nm.match(/^tf_(\d+)_(\d+)$/);
@@ -10085,13 +10109,14 @@ function hexToRgba(hex, alpha) {
                             let done = 0, ok = 0;
                             qObj.options.forEach((o, oi) => {
                                 let r = qBox.querySelector(`input[name="tf_${qIdx}_${oi}"]:checked`);
-                                if(r) { done++; if(r.value === (o.correct ? 'true' : 'false')) ok++; }
+                                if(r) { done++; if(quizInstantMode && r.value === (o.correct ? 'true' : 'false')) ok++; }
                             });
                             if(done === qObj.options.length && done > 0) {
                                 clearFocusAdvanceTimer();
+                                let tfDelayMs = quizInstantMode ? (ok === done ? 250 : 600) : 200;
                                 window.__focusAdvanceTimer = setTimeout(() => {
                                     if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1);
-                                }, ok === done ? 250 : 600);
+                                }, tfDelayMs);
                             }
                         }
                     });
@@ -13802,12 +13827,14 @@ function hexToRgba(hex, alpha) {
                 }
             }
 
-            function setFocus(el) {
+            function setFocus(el, skipScroll) {
                 if (focusedEl && focusedEl !== el) focusedEl.classList.remove('gp-focus');
                 focusedEl = el || null;
                 if (focusedEl) {
                     focusedEl.classList.add('gp-focus');
-                    try { focusedEl.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch(e) {}
+                    if (!skipScroll) {
+                        try { focusedEl.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch(e) {}
+                    }
                 }
             }
 
@@ -13922,11 +13949,12 @@ function hexToRgba(hex, alpha) {
                 let targets = getQuizQuestionTargets(qIdx);
                 if (!targets.length) return;
                 let first = targets[0];
+                let skipScroll = !!(typeof focusOneQuestionMode !== 'undefined' && focusOneQuestionMode);
                 if (first.classList.contains('tf-item-row')) {
-                    setFocus(first);
+                    setFocus(first, skipScroll);
                     return;
                 }
-                setFocus(first);
+                setFocus(first, skipScroll);
                 if (first.classList.contains('sa-input') && connected && navActive && !mouseMode && !navGridMode && !(opts && opts.skipAutoKeypad) && !first.disabled) {
                     openSaKeypad(first);
                 }
