@@ -3248,6 +3248,16 @@
             cursor: pointer; flex-shrink: 0; transition: border-color 0.15s ease, transform 0.1s ease;
         }
         .sa-kbd-trigger-btn:hover { border-color: var(--accent-color); }
+        @media (min-width: 600px) {
+            .tf-header-row .tf-header-col { white-space: nowrap; }
+            .tf-header-row .tf-header-col:nth-child(2)::after {
+                content: ' (A)'; color: #10b981; font-size: 0.85em; font-weight: 900;
+            }
+            .tf-header-row .tf-header-col:nth-child(3)::after {
+                content: ' (B)'; color: #ef4444; font-size: 0.85em; font-weight: 900;
+            }
+        }
+        body.gp-connected .tf-header-row .tf-header-col { white-space: nowrap; }
         body.gp-connected .tf-header-row .tf-header-col:nth-child(2)::after {
             content: ' (A)'; color: #10b981; font-size: 0.85em; font-weight: 900;
         }
@@ -4039,7 +4049,7 @@
                         <div class="legend-item"><span class="legend-dot dot-marked"></span> Đánh dấu</div>
                     </div>
                     <div class="quiz-kbd-hint">
-                        <span class="gp-hint-kbd">Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> chọn · <kbd>←</kbd><kbd>→</kbd> câu · <kbd>M</kbd> sao · <kbd>N</kbd> note · <kbd>[</kbd><kbd>]</kbd> phần</span>
+                        <span class="gp-hint-kbd">Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> chọn (Đúng/Sai: <kbd>A</kbd>/<kbd>B</kbd>) · <kbd>←</kbd><kbd>→</kbd> câu · <kbd>M</kbd> sao · <kbd>N</kbd> note · <kbd>[</kbd><kbd>]</kbd> phần</span>
                         <div class="gp-hint-xbox" id="gp-hint-xbox">Xbox: <span class="gp-btn-glyph gp-g-a">A</span> chọn · <span class="gp-btn-glyph gp-g-b">B</span> lùi · <span class="gp-btn-glyph gp-g-x">X</span> sao · <span class="gp-btn-glyph gp-g-y">Y</span> chưa làm · <span class="gp-btn-glyph gp-g-s">LB/RB</span> câu · <span class="gp-btn-glyph gp-g-s">LT/RT</span> phần · <span class="gp-btn-glyph gp-g-s">☰</span> nộp</div>
                     </div>
                 </div>
@@ -9610,6 +9620,28 @@ function hexToRgba(hex, alpha) {
                 if(key === 'ArrowLeft') {
                     e.preventDefault();
                     focusAndScrollQuizQuestion(activeQuizFocusIdx - 1);
+                    return;
+                }
+
+                let curQ = activeQuizQuestions && activeQuizQuestions[activeQuizFocusIdx];
+                if(curQ && curQ.isTrueFalse && (key === 'a' || key === 'A' || key === 'b' || key === 'B')) {
+                    let box = document.getElementById('q_box_' + activeQuizFocusIdx);
+                    if(box) {
+                        let rows = Array.from(box.querySelectorAll('.tf-item-row'));
+                        let targetRow = rows.find(r => !r.querySelector('input[type="radio"]:checked')) || rows[rows.length - 1];
+                        if(targetRow) {
+                            let val = (key === 'a' || key === 'A') ? 'true' : 'false';
+                            let rad = targetRow.querySelector(`input[type="radio"][value="${val}"]`);
+                            if(rad && !rad.disabled) {
+                                e.preventDefault();
+                                rad.checked = true;
+                                rad.dispatchEvent(new Event('change', { bubbles: true }));
+                                rows.forEach(r => r.classList.remove('gp-focus'));
+                                let nextRow = rows[rows.indexOf(targetRow) + 1];
+                                if(nextRow) nextRow.classList.add('gp-focus');
+                            }
+                        }
+                    }
                     return;
                 }
 
