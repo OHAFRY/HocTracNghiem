@@ -13414,7 +13414,7 @@ function hexToRgba(hex, alpha) {
                         <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">${gl.lt}/${gl.rt}</span></span><b>Phần trước / tiếp · Đổi kỳ</b></div>
                         <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">${gl.l3}</span> (giữ: Lưới câu)</span><b>Từng câu / Duyệt bảng số câu</b></div>
                         <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">${gl.r3}</span> / <span class="gp-btn-glyph gp-g-s">${gl.menu}</span> / <span class="gp-btn-glyph gp-g-s">${gl.view}</span></span><b>Đoạn văn · Nộp · Tập trung</b></div>
-                        <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-a">${gl.a}</span>+<span class="gp-btn-glyph gp-g-b">${gl.b}</span>+<span class="gp-btn-glyph gp-g-s">${gl.l3}/${gl.r3}</span></span><b>Bật / Tắt con trỏ chuột ảo</b></div>`;
+                        <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-a">${gl.a}</span>+<span class="gp-btn-glyph gp-g-b">${gl.b}</span>+Cần / <span class="gp-btn-glyph gp-g-s">${gl.l3}+${gl.r3}</span></span><b>Bật / Tắt con trỏ chuột ảo</b></div>`;
                 }
                 let layOpt = document.getElementById('gp-abxy-layout');
                 if (layOpt && layOpt.options.length >= 2) {
@@ -13438,6 +13438,7 @@ function hexToRgba(hex, alpha) {
                 let scV = document.getElementById('gp-scroll-val'); if (scV) scV.textContent = Number(prefs.scrollSpeed).toFixed(1) + '×';
                 let curR = document.getElementById('gp-cursor-range'); if (curR) curR.value = String(Number(prefs.cursorSpeed) || 1.0);
                 let curV = document.getElementById('gp-cursor-val'); if (curV) curV.textContent = (Number(prefs.cursorSpeed) || 1.0).toFixed(1) + '×';
+                let mCb = document.getElementById('gp-mouse-mode-toggle'); if (mCb) mCb.checked = !!mouseMode;
                 let inv = document.getElementById('gp-invert-y-toggle'); if (inv) inv.checked = !!prefs.invertScrollY;
                 let hap = document.getElementById('gp-haptic-level'); if (hap) hap.value = String(prefs.hapticLevel);
                 let ctx = document.getElementById('gp-ctxbar-toggle'); if (ctx) ctx.checked = !!prefs.showContextBar;
@@ -14283,8 +14284,11 @@ function hexToRgba(hex, alpha) {
                 }
                 let btns = pad.buttons || [];
                 let axes = pad.axes || [];
-                let isDown = i => !!(btns[i] && btns[i].pressed);
-                let comboNow = isDown(0) && isDown(1) && (isDown(10) || isDown(11));
+                let isDown = i => !!(btns[i] && (btns[i].pressed || btns[i].value > 0.5));
+                let stickMoved = (axes.length >= 2 && Math.hypot(axes[0] || 0, axes[1] || 0) >= 0.45)
+                    || (axes.length >= 4 && Math.hypot(axes[2] || 0, axes[3] || 0) >= 0.45);
+                let comboNow = (isDown(0) && isDown(1) && (isDown(10) || isDown(11) || stickMoved))
+                    || (isDown(10) && isDown(11));
                 if (comboNow) {
                     if (!comboLatched) {
                         comboLatched = true;
@@ -14306,6 +14310,12 @@ function hexToRgba(hex, alpha) {
                         updateAnalogTester(pad, btns);
                         return;
                     }
+                }
+                // While both A and B are held together waiting for stick click/tilt, suppress single A/B actions
+                if (isDown(0) && isDown(1)) {
+                    for (let i = 0; i < 17; i++) prevBtns[i] = isDown(i);
+                    updateAnalogTester(pad, btns);
+                    return;
                 }
 
                 if (mouseMode) {
@@ -14841,7 +14851,12 @@ function hexToRgba(hex, alpha) {
                 </div>
                 <div class="gp-cal-row">
                     <span>Tốc độ con trỏ chuột ảo: <b id="gp-cursor-val">1.0×</b></span>
-                    <input type="range" id="gp-cursor-range" min="0.5" max="2.0" step="0.1" value="1.0" oninput="window.XboxGamepad && window.XboxGamepad.setPref('cursorSpeed', parseFloat(this.value))" style="width:170px; margin:0;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <input type="range" id="gp-cursor-range" min="0.5" max="2.0" step="0.1" value="1.0" oninput="window.XboxGamepad && window.XboxGamepad.setPref('cursorSpeed', parseFloat(this.value))" style="width:120px; margin:0;">
+                        <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; font-size:11.5px; font-weight:700;">
+                            <input type="checkbox" id="gp-mouse-mode-toggle" onchange="window.XboxGamepad && window.XboxGamepad.setMouseMode(this.checked, false)"> Bật chuột
+                        </label>
+                    </div>
                 </div>
                 <div class="gp-cal-row">
                     <span>Cường độ rung phản hồi (Dual-Rumble):</span>
