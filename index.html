@@ -6635,10 +6635,19 @@ function hexToRgba(hex, alpha) {
             return fallbackIdx;
         }
 
+        function canCurrentUserViewSet(setObj) {
+            if(!setObj || !Array.isArray(setObj.allowedUsers) || setObj.allowedUsers.length === 0) return true;
+            let u = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+            let uname = u && u.username ? String(u.username).trim().toLowerCase() : '';
+            if(!uname) return false;
+            return setObj.allowedUsers.some(a => String(a || '').trim().toLowerCase() === uname);
+        }
+
         function getSortedSetKeys(setsMap) {
             if(!setsMap || typeof setsMap !== 'object') return [];
             let pinned = getPinnedSetIds();
             return Object.keys(setsMap)
+                .filter(id => canCurrentUserViewSet(setsMap[id]))
                 .map((id, idx) => ({ id, idx, pinned: pinned.has(id) ? 1 : 0, ts: getSetSortTimestamp(id, setsMap[id], idx) }))
                 .sort((a, b) => (b.pinned !== a.pinned) ? (b.pinned - a.pinned) : ((b.ts !== a.ts) ? (b.ts - a.ts) : (b.idx - a.idx)))
                 .map(item => item.id);
@@ -6762,6 +6771,7 @@ function hexToRgba(hex, alpha) {
                                     </span>
                                     ${scoreBadgeHtml}
                                     ${isPinned ? '<span class="deck-pill" style="color:#d97706; border-color:rgba(245,158,11,0.45); background:rgba(245,158,11,0.12); font-weight:700;">Đã ghim</span>' : ''}
+                                    ${(Array.isArray(s.allowedUsers) && s.allowedUsers.length > 0) ? '<span class="deck-pill" style="color:#7c3aed; border-color:rgba(124,58,237,0.45); background:rgba(124,58,237,0.12); font-weight:700;">🔒 Riêng tư</span>' : ''}
                                 </div>
                             </div>
                         </div>
@@ -7320,8 +7330,12 @@ function hexToRgba(hex, alpha) {
 
         function openSet(id) {
             if (!requireAuth()) return;
-            currentActiveSetId = id;
             let s = appData.sets[id];
+            if (!s || !canCurrentUserViewSet(s)) {
+                if (typeof showToast === 'function') showToast('Bạn không có quyền truy cập bộ đề này.');
+                return;
+            }
+            currentActiveSetId = id;
             document.getElementById('current-set-title').innerHTML = `
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 Soạn Thảo: ${escapeHtml(s.name)}`;
@@ -10997,12 +11011,17 @@ function hexToRgba(hex, alpha) {
                 if(practiceNoteEl) practiceNoteEl.style.display = 'none';
                 if(lbCard) lbCard.style.display = '';
 
-            // Tự động đồng bộ kết quả lên Bảng Vinh Danh
-            let timeTakenSec = quizStartedAt ? Math.max(1, Math.round((Date.now() - quizStartedAt) / 1000)) : 60;
-            let mSec = Math.floor(timeTakenSec / 60);
-            let sSec = timeTakenSec % 60;
-            let tDisp = (mSec > 0 ? mSec + 'p ' : '') + sSec + 's';
-            syncQuizScoreToLeaderboard(score10, setObj.name || 'Bộ đề', timeTakenSec, tDisp);
+            // Tự động đồng bộ kết quả lên Bảng Vinh Danh (bỏ qua bộ đề riêng tư)
+            let isPrivateSet = !!(setObj && Array.isArray(setObj.allowedUsers) && setObj.allowedUsers.length > 0);
+            if (isPrivateSet) {
+                if(lbCard) lbCard.style.display = 'none';
+            } else {
+                let timeTakenSec = quizStartedAt ? Math.max(1, Math.round((Date.now() - quizStartedAt) / 1000)) : 60;
+                let mSec = Math.floor(timeTakenSec / 60);
+                let sSec = timeTakenSec % 60;
+                let tDisp = (mSec > 0 ? mSec + 'p ' : '') + sSec + 's';
+                syncQuizScoreToLeaderboard(score10, setObj.name || 'Bộ đề', timeTakenSec, tDisp);
+            }
             }
             document.getElementById('review-container').innerHTML = reviewHTML;
             filterReviewCards('all', document.querySelector('#review-filter-bar .review-filter-btn'));
@@ -11354,8 +11373,9 @@ function hexToRgba(hex, alpha) {
             if (!requireAuth()) return;
             if(!setId) setId = currentActiveSetId;
             if(!setId || !appData.sets[setId]) return;
-            currentActiveSetId = setId;
             let s = appData.sets[setId];
+            if (!canCurrentUserViewSet(s)) return;
+            currentActiveSetId = setId;
             let allQ = parseRawData(s.rawText || '');
             if(allQ.length === 0) return alert('Bộ đề này chưa có câu hỏi nào hợp lệ!');
 
@@ -12198,6 +12218,9 @@ function hexToRgba(hex, alpha) {
                 if (heroCreateBtn) heroCreateBtn.style.display = 'inline-flex';
                 if (heroWrap) heroWrap.style.display = 'none';
                 if (logoutArea) logoutArea.style.display = 'none';
+            }
+            if (typeof renderSetsManager === 'function' && document.getElementById('sets-list-container') && typeof appData !== 'undefined' && appData && appData.sets) {
+                renderSetsManager();
             }
         }
 
