@@ -7300,7 +7300,7 @@ function hexToRgba(hex, alpha) {
         }
 
         function askAppConfirm(msg, onYes) {
-            if (window.XboxGamepad && window.XboxGamepad.isActive()) {
+            if (window.XboxGamepad && window.XboxGamepad.isConnected()) {
                 window.XboxGamepad.openConfirm(msg, onYes);
                 return;
             }
@@ -10502,9 +10502,10 @@ function hexToRgba(hex, alpha) {
             saveSession();
         }
         function discardSession() {
-            if(!confirm('Bỏ bài thi đang làm dở? Bài làm sẽ bị xóa.')) return;
-            clearSession();
-            renderResumeBanner();
+            askAppConfirm('Bỏ bài thi đang làm dở? Bài làm sẽ bị xóa.', () => {
+                clearSession();
+                renderResumeBanner();
+            });
         }
         function exitQuiz() {
             askAppConfirm('Thoát bài thi? Bài đang làm sẽ bị hủy.', () => {
@@ -12357,13 +12358,13 @@ function hexToRgba(hex, alpha) {
         }
 
         function handleLogout() {
-            if(confirm("Bạn có chắc chắn muốn đăng xuất tài khoản này?")) {
+            askAppConfirm("Bạn có chắc chắn muốn đăng xuất tài khoản này?", () => {
                 localStorage.removeItem('azota_user_profile');
                 updateUserInterface(null);
                 document.getElementById('auth-modal').style.display = 'none';
                 showToast('Đã đăng xuất thành công.');
                 setTimeout(() => openAuthModal(false, 'login'), 300);
-            }
+            });
         }
 
         // ---------- LEADERBOARD LOGIC ----------
@@ -13452,7 +13453,7 @@ function hexToRgba(hex, alpha) {
             let lastMouseX = 0, lastMouseY = 0;
             let jumpToastTimer = null;
             let lastContextText = '';
-            let mouseMode = false, cursorX = 0, cursorY = 0, lastHoverEl = null;
+            let mouseMode = false, cursorX = 0, cursorY = 0, lastHoverEl = null, isDispatchingVirtualClick = false;
 
             function savePrefs() {
                 try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch(e) {}
@@ -13712,19 +13713,24 @@ function hexToRgba(hex, alpha) {
                 let target = document.elementFromPoint(cursorX, cursorY);
                 if (!target) return;
                 let opts = { bubbles: true, cancelable: true, view: window, clientX: cursorX, clientY: cursorY, button: 0 };
-                try { target.dispatchEvent(new PointerEvent('pointerdown', opts)); } catch(e) {}
-                try { target.dispatchEvent(new MouseEvent('mousedown', opts)); } catch(e) {}
-                try { target.dispatchEvent(new PointerEvent('pointerup', opts)); } catch(e) {}
-                try { target.dispatchEvent(new MouseEvent('mouseup', opts)); } catch(e) {}
-                if (target.classList && target.classList.contains('sa-input') && !target.disabled) {
-                    openSaKeypad(target);
-                } else if (typeof target.click === 'function') {
-                    target.click();
-                } else {
-                    try { target.dispatchEvent(new MouseEvent('click', opts)); } catch(e) {}
-                }
-                if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
-                    try { target.focus(); } catch(e) {}
+                isDispatchingVirtualClick = true;
+                try {
+                    try { target.dispatchEvent(new PointerEvent('pointerdown', opts)); } catch(e) {}
+                    try { target.dispatchEvent(new MouseEvent('mousedown', opts)); } catch(e) {}
+                    try { target.dispatchEvent(new PointerEvent('pointerup', opts)); } catch(e) {}
+                    try { target.dispatchEvent(new MouseEvent('mouseup', opts)); } catch(e) {}
+                    if (target.classList && target.classList.contains('sa-input') && !target.disabled) {
+                        openSaKeypad(target);
+                    } else if (typeof target.click === 'function') {
+                        target.click();
+                    } else {
+                        try { target.dispatchEvent(new MouseEvent('click', opts)); } catch(e) {}
+                    }
+                    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
+                        try { target.focus(); } catch(e) {}
+                    }
+                } finally {
+                    isDispatchingVirtualClick = false;
                 }
                 vibrate(18, 0.3, 0.1);
             }
@@ -14777,7 +14783,9 @@ function hexToRgba(hex, alpha) {
                     deactivateNavMode();
                 }
             }, { passive: true });
-            document.addEventListener('mousedown', deactivateNavMode, { passive: true });
+            document.addEventListener('mousedown', () => {
+                if (!isDispatchingVirtualClick) deactivateNavMode();
+            }, { passive: true });
             document.addEventListener('touchstart', deactivateNavMode, { passive: true });
 
             document.addEventListener('click', e => {
