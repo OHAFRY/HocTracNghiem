@@ -13344,7 +13344,8 @@ function hexToRgba(hex, alpha) {
             let connected = false, navActive = false, running = false, rafId = null, lastTs = 0;
             let preferredPadIndex = -1;
             let prevBtns = new Array(17).fill(false);
-            let trigState = { lt: false, rt: false };
+            let trigState = { lt: false, rt: false, ltDownAt: 0, rtDownAt: 0, ltComboUsed: false, rtComboUsed: false };
+            let ltRtDownAt = 0, ltRtFired = false, mouseToggleCooldownUntil = 0;
             let bumperHold = { lb: { down: false, nextAt: 0, fast: false }, rb: { down: false, nextAt: 0, fast: false } };
             let stickDir = null;
             let dirState = {
@@ -13366,7 +13367,6 @@ function hexToRgba(hex, alpha) {
             let jumpToastTimer = null;
             let lastContextText = '';
             let mouseMode = false, cursorX = 0, cursorY = 0, lastHoverEl = null;
-            let comboLatched = false, suppressComboBtns = false;
 
             function savePrefs() {
                 try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch(e) {}
@@ -13414,7 +13414,7 @@ function hexToRgba(hex, alpha) {
                         <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">${gl.lt}/${gl.rt}</span></span><b>Phần trước / tiếp · Đổi kỳ</b></div>
                         <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">${gl.l3}</span> (giữ: Lưới câu)</span><b>Từng câu / Duyệt bảng số câu</b></div>
                         <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-s">${gl.r3}</span> / <span class="gp-btn-glyph gp-g-s">${gl.menu}</span> / <span class="gp-btn-glyph gp-g-s">${gl.view}</span></span><b>Đoạn văn · Nộp · Tập trung</b></div>
-                        <div class="gp-help-row"><span><span class="gp-btn-glyph gp-g-a">${gl.a}</span>+<span class="gp-btn-glyph gp-g-b">${gl.b}</span>+Cần / <span class="gp-btn-glyph gp-g-s">${gl.l3}+${gl.r3}</span></span><b>Bật / Tắt con trỏ chuột ảo</b></div>`;
+                        <div class="gp-help-row"><span>Giữ <span class="gp-btn-glyph gp-g-s">${gl.lt}</span>+<span class="gp-btn-glyph gp-g-s">${gl.rt}</span></span><b>Bật / Tắt con trỏ chuột ảo</b></div>`;
                 }
                 let layOpt = document.getElementById('gp-abxy-layout');
                 if (layOpt && layOpt.options.length >= 2) {
@@ -13568,7 +13568,7 @@ function hexToRgba(hex, alpha) {
                     if (focusedEl) focusedEl.classList.remove('gp-focus');
                     if (!silent) {
                         vibrate(25, 0.4, 0.2);
-                        showJumpToast(`Chuột ảo: Bật (${g().a} Click · ${g().a}+${g().b}+${g().l3} Tắt)`);
+                        showJumpToast(`Chuột ảo: Bật (${g().a} Click · Giữ ${g().lt}+${g().rt} Tắt)`);
                     }
                 } else {
                     lastHoverEl = null;
@@ -13632,7 +13632,7 @@ function hexToRgba(hex, alpha) {
                 let gl = g();
                 let txt = '';
                 if (mouseMode) {
-                    txt = `Chuột ảo: LS/D-Pad Di chuyển · ${gl.a} Click · RS Cuộn · ${gl.lt} Chậm · ${gl.rt} Nhanh · ${gl.a}+${gl.b}+${gl.l3} Tắt`;
+                    txt = `Chuột ảo: LS/D-Pad Di chuyển · ${gl.a} Click · RS Cuộn · ${gl.lt} Chậm · ${gl.rt} Nhanh · Giữ ${gl.lt}+${gl.rt} Tắt`;
                     if (txt !== lastContextText) { lastContextText = txt; bar.textContent = txt; }
                     return;
                 }
@@ -14285,14 +14285,17 @@ function hexToRgba(hex, alpha) {
                 let btns = pad.buttons || [];
                 let axes = pad.axes || [];
                 let isDown = i => !!(btns[i] && (btns[i].pressed || btns[i].value > 0.5));
-                let stickMoved = (axes.length >= 2 && Math.hypot(axes[0] || 0, axes[1] || 0) >= 0.45)
-                    || (axes.length >= 4 && Math.hypot(axes[2] || 0, axes[3] || 0) >= 0.45);
-                let comboNow = (isDown(0) && isDown(1) && (isDown(10) || isDown(11) || stickMoved))
-                    || (isDown(10) && isDown(11));
-                if (comboNow) {
-                    if (!comboLatched) {
-                        comboLatched = true;
-                        suppressComboBtns = true;
+                let ltVal = btns[6] ? (btns[6].value || (btns[6].pressed ? 1 : 0)) : 0;
+                let rtVal = btns[7] ? (btns[7].value || (btns[7].pressed ? 1 : 0)) : 0;
+                let ltOn = ltVal >= 0.55, rtOn = rtVal >= 0.55;
+                // Hold LT + RT together (>= 350ms) toggles Virtual Mouse with 1000ms cooldown; zero A/B/section conflict
+                if (ltOn && rtOn) {
+                    trigState.ltComboUsed = true;
+                    trigState.rtComboUsed = true;
+                    if (!ltRtDownAt) { ltRtDownAt = ts; ltRtFired = false; }
+                    else if (!ltRtFired && ts - ltRtDownAt >= 350 && ts >= mouseToggleCooldownUntil) {
+                        ltRtFired = true;
+                        mouseToggleCooldownUntil = ts + 1000;
                         activateNavMode();
                         setMouseMode(!mouseMode, false);
                     }
@@ -14300,25 +14303,13 @@ function hexToRgba(hex, alpha) {
                     updateAnalogTester(pad, btns);
                     return;
                 } else {
-                    comboLatched = false;
-                }
-                if (suppressComboBtns) {
-                    if (!isDown(0) && !isDown(1) && !isDown(10) && !isDown(11)) {
-                        suppressComboBtns = false;
-                    } else {
-                        for (let i = 0; i < 17; i++) prevBtns[i] = isDown(i);
-                        updateAnalogTester(pad, btns);
-                        return;
-                    }
-                }
-                // While both A and B are held together waiting for stick click/tilt, suppress single A/B actions
-                if (isDown(0) && isDown(1)) {
-                    for (let i = 0; i < 17; i++) prevBtns[i] = isDown(i);
-                    updateAnalogTester(pad, btns);
-                    return;
+                    ltRtDownAt = 0;
+                    ltRtFired = false;
                 }
 
                 if (mouseMode) {
+                    if (ltVal < 0.35) { trigState.lt = false; trigState.ltComboUsed = false; }
+                    if (rtVal < 0.35) { trigState.rt = false; trigState.rtComboUsed = false; }
                     let dz = Math.max(0.15, Math.min(0.45, Number(prefs.deadzone) || 0.32));
                     let mx = 0, my = 0;
                     let ax0 = axes[0] || 0, ax1 = axes[1] || 0;
@@ -14332,10 +14323,8 @@ function hexToRgba(hex, alpha) {
                     if (isDown(14)) mx = -0.75; else if (isDown(15)) mx = 0.75;
                     if (isDown(12)) my = -0.75; else if (isDown(13)) my = 0.75;
 
-                    let ltValM = btns[6] ? (btns[6].value || (btns[6].pressed ? 1 : 0)) : 0;
-                    let rtValM = btns[7] ? (btns[7].value || (btns[7].pressed ? 1 : 0)) : 0;
-                    let isPrec = ltValM >= 0.55;
-                    let mult = isPrec ? 0.4 : (rtValM >= 0.55 ? 1.8 : 1.0);
+                    let isPrec = ltOn && !rtOn;
+                    let mult = isPrec ? 0.4 : (rtOn && !ltOn ? 1.8 : 1.0);
                     let curEl = document.getElementById('gp-virtual-cursor');
                     if (curEl) curEl.classList.toggle('is-precision', isPrec);
 
@@ -14414,12 +14403,16 @@ function hexToRgba(hex, alpha) {
                     }
                 });
 
-                let ltVal = btns[6] ? (btns[6].value || (btns[6].pressed ? 1 : 0)) : 0;
-                let rtVal = btns[7] ? (btns[7].value || (btns[7].pressed ? 1 : 0)) : 0;
-                if (!trigState.lt && ltVal >= 0.55) { trigState.lt = true; handleTrigger(-1); }
-                else if (trigState.lt && ltVal < 0.35) trigState.lt = false;
-                if (!trigState.rt && rtVal >= 0.55) { trigState.rt = true; handleTrigger(1); }
-                else if (trigState.rt && rtVal < 0.35) trigState.rt = false;
+                if (!trigState.lt && ltVal >= 0.55) { trigState.lt = true; trigState.ltDownAt = ts; trigState.ltComboUsed = rtOn; }
+                else if (trigState.lt && ltVal < 0.35) {
+                    if (!trigState.ltComboUsed && ts - trigState.ltDownAt < 450) handleTrigger(-1);
+                    trigState.lt = false; trigState.ltComboUsed = false;
+                }
+                if (!trigState.rt && rtVal >= 0.55) { trigState.rt = true; trigState.rtDownAt = ts; trigState.rtComboUsed = ltOn; }
+                else if (trigState.rt && rtVal < 0.35) {
+                    if (!trigState.rtComboUsed && ts - trigState.rtDownAt < 450) handleTrigger(1);
+                    trigState.rt = false; trigState.rtComboUsed = false;
+                }
 
                 let abxyNow = isAbxyQuizContext();
                 if (abxyNow) {
