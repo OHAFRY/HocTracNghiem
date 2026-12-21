@@ -3508,12 +3508,40 @@
         .fm-kbd-box.is-collapsed .fm-kbd-group-row,
         .fm-kbd-box.is-collapsed .fm-kbd-mobile-tabs { display: none !important; }
         body.fm-hide-scroll-fab #scroll-nav-stack { display: none !important; }
+        .fm-search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 320px; display: flex; align-items: center; }
+        .fm-search-wrap .fm-search-inp { width: 100%; max-width: none; padding-right: 32px; }
+        .fm-search-clear {
+            position: absolute; right: 6px; border: none; background: transparent; color: var(--text-muted);
+            cursor: pointer; font-size: 14px; font-weight: 800; width: 26px; height: 26px; border-radius: 99px;
+            display: none; align-items: center; justify-content: center;
+        }
+        .fm-search-clear:hover { background: rgba(148, 163, 184, 0.2); color: var(--text-color); }
+        .fm-unit-chip.is-unit-hidden {
+            filter: blur(6px); opacity: 0.3; cursor: pointer; user-select: none; transition: all 0.15s ease;
+        }
+        .fm-unit-chip.is-unit-hidden:hover { opacity: 0.65; }
+        .fm-offline-math { font-family: 'Cambria Math', 'Times New Roman', serif; font-weight: 700; letter-spacing: 0.2px; }
+        .fm-ed-inp.is-invalid { border-color: #ef4444 !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25); }
+        .fm-desktop-only { display: block; }
+        .fm-touch-only { display: none; }
+        @media (pointer: coarse), (max-width: 899px) {
+            .fm-desktop-only { display: none !important; }
+            .fm-touch-only { display: block !important; }
+            .fm-kbd-shortcut-tag { display: none !important; }
+        }
         @media (max-width: 899px) {
-            #formula-screen { padding: 14px 10px 88px; }
-            .fm-tab { min-height: 40px; padding: 9px 13px; }
-            .fm-chip { min-height: 36px; padding: 7px 11px; }
-            .fm-sym-btn { min-height: 38px; min-width: 36px; padding: 7px 10px; }
-            .fm-token-btn { min-height: 42px; padding: 9px 14px; }
+            #formula-screen { padding: 10px 10px 88px; }
+            #fm-chapter-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; }
+            #fm-chapter-bar::-webkit-scrollbar { display: none; }
+            #fm-chapter-bar .fm-chip { flex-shrink: 0; }
+            .fm-tab { min-height: 44px; padding: 9px 12px; font-size: 12.5px; }
+            .fm-chip { min-height: 44px; padding: 8px 12px; }
+            .fm-sym-btn { min-height: 44px; min-width: 44px; padding: 8px 10px; }
+            .fm-token-btn { min-height: 44px; padding: 9px 14px; }
+            .fm-kbd-tab { min-height: 44px; padding: 8px 12px; }
+            #formula-screen .pop-pen-mini-btn, #fm-editor-modal .pop-pen-mini-btn { min-height: 44px; min-width: 44px; padding: 8px 12px !important; }
+            #fm-bld-mode-bar label { min-height: 44px; padding: 4px 6px; }
+            #fm-check-all-units-cb { width: 20px !important; height: 20px !important; }
         }
         @media (max-width: 719px) {
             .fm-kbd-mobile-tabs { display: flex; margin-bottom: 6px; }
@@ -3521,7 +3549,7 @@
             .fm-kbd-group-row:not(.is-mobile-active) { display: none; }
         }
         @media (max-width: 600px) {
-            .fm-ed-sym-row { grid-template-columns: 1fr 1fr 36px; }
+            .fm-ed-sym-row { grid-template-columns: 1fr 1fr 44px; }
             .fm-ed-sym-row input:nth-child(2) { grid-column: 1 / -1; order: 4; }
         }
         @media (max-width: 400px) {
@@ -4034,50 +4062,63 @@
 
     <!-- 2C. MÀN HÌNH HỌC CÔNG THỨC TOÁN - LÝ -->
     <div class="container view-animated" id="formula-screen" style="display: none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <div>
-                <h2 style="margin:0; font-size:1.35rem; font-weight:800;" id="fm-screen-title">Công thức Toán - Lý</h2>
-                <div style="font-size:12.5px; color:var(--text-muted);" id="fm-screen-sub">Phân loại theo chương · Luyện nhớ chủ động · Kiểm tra kiến thức</div>
+                <h2 style="margin:0; font-size:1.3rem; font-weight:800;" id="fm-screen-title">Công thức Toán - Lý</h2>
+                <div style="font-size:12px; color:var(--text-muted);" id="fm-screen-sub">Lộ trình gợi ý: 1. Tra cứu → 2. Thẻ nhớ → 3. Trắc nghiệm → 4. Tự điền không cần tài liệu</div>
             </div>
             <div style="display:flex; gap:7px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-pass" onclick="openFormulaEditor(-1)" style="padding:7px 12px; font-size:12.5px;">+ Thêm công thức</button>
+                <button type="button" class="btn btn-secondary" onclick="openFormulaEditor(-1)" style="padding:7px 12px; font-size:12.5px;">+ Thêm công thức</button>
                 <button type="button" class="btn btn-secondary" onclick="openFormulaShareModal()" style="padding:7px 12px; font-size:12.5px;">Sao chép / Nhập</button>
                 <button type="button" class="btn btn-secondary" onclick="backToManager()" style="padding:7px 12px; font-size:12.5px;">← Trang chủ</button>
             </div>
         </div>
+        <div id="fm-offline-math-banner" style="display:none; margin-bottom:8px; padding:7px 12px; border-radius:10px; font-size:12px; font-weight:700; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.4); color:#d97706;">Đang ngoại tuyến — hiển thị công thức dạng rút gọn dễ đọc.</div>
         <div class="fm-filter-bar" id="fm-chapter-bar"></div>
         <div class="fm-tabs">
-            <button type="button" class="fm-tab is-active" data-fm-tab="sheet" onclick="switchFormulaTab('sheet')">Bảng tra cứu</button>
-            <button type="button" class="fm-tab" data-fm-tab="flashcard" onclick="switchFormulaTab('flashcard')">Thẻ ghi nhớ</button>
-            <button type="button" class="fm-tab" data-fm-tab="quiz" onclick="switchFormulaTab('quiz')">Trắc nghiệm</button>
-            <button type="button" class="fm-tab" data-fm-tab="builder" onclick="switchFormulaTab('builder')">Tự điền công thức</button>
+            <button type="button" class="fm-tab is-active" data-fm-tab="sheet" onclick="switchFormulaTab('sheet')">1. Tra cứu</button>
+            <button type="button" class="fm-tab" data-fm-tab="flashcard" onclick="switchFormulaTab('flashcard')">2. Thẻ nhớ</button>
+            <button type="button" class="fm-tab" data-fm-tab="quiz" onclick="switchFormulaTab('quiz')">3. Trắc nghiệm</button>
+            <button type="button" class="fm-tab" data-fm-tab="builder" onclick="switchFormulaTab('builder')">4. Tự điền</button>
         </div>
         <div id="fm-pane-sheet">
             <div class="fm-toolbar">
-                <input type="text" id="fm-search-inp" class="fm-search-inp" placeholder="Tìm tên, ký hiệu, công thức..." oninput="fmState.searchQuery = this.value; renderFormulaSheet();">
+                <div class="fm-search-wrap">
+                    <input type="text" id="fm-search-inp" class="fm-search-inp" placeholder="Tìm tên, ký hiệu, 1/2, 2π, m/k..." oninput="updateFmSearchQuery(this.value)">
+                    <button type="button" id="fm-search-clear-btn" class="fm-search-clear" onclick="updateFmSearchQuery('')" title="Xóa từ khóa tìm kiếm" aria-label="Xóa từ khóa">✕</button>
+                </div>
                 <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
                     <span style="font-size:12.5px; color:var(--text-muted);" id="fm-sheet-count">0 công thức</span>
-                    <button type="button" class="btn btn-secondary" id="fm-hide-all-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleAllFormulaHide()">Ẩn tất cả</button>
+                    <button type="button" class="btn btn-secondary" id="fm-hide-all-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleAllFormulaHide()">Che công thức</button>
+                    <button type="button" class="btn btn-secondary" id="fm-hide-units-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleFormulaUnitsHide()">Che đơn vị</button>
                     <button type="button" class="btn btn-secondary" id="fm-details-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleFormulaDetails()">Ẩn chi tiết</button>
                 </div>
             </div>
             <div class="fm-sheet-list" id="fm-sheet-list"></div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:14px;">
+                <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px;" onclick="switchFormulaTab('flashcard')">Bước 2: Lật thẻ ghi nhớ →</button>
+                <button type="button" class="btn" style="padding:9px 14px; font-size:13px;" onclick="switchFormulaTab('quiz')">Bước 3: Luyện Trắc nghiệm →</button>
+            </div>
         </div>
         <div id="fm-pane-flashcard" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; color:var(--text-muted); flex-wrap:wrap; gap:6px;">
                 <span id="fm-fc-progress">Thẻ 1 / 1</span>
-                <span id="fm-fc-mastered-count">Đã thuộc: 0</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span id="fm-fc-mastered-count">Đã thuộc: 0</span>
+                    <button type="button" class="pop-pen-mini-btn" style="padding:3px 9px; font-size:11.5px;" onclick="shuffleFormulaFlashcards()" title="Trộn ngẫu nhiên thứ tự thẻ">Trộn thẻ</button>
+                </div>
             </div>
             <div class="fm-fc-card" id="fm-fc-card" onclick="flipFormulaCard()"></div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px;">
+            <div id="fm-fc-controls" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px;">
                 <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px;" onclick="stepFormulaCard(-1)">← Thẻ trước</button>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px; color:#f59e0b; border-color:rgba(245,158,11,0.45);" onclick="markFormulaMastered(false)">Chưa thuộc (1)</button>
-                    <button type="button" class="btn btn-pass" style="padding:9px 14px; font-size:13px;" onclick="markFormulaMastered(true)">Đã thuộc (2)</button>
+                    <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px; color:#f59e0b; border-color:rgba(245,158,11,0.45);" onclick="markFormulaMastered(false)">Cần ôn <span class="fm-kbd-shortcut-tag">(1)</span></button>
+                    <button type="button" class="btn btn-pass" style="padding:9px 14px; font-size:13px;" onclick="markFormulaMastered(true)">Đã thuộc <span class="fm-kbd-shortcut-tag">(2)</span></button>
                 </div>
                 <button type="button" class="btn" style="padding:9px 14px; font-size:13px;" onclick="stepFormulaCard(1)">Thẻ tiếp theo →</button>
             </div>
-            <div style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:10px;">Phím tắt: Space lật thẻ · ←/→ chuyển thẻ · 1 Chưa thuộc · 2 Đã thuộc</div>
+            <div class="fm-desktop-only" style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:10px;">Phím tắt: Space lật thẻ · ←/→ chuyển thẻ · 1 Cần ôn · 2 Đã thuộc</div>
+            <div class="fm-touch-only" style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:10px;">Chạm vào thẻ để lật · Vuốt trái/phải để chuyển thẻ</div>
         </div>
         <div id="fm-pane-quiz" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
@@ -4086,6 +4127,7 @@
                     <button type="button" class="fm-chip" data-fm-qmode="forward" onclick="setFormulaQuizMode('forward')">Tên → Công thức</button>
                     <button type="button" class="fm-chip" data-fm-qmode="reverse" onclick="setFormulaQuizMode('reverse')">Công thức → Tên</button>
                     <button type="button" class="fm-chip" data-fm-qmode="derive" onclick="setFormulaQuizMode('derive')">Biểu thức suy ra</button>
+                    <button type="button" class="fm-chip" data-fm-qmode="unit" onclick="setFormulaQuizMode('unit')">Đơn vị chuẩn</button>
                     <select id="fm-quiz-limit" class="fm-chip" style="padding:4px 8px;" onchange="setFormulaSessionLimit(this.value)" title="Số câu mỗi lượt">
                         <option value="0">Tất cả</option>
                         <option value="10">10 câu</option>
@@ -4099,6 +4141,7 @@
                 </div>
             </div>
             <div id="fm-quiz-body" class="fm-card" style="padding:18px;"></div>
+            <div class="fm-desktop-only" style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:8px;">Phím tắt: A–D hoặc 1–4 chọn đáp án · Enter chuyển câu tiếp</div>
         </div>
         <div id="fm-pane-builder" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
@@ -4121,13 +4164,14 @@
                     <button type="button" class="pop-pen-mini-btn" style="padding:3px 9px; font-size:11.5px;" onclick="startFormulaBuilder()" title="Tạo lượt luyện tập mới">Lượt mới</button>
                 </div>
             </div>
+            <div id="fm-bld-skip-note" style="display:none; font-size:12px; color:var(--text-muted); margin-bottom:8px;"></div>
             <div id="fm-bld-body" class="fm-card" style="padding:18px;"></div>
         </div>
     </div>
 
     <!-- MODAL TỰ SOẠN / SỬA CÔNG THỨC TRỰC QUAN -->
     <div id="fm-editor-modal" class="custom-auth-modal-overlay" style="display:none; z-index:10000000;" onclick="if(event.target===this) closeFormulaEditor()">
-        <div class="mixed-modal-box" style="max-width:520px; width:100%; max-height:88dvh; overflow-y:auto;">
+        <div class="mixed-modal-box" style="max-width:540px; width:100%; max-height:88dvh; overflow-y:auto;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                 <h3 id="fm-ed-heading" style="margin:0; font-size:1.1rem; font-weight:800;">Thêm công thức mới</h3>
                 <button type="button" class="pop-pen-mini-btn" onclick="closeFormulaEditor()">Đóng</button>
@@ -4135,21 +4179,29 @@
             <label class="fm-ed-label" for="fm-ed-chap">Chương / Chủ đề</label>
             <input type="text" id="fm-ed-chap" class="fm-ed-inp" placeholder="VD: Cơ học & Dao động">
             <label class="fm-ed-label" for="fm-ed-title">Tên công thức *</label>
-            <input type="text" id="fm-ed-title" class="fm-ed-inp" placeholder="VD: Chu kì con lắc lò xo">
-            <label class="fm-ed-label" for="fm-ed-eq">Biểu thức công thức * (nhập tự nhiên hoặc dùng bàn phím ký hiệu bên dưới)</label>
-            <input type="text" id="fm-ed-eq" class="fm-ed-inp" placeholder="VD: T = 2π√(m/k) hoặc T = 2\pi\sqrt{\frac{m}{k}}" oninput="updateFormulaEditorPreview()">
+            <input type="text" id="fm-ed-title" class="fm-ed-inp" placeholder="VD: Chu kì con lắc lò xo" oninput="this.classList.remove('is-invalid')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px;">
+                <label class="fm-ed-label" for="fm-ed-eq" style="margin:0;">Biểu thức công thức * (nhập tự nhiên — bàn phím bên dưới chèn vào ô đang chọn)</label>
+                <button type="button" class="pop-pen-mini-btn" style="padding:2px 8px; font-size:11px; flex-shrink:0;" onclick="convertFmEditorToNatural()" title="Chuyển các mã LaTeX thành ký hiệu dễ đọc">Dạng dễ đọc</button>
+            </div>
+            <input type="text" id="fm-ed-eq" class="fm-ed-inp" placeholder="VD: T = 2π√(m/k) hoặc F = m·a" onfocus="setFmEditorActiveInput(this)" oninput="this.classList.remove('is-invalid'); updateFormulaEditorPreview()">
+            <div id="fm-ed-eq-warn" style="display:none; font-size:11.5px; color:#d97706; margin-top:4px;">Gợi ý: Công thức có dấu <b>=</b> sẽ luyện được ở cả Tab 4 (Tự điền công thức).</div>
             <div class="fm-preview-box" id="fm-ed-preview" style="margin-top:6px;"><span style="font-size:12.5px; color:var(--text-muted);">Hiển thị xem trước công thức...</span></div>
             <div id="fm-ed-kbd-mount"></div>
+            <label class="fm-ed-label" for="fm-ed-unit">Đơn vị chuẩn của đại lượng cần tính (tùy chọn — dùng cho Tab Tự điền)</label>
+            <input type="text" id="fm-ed-unit" class="fm-ed-inp" placeholder="VD: J, N, s, rad/s (bỏ trống sẽ tự lấy theo bảng ký hiệu bên dưới)">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-                <label class="fm-ed-label" style="margin:0;">Bảng ký hiệu &amp; Đơn vị chuẩn (ĐV)</label>
-                <button type="button" class="pop-pen-mini-btn" style="padding:3px 9px; font-size:11.5px;" onclick="addFmEditorSymRow()">+ Thêm dòng ký hiệu</button>
+                <label class="fm-ed-label" style="margin:0;">Bảng giải thích ký hiệu &amp; Đơn vị chuẩn</label>
+                <button type="button" class="pop-pen-mini-btn" style="padding:3px 9px; font-size:11.5px;" onclick="addFmEditorSymRow()">+ Thêm dòng</button>
             </div>
             <div id="fm-ed-sym-rows" style="margin-top:6px;"></div>
-            <label class="fm-ed-label" for="fm-ed-sr">Công thức suy ra / chuyển vế (SR — hỗ trợ cú pháp tự nhiên, ngăn cách bằng |)</label>
-            <input type="text" id="fm-ed-sr" class="fm-ed-inp" placeholder="VD: ω = √(k/m) | f = 1/(2π)√(k/m)">
-            <label class="fm-ed-label" for="fm-ed-trap">Công thức bẫy nhiễu (BẪY — tùy chọn, hỗ trợ cú pháp tự nhiên, ngăn cách bằng |)</label>
-            <input type="text" id="fm-ed-trap" class="fm-ed-inp" placeholder="VD: T = 2π√(k/m) — bỏ trống để hệ thống tự sinh bẫy">
-            <label class="fm-ed-label" for="fm-ed-gt">Lưu ý / Điều kiện áp dụng (GT)</label>
+            <label class="fm-ed-label" for="fm-ed-sr">Công thức suy ra — dùng cho Tab Trắc nghiệm (ngăn cách bằng dấu |)</label>
+            <input type="text" id="fm-ed-sr" class="fm-ed-inp" placeholder="VD: ω = √(k/m) | f = 1/(2π)√(k/m)" onfocus="setFmEditorActiveInput(this)" oninput="updateFormulaEditorExtraPreview()">
+            <div id="fm-ed-sr-preview" class="fm-meta" style="margin-top:4px;"></div>
+            <label class="fm-ed-label" for="fm-ed-trap">Phương án nhiễu cho Trắc nghiệm — bỏ trống để hệ thống tự tạo (ngăn cách bằng |)</label>
+            <input type="text" id="fm-ed-trap" class="fm-ed-inp" placeholder="VD: T = 2π√(k/m)" onfocus="setFmEditorActiveInput(this)" oninput="updateFormulaEditorExtraPreview()">
+            <div id="fm-ed-trap-preview" class="fm-meta" style="margin-top:4px;"></div>
+            <label class="fm-ed-label" for="fm-ed-gt">Lưu ý / Điều kiện áp dụng</label>
             <input type="text" id="fm-ed-gt" class="fm-ed-inp" placeholder="VD: Nhớ đổi m sang kg; không phụ thuộc biên độ A">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px; flex-wrap:wrap;">
                 <button type="button" id="fm-ed-del-btn" class="btn btn-secondary" style="display:none; color:#ef4444; border-color:rgba(239,68,68,0.4); padding:8px 12px; font-size:13px;" onclick="deleteFormulaFromEditor()">🗑 Xóa</button>
@@ -4168,12 +4220,17 @@
                 <h3 style="margin:0; font-size:1.08rem; font-weight:800;">Sao chép / Nhập nhanh bộ công thức</h3>
                 <button type="button" class="pop-pen-mini-btn" onclick="closeFormulaShareModal()">Đóng</button>
             </div>
-            <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">Sao chép đoạn văn bản dưới đây để gửi bạn cùng lớp qua Zalo/Messenger, hoặc dán nội dung công thức rồi chọn <b>Thêm vào bộ hiện tại</b> hoặc <b>Thay thế toàn bộ</b>.</div>
-            <textarea id="fm-share-textarea" style="flex:1; min-height:220px; width:100%; box-sizing:border-box; padding:10px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel-bg); color:var(--text-color); font-family:monospace; font-size:12.5px; resize:vertical;"></textarea>
-            <div style="display:flex; justify-content:space-between; gap:8px; margin-top:12px; flex-wrap:wrap;">
+            <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:6px;">Sao chép đoạn văn bản dưới đây để gửi bạn cùng lớp, hoặc xóa trắng rồi dán công thức mới (hỗ trợ cả cú pháp tự nhiên như <code>v = √(2W_d/m)</code>).</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                <button type="button" class="pop-pen-mini-btn" style="padding:4px 10px; font-size:11.5px;" onclick="clearFormulaShareBox()">Xóa trắng để dán mới</button>
+                <button type="button" class="pop-pen-mini-btn" style="padding:4px 10px; font-size:11.5px;" onclick="insertFormulaShareSample()">+ Chèn 1 công thức mẫu</button>
+            </div>
+            <textarea id="fm-share-textarea" oninput="updateFormulaShareStats()" style="flex:1; min-height:200px; width:100%; box-sizing:border-box; padding:10px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel-bg); color:var(--text-color); font-family:monospace; font-size:12.5px; resize:vertical;"></textarea>
+            <div id="fm-share-stats" style="font-size:12px; color:var(--text-muted); margin-top:6px; font-weight:700;"></div>
+            <div style="display:flex; justify-content:space-between; gap:8px; margin-top:10px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-size:13px;" onclick="copyFormulaShareText()">📋 Sao chép mã</button>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-secondary" style="padding:8px 13px; font-size:13px;" onclick="applyFormulaShareText('merge')">+ Thêm vào bộ hiện tại</button>
+                    <button type="button" class="btn btn-secondary" style="padding:8px 13px; font-size:13px;" onclick="applyFormulaShareText('merge')">+ Thêm công thức mới</button>
                     <button type="button" class="btn btn-pass" style="padding:8px 14px; font-size:13px;" onclick="applyFormulaShareText('replace')">Thay thế toàn bộ</button>
                 </div>
             </div>
@@ -4896,6 +4953,68 @@
         }
 
         let mathJaxScriptState = 'idle'; // 'idle' | 'loading' | 'ready'
+        function latexToReadableHtml(tex) {
+            let s = String(tex || '').trim();
+            if(!s) return '';
+            s = s.replace(/\\left|\\right/g, '');
+            let guard = 0;
+            while(s.includes('\\frac{') && guard++ < 8) {
+                let idx = s.indexOf('\\frac{');
+                let g1 = typeof readBraceGroup === 'function' ? readBraceGroup(s, idx + 5) : null;
+                let g2 = g1 ? readBraceGroup(s, g1.end) : null;
+                if(!g2) break;
+                let n = g1.content.trim(), d = g2.content.trim();
+                let nWrap = /[+\-\s]/.test(n) ? '(' + n + ')' : n;
+                let dWrap = /[+\-\s]/.test(d) ? '(' + d + ')' : d;
+                s = s.slice(0, idx) + nWrap + '/' + dWrap + s.slice(g2.end);
+            }
+            s = s.replace(/\\sqrt\[3\]\{([^{}]+)\}/g, '∛($1)')
+                 .replace(/\\sqrt\{([^{}]+)\}/g, '√($1)')
+                 .replace(/\\vec\{([^{}]+)\}/g, '$1')
+                 .replace(/\\text\{([^{}]+)\}/g, '$1')
+                 .replace(/\\max\b/g, 'max').replace(/\\min\b/g, 'min')
+                 .replace(/\\pi\b/g, 'π').replace(/\\omega\b/g, 'ω').replace(/\\alpha\b/g, 'α')
+                 .replace(/\\varphi\b|\\phi\b/g, 'φ').replace(/\\Delta\b/g, 'Δ').replace(/\\lambda\b/g, 'λ')
+                 .replace(/\\theta\b/g, 'θ').replace(/\\rho\b/g, 'ρ').replace(/\\mu\b/g, 'μ')
+                 .replace(/\\eta\b/g, 'η').replace(/\\varepsilon\b|\\epsilon\b/g, 'ε')
+                 .replace(/\\Phi\b/g, 'Φ').replace(/\\Omega\b/g, 'Ω')
+                 .replace(/\\cdot\b/g, '·').replace(/\\times\b/g, '×').replace(/\\div\b/g, '÷')
+                 .replace(/\\pm\b/g, '±').replace(/\\le\b/g, '≤').replace(/\\ge\b/g, '≥')
+                 .replace(/\\ne\b/g, '≠').replace(/\\approx\b/g, '≈').replace(/\\to\b/g, '→')
+                 .replace(/\\infty\b/g, '∞').replace(/\\sum\b/g, 'Σ').replace(/\\square\b/g, '□')
+                 .replace(/\\(sin|cos|tan|cot|log|ln)\b/g, '$1');
+            s = escapeHtml(s);
+            s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>')
+                 .replace(/\^([a-zA-Z0-9])/g, '<sup>$1</sup>')
+                 .replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>')
+                 .replace(/_([a-zA-Z0-9])/g, '<sub>$1</sub>');
+            return s;
+        }
+        function applyOfflineMathFallback(scopeEl) {
+            let root = scopeEl || document.getElementById('formula-screen') || document.body;
+            if(!root) return;
+            let banner = document.getElementById('fm-offline-math-banner');
+            if(banner && root.closest && root.closest('#formula-screen')) banner.style.display = 'block';
+            else if(banner && root.id === 'formula-screen') banner.style.display = 'block';
+            let walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+            let nodes = [];
+            while(walker.nextNode()) {
+                let n = walker.currentNode;
+                if(n.parentElement && /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.parentElement.tagName)) continue;
+                if(n.nodeValue && n.nodeValue.includes('$')) nodes.push(n);
+            }
+            nodes.forEach(n => {
+                let raw = n.nodeValue;
+                let replaced = raw
+                    .replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => `<span class="fm-offline-math">${latexToReadableHtml(tex)}</span>`)
+                    .replace(/\$([^$\n]+?)\$/g, (_, tex) => `<span class="fm-offline-math">${latexToReadableHtml(tex)}</span>`);
+                if(replaced !== raw) {
+                    let span = document.createElement('span');
+                    span.innerHTML = replaced;
+                    n.parentNode.replaceChild(span, n);
+                }
+            });
+        }
         function typesetMath(scopeEl) {
             try {
                 let sample = '';
@@ -4912,7 +5031,13 @@
 
                 if(window.MathJax && typeof MathJax.typesetPromise === 'function') {
                     mathJaxScriptState = 'ready';
+                    let banner = document.getElementById('fm-offline-math-banner');
+                    if(banner) banner.style.display = 'none';
                     MathJax.typesetPromise(scopeEl ? [scopeEl] : undefined).catch(() => {});
+                    return;
+                }
+                if(mathJaxScriptState === 'failed' || (typeof navigator !== 'undefined' && navigator.onLine === false && mathJaxScriptState !== 'ready')) {
+                    applyOfflineMathFallback(scopeEl);
                     return;
                 }
                 if(mathJaxScriptState === 'loading') return;
@@ -4923,6 +5048,8 @@
                 sc.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
                 sc.onload = function() {
                     mathJaxScriptState = 'ready';
+                    let banner = document.getElementById('fm-offline-math-banner');
+                    if(banner) banner.style.display = 'none';
                     if(window.MathJax && MathJax.startup && MathJax.startup.promise) {
                         MathJax.startup.promise.then(() => {
                             if(typeof MathJax.typesetPromise === 'function') {
@@ -4931,7 +5058,10 @@
                         }).catch(() => {});
                     }
                 };
-                sc.onerror = function() { mathJaxScriptState = 'idle'; };
+                sc.onerror = function() {
+                    mathJaxScriptState = 'failed';
+                    applyOfflineMathFallback(scopeEl);
+                };
                 document.head.appendChild(sc);
             } catch(e) {}
         }
@@ -6970,6 +7100,7 @@ function hexToRgba(hex, alpha) {
         }
 
         function getSetSubjectCategory(s) {
+            if(s && s.type === 'formula') return 'science';
             let n = normalizeViText(s && s.name ? s.name : '');
             if(/\b(anh|english)\b/.test(n)) return 'english';
             if(/\b(toan|ly|vat ly|vat li|hoa|sinh|tin|khtn|steam|stem)\b/.test(n)) return 'science';
@@ -7169,7 +7300,8 @@ function hexToRgba(hex, alpha) {
                     iconColor = '#2563eb';
                 }
 
-                let timeText = s.timeLimit > 0 ? `${Math.round(s.timeLimit / 60)} phút` : 'Tự do';
+                let chapCount = isFormulaSet ? Math.max(1, (s.rawText.match(/^\\\s+/gm) || []).length) : 0;
+                let timeText = isFormulaSet ? `${chapCount} chương · 4 chế độ học` : (s.timeLimit > 0 ? `${Math.round(s.timeLimit / 60)} phút` : 'Tự do');
                 let scoreRec = bestMap[id];
                 let scoreBadgeHtml = '';
                 if (scoreRec && (Number(scoreRec.attempts) || 0) > 0) {
@@ -7181,7 +7313,7 @@ function hexToRgba(hex, alpha) {
                 }
 
                 listHtml += `
-                    <div class="deck-card${isSelected ? ' is-multi-selected' : ''}${isPinned ? ' is-pinned' : ''}" data-set-id="${escapeHtml(id)}" data-qcount="${count}" data-name="${escapeHtml(nameLower)}" data-search="${escapeHtml(searchMeta)}" data-category="${category}" data-term="${termCat}" data-pinned="${isPinned ? '1' : '0'}">
+                    <div class="deck-card${isSelected ? ' is-multi-selected' : ''}${isPinned ? ' is-pinned' : ''}" data-set-id="${escapeHtml(id)}" data-is-formula="${isFormulaSet ? '1' : '0'}" data-qcount="${count}" data-name="${escapeHtml(nameLower)}" data-search="${escapeHtml(searchMeta)}" data-category="${category}" data-term="${termCat}" data-pinned="${isPinned ? '1' : '0'}">
                         <div class="deck-card-main">
                             ${isFormulaSet ? '' : `<label class="deck-select-check" onclick="event.stopPropagation()" title="Tích chọn để trộn kiểm tra nhiều bộ đề cùng lúc">
                                 <input type="checkbox" data-set-id="${escapeHtml(id)}" ${isSelected ? 'checked' : ''} onchange="toggleDeckMultiSelect('${escapeHtml(id)}', this.checked)">
@@ -7209,13 +7341,13 @@ function hexToRgba(hex, alpha) {
                             </div>
                         </div>
                         <div class="deck-actions-group">
-                            <button class="btn btn-pass deck-act-btn" onclick="startFlashcardMode('${id}')" title="Ôn tập bằng thẻ ghi nhớ">
+                            <button class="btn btn-pass deck-act-btn" onclick="startFlashcardMode('${id}')" title="${isFormulaSet ? 'Mở thẳng tab Thẻ ghi nhớ công thức' : 'Ôn tập bằng thẻ ghi nhớ'}">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                                Flashcard
+                                ${isFormulaSet ? 'Thẻ ghi nhớ nhanh' : 'Flashcard'}
                             </button>
-                            <button class="btn deck-act-btn" onclick="openSet('${id}')" title="${isFormulaSet ? 'Mở màn hình học công thức' : 'Làm bài thi trắc nghiệm'}">
+                            <button class="btn deck-act-btn" onclick="openSet('${id}')" title="${isFormulaSet ? 'Mở sổ tay công thức & 4 chế độ luyện tập' : 'Làm bài thi trắc nghiệm'}">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                                ${isFormulaSet ? 'Vào Học công thức' : 'Vào Học / Thi'}
+                                ${isFormulaSet ? 'Mở Sổ tay & Luyện tập' : 'Vào Học / Thi'}
                             </button>
                             <div class="deck-more-actions">
                                 <button class="icon-btn-sm deck-pin-btn${isPinned ? ' is-pinned' : ''}" onclick="togglePinSet('${id}')" title="${isPinned ? 'Bỏ ghim bộ đề' : 'Ghim bộ đề lên đầu'}" style="${isPinned ? 'color:#d97706; border-color:rgba(245,158,11,0.5); background:rgba(245,158,11,0.12);' : ''}">
@@ -7255,7 +7387,7 @@ function hexToRgba(hex, alpha) {
         }
 
         function toggleDeckMultiSelect(setId, checked) {
-            if(!setId || !appData.sets[setId]) return;
+            if(!setId || !appData.sets[setId] || appData.sets[setId].type === 'formula') return;
             if(checked === undefined) checked = !selectedMixedSetIds.has(setId);
             if(checked) selectedMixedSetIds.add(setId);
             else selectedMixedSetIds.delete(setId);
@@ -7269,9 +7401,9 @@ function hexToRgba(hex, alpha) {
         }
 
         function toggleSelectVisibleDecks() {
-            let visibleCards = Array.from(document.querySelectorAll('#sets-list-container .deck-card')).filter(c => c.style.display !== 'none');
+            let visibleCards = Array.from(document.querySelectorAll('#sets-list-container .deck-card:not([data-is-formula="1"])')).filter(c => c.style.display !== 'none');
             if(!visibleCards.length) return;
-            let visibleIds = visibleCards.map(c => c.getAttribute('data-set-id')).filter(Boolean);
+            let visibleIds = visibleCards.map(c => c.getAttribute('data-set-id')).filter(id => id && appData.sets[id] && appData.sets[id].type !== 'formula');
             let allChecked = visibleIds.every(id => selectedMixedSetIds.has(id));
             visibleIds.forEach(id => {
                 if(allChecked) selectedMixedSetIds.delete(id);
@@ -7306,14 +7438,14 @@ function hexToRgba(hex, alpha) {
             let selAllBtn = document.getElementById('multi-select-all-btn');
             if(!bar || !info) return;
 
-            let validIds = Array.from(selectedMixedSetIds).filter(id => appData.sets[id]);
+            let validIds = Array.from(selectedMixedSetIds).filter(id => appData.sets[id] && appData.sets[id].type !== 'formula');
             let totalQ = 0;
             validIds.forEach(id => { totalQ += countQuestionsInSetObj(appData.sets[id]); });
 
-            let visibleIds = Array.from(document.querySelectorAll('#sets-list-container .deck-card'))
+            let visibleIds = Array.from(document.querySelectorAll('#sets-list-container .deck-card:not([data-is-formula="1"])'))
                 .filter(c => c.style.display !== 'none')
                 .map(c => c.getAttribute('data-set-id'))
-                .filter(Boolean);
+                .filter(id => id && appData.sets[id] && appData.sets[id].type !== 'formula');
             if(selAllBtn) {
                 let allVis = visibleIds.length > 0 && visibleIds.every(id => selectedMixedSetIds.has(id));
                 selAllBtn.innerText = allVis ? 'Bỏ chọn đang hiện' : 'Chọn tất cả đang hiện';
@@ -7437,7 +7569,7 @@ function hexToRgba(hex, alpha) {
         }
 
         function buildMixedQuizQuestions(cfg) {
-            let setIds = (cfg && Array.isArray(cfg.setIds)) ? cfg.setIds.filter(id => appData.sets[id]) : [];
+            let setIds = (cfg && Array.isArray(cfg.setIds)) ? cfg.setIds.filter(id => appData.sets[id] && appData.sets[id].type !== 'formula') : [];
             let targetCount = (cfg && cfg.targetCount > 0) ? cfg.targetCount : 0;
             let qTypeFilter = (cfg && cfg.qTypeFilter) ? cfg.qTypeFilter : 'all';
             let smartMix = (cfg && cfg.smartMix !== undefined) ? !!cfg.smartMix : true;
@@ -7714,6 +7846,7 @@ function hexToRgba(hex, alpha) {
         }
 
         function toggleNewSetForm() {
+            if (!requireAuth()) return;
             let box = document.getElementById('new-set-form-box');
             if(!box) return;
             let isHidden = box.style.display === 'none';
@@ -7754,7 +7887,10 @@ function hexToRgba(hex, alpha) {
             saveAppData();
             document.getElementById('new-set-name').value = '';
             renderSetsManager();
-            if(isFormula) openFormulaDemo(id, 'sheet');
+            if(isFormula) {
+                openFormulaDemo(id, 'sheet');
+                if(typeof showToast === 'function') showToast('Đã tạo bộ công thức kèm 1 ví dụ mẫu — bấm Sửa hoặc + Thêm công thức để thêm công thức của bạn.');
+            }
         }
 
         function askAppConfirm(msg, onYes) {
@@ -7778,13 +7914,15 @@ function hexToRgba(hex, alpha) {
         /* === FORMULA LEARNING ENGINE (== syntax + Chapters + Smart Traps + Builder + Visual Editor) === */
         let fmState = {
             setId: null, items: [], tab: 'sheet',
-            chapterFilter: 'all', onlyWeak: false, searchQuery: '',
-            hideAll: false, showDetails: true, hiddenMap: {}, collapsedChaps: {},
-            fcIdx: 0, fcFlipped: false, fcShowHint: false, progress: {},
-            quizMode: 'mixed', quizIdx: 0, quizScore: 0, quizList: [], quizAnswered: false, quizFilterSig: '',
-            bldMode: 'type', bldIdx: 0, bldScore: 0, bldOrder: [], bldCur: null, bldPicked: [], bldAnswered: false, bldFilterSig: '',
-            kbdTab: 'basic', kbdCollapsed: false, sessionLimit: 0, checkAllVarUnits: false, bldShowTable: false,
-            editIdx: -1
+            chapterFilter: 'all', onlyWeak: false, onlyNeedReview: false, searchQuery: '',
+            hideAll: false, hideUnits: false, showDetails: true, hiddenMap: {}, collapsedChaps: {},
+            fcIdx: 0, fcFlipped: false, fcShowHint: false, fcOrder: null, fcDone: false, progress: {},
+            quizMode: 'mixed', quizIdx: 0, quizScore: 0, quizList: [], quizWrongIdxs: [], quizAnswered: false, quizFilterSig: '',
+            bldMode: 'type', bldIdx: 0, bldScore: 0, bldOrder: [], bldWrongIdxs: [], bldCur: null, bldPicked: [], bldAnswered: false, bldFilterSig: '',
+            kbdTab: 'basic', kbdCollapsed: false, hideSystemKbd: (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false),
+            lastCursorPos: null, lastFocusedVarIdx: -1, bldShowTip: false,
+            sessionLimit: 0, checkAllVarUnits: false, bldShowTable: false,
+            editIdx: -1, edActiveInput: null
         };
 
         function getFmItemKey(it) {
@@ -7816,6 +7954,12 @@ function hexToRgba(hex, alpha) {
         function parseFormulaSet(rawText) {
             let linesAll = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
             let items = [], curChap = 'Chung', cur = null;
+            function toMath(x) {
+                let c = stripMathDelims(x);
+                if(!c) return '';
+                let converted = (typeof formatNaturalToPreviewTex === 'function') ? formatNaturalToPreviewTex(c) : c;
+                return wrapDisplayMath(converted);
+            }
             function flushCur() {
                 if(cur && cur.title && cur.eq) items.push(cur);
                 cur = null;
@@ -7823,19 +7967,20 @@ function hexToRgba(hex, alpha) {
             for(let i = 0; i < linesAll.length; i++) {
                 let l = linesAll[i].trim();
                 if(!l) continue;
-                if(/^\\\s+/.test(l)) {
+                let isChapLine = /^\\\s+/.test(l) || (!cur && /^\\/.test(l)) || (/^\\[A-ZÀ-Ỹ]/.test(l) && !/^\\(Delta|Phi|Omega|Sigma)\b/.test(l));
+                if(isChapLine) {
                     flushCur();
-                    curChap = l.replace(/^\\\s+/, '').trim() || 'Chung';
-                } else if(l.startsWith('== ')) {
+                    curChap = l.replace(/^\\\s*/, '').trim() || 'Chung';
+                } else if(/^==\s*/.test(l) && l.replace(/^==\s*/, '').trim()) {
                     flushCur();
-                    cur = { chapter: curChap, title: l.slice(3).trim(), eq: '', dv: '', unit: '', sr: [], traps: [], gt: '' };
+                    cur = { chapter: curChap, title: l.replace(/^==\s*/, '').trim(), eq: '', dv: '', unit: '', sr: [], traps: [], gt: '' };
                 } else if(cur) {
                     if(/^ĐV:/i.test(l)) cur.dv = l.replace(/^ĐV:\s*/i, '');
                     else if(/^UNIT:/i.test(l)) cur.unit = l.replace(/^UNIT:\s*/i, '').trim();
                     else if(/^GT:/i.test(l)) cur.gt = l.replace(/^GT:\s*/i, '');
-                    else if(/^SR:/i.test(l)) cur.sr = l.replace(/^SR:\s*/i, '').split('|').map(x => wrapDisplayMath(x)).filter(Boolean);
-                    else if(/^(BẪY|NHIỄU):/i.test(l)) cur.traps = l.replace(/^(BẪY|NHIỄU):\s*/i, '').split('|').map(x => wrapDisplayMath(x)).filter(Boolean);
-                    else if(!cur.eq) cur.eq = wrapDisplayMath(l);
+                    else if(/^SR:/i.test(l)) cur.sr = l.replace(/^SR:\s*/i, '').split('|').map(toMath).filter(Boolean);
+                    else if(/^(BẪY|NHIỄU):/i.test(l)) cur.traps = l.replace(/^(BẪY|NHIỄU):\s*/i, '').split('|').map(toMath).filter(Boolean);
+                    else if(!cur.eq) cur.eq = toMath(l);
                 }
             }
             flushCur();
@@ -7891,7 +8036,8 @@ function hexToRgba(hex, alpha) {
             for(let i = 0; i < fmState.items.length; i++) {
                 let it = fmState.items[i];
                 if(fmState.chapterFilter !== 'all' && it.chapter !== fmState.chapterFilter) continue;
-                if(fmState.onlyWeak && getFmProgress(i) === 'mastered') continue;
+                if(fmState.onlyNeedReview && getFmProgress(i) !== 'weak') continue;
+                else if(fmState.onlyWeak && getFmProgress(i) === 'mastered') continue;
                 res.push(i);
             }
             return res;
@@ -7928,6 +8074,21 @@ function hexToRgba(hex, alpha) {
             }
             return null;
         }
+        function unwrapFirstSqrt(tex) {
+            let idx = tex.indexOf('\\sqrt{');
+            if(idx < 0) return null;
+            let g1 = readBraceGroup(tex, idx + 5);
+            if(!g1) return null;
+            return tex.slice(0, idx) + g1.content + tex.slice(g1.end);
+        }
+        function hasBalancedBraces(str) {
+            let depth = 0;
+            for(let i = 0; i < str.length; i++) {
+                if(str[i] === '{') depth++;
+                else if(str[i] === '}') { depth--; if(depth < 0) return false; }
+            }
+            return depth === 0;
+        }
         function generateFormulaDistractors(eq, customTraps, fallbackEqs) {
             let core = stripMathDelims(eq);
             let norm = s => stripMathDelims(s).replace(/\s+/g, '');
@@ -7937,7 +8098,8 @@ function hexToRgba(hex, alpha) {
             let seen = new Set([norm(core)]);
             let out = [];
             function isValidCand(c) {
-                if(!c || /\\frac\{\\frac\{/.test(c) || /\\frac\{2\\pi\}\{1\}/.test(c) || /\\frac\{2\}\{1\}/.test(c)) return false;
+                if(!c || !hasBalancedBraces(c)) return false;
+                if(/\\frac\{\\frac\{/.test(c) || /\\frac\{2\\pi\}\{1\}/.test(c) || /\\frac\{2\}\{1\}/.test(c)) return false;
                 if(/\}\^2\b/.test(c) && /\\frac\{[^}]+\}\{[^}]+\}\^2|\\sqrt\{[^}]+\}\^2/.test(c)) return false;
                 return true;
             }
@@ -7967,11 +8129,25 @@ function hexToRgba(hex, alpha) {
                 else if(/\\sin/.test(rhs)) addCand(lhs + ' ' + rhs.replace(/\\sin/, '\\cos'));
             }
             if(out.length < 3 && rhs && !/\^2/.test(rhs)) {
-                if(/\\sqrt\{/.test(rhs)) addCand(lhs + ' ' + rhs.replace(/\\sqrt\{/, '').replace(/\}/, ''));
+                let unwrapped = unwrapFirstSqrt(rhs);
+                if(unwrapped) addCand(lhs + ' ' + unwrapped);
                 else if(/\\frac\{/.test(rhs)) addCand(lhs + ' 2' + rhs);
                 else addCand(lhs + ' ' + rhs + '^2');
             }
-            if(out.length < 3 && rhs && !/\\frac\{1\}\{2\}/.test(rhs)) addCand(lhs + ' \\frac{1}{2}' + rhs);
+            if(out.length < 3 && rhs && !/\\frac\{1\}\{2\}/.test(rhs)) {
+                if(rhs.startsWith('\\frac{')) {
+                    let g1 = readBraceGroup(rhs, 5);
+                    let g2 = g1 ? readBraceGroup(rhs, g1.end) : null;
+                    if(g1 && g2 && g2.end === rhs.length) {
+                        let dInner = /[+\-]/.test(g2.content) ? `2(${g2.content})` : `2${g2.content}`;
+                        addCand(lhs + ' \\frac{' + g1.content + '}{' + dInner + '}');
+                    } else {
+                        addCand(lhs + ' \\frac{1}{2}' + rhs);
+                    }
+                } else {
+                    addCand(lhs + ' \\frac{1}{2}' + rhs);
+                }
+            }
             if(out.length < 3 && rhs && !/^2/.test(rhs)) addCand(lhs + ' 2' + rhs);
             let fb = (fallbackEqs || []).slice();
             for(let i = fb.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [fb[i], fb[j]] = [fb[j], fb[i]]; }
@@ -7986,12 +8162,17 @@ function hexToRgba(hex, alpha) {
 
         function splitRhsTokens(rhs) {
             let s = rhs.trim();
-            // If whole RHS is a single \frac{A}{B}, split into numerator, "/", denominator
             if(s.startsWith('\\frac{')) {
                 let g1 = readBraceGroup(s, 5);
                 let g2 = g1 ? readBraceGroup(s, g1.end) : null;
                 if(g1 && g2 && g2.end === s.length) {
-                    return [g1.content.trim(), '\\div', g2.content.trim()];
+                    let n = g1.content.trim(), d = g2.content.trim();
+                    let nComplex = /[+\-]|\\pm|\\sqrt/.test(n);
+                    let dComplex = /[+\-]|\\pm|\\sqrt/.test(d);
+                    if(!nComplex && !dComplex) return [n, '\\div', d];
+                    let nToks = nComplex ? ['(', ...splitRhsTokens(n), ')'] : [n];
+                    let dToks = dComplex ? ['(', ...splitRhsTokens(d), ')'] : [d];
+                    return [...nToks, '\\div', ...dToks];
                 }
             }
             let tokens = [], i = 0;
@@ -8014,11 +8195,18 @@ function hexToRgba(hex, alpha) {
                         let g1 = readBraceGroup(s, j);
                         let g2 = g1 ? readBraceGroup(s, g1.end) : null;
                         if(g2) j = g2.end;
-                    } else if(cmd === '\\sqrt' || cmd === '\\vec') {
+                    } else if(cmd === '\\sqrt') {
+                        if(s[j] === '[') {
+                            let endBr = s.indexOf(']', j);
+                            if(endBr > j) j = endBr + 1;
+                        }
                         let g1 = readBraceGroup(s, j);
                         if(g1) j = g1.end;
-                    } else if(cmd === '\\cos' || cmd === '\\sin' || cmd === '\\tan') {
-                        let mArg = s.slice(j).match(/^\s*(\\[a-zA-Z]+|[a-zA-Z])/);
+                    } else if(cmd === '\\vec') {
+                        let g1 = readBraceGroup(s, j);
+                        if(g1) j = g1.end;
+                    } else if(['\\cos', '\\sin', '\\tan', '\\cot', '\\log', '\\ln'].includes(cmd)) {
+                        let mArg = s.slice(j).match(/^\s*(\([^)]+\)|\\[a-zA-Z]+|[a-zA-Z])/);
                         if(mArg) j += mArg[0].length;
                     }
                     while(j < s.length && (s[j] === '^' || s[j] === '_')) {
@@ -8054,6 +8242,7 @@ function hexToRgba(hex, alpha) {
                 if(t.includes('\\frac{')) { let sw = swapFirstFrac(t); if(sw) addE(sw); }
                 if(t === '+') addE('-');
                 else if(t === '-') addE('+');
+                else if(t === '\\pm') addE('+');
                 else if(t === '2\\pi') addE('\\frac{1}{2\\pi}');
                 else if(t === '\\frac{1}{2}') addE('2');
                 else if(t.includes('\\cos')) addE(t.replace('\\cos', '\\sin'));
@@ -8061,7 +8250,8 @@ function hexToRgba(hex, alpha) {
                 else if(t === '(n-1)') addE('n');
                 else if(t.includes('^{n-1}')) addE(t.replace('^{n-1}', '^n'));
             });
-            let firstVar = tokens.find(t => /^[a-zA-Z\\][a-zA-Z0-9_]*$/.test(t) && !t.includes('^'));
+            const OP_CMDS = new Set(['\\div', '\\pm', '\\cdot', '\\times', '\\le', '\\ge', '\\ne']);
+            let firstVar = tokens.find(t => !OP_CMDS.has(t) && /^[a-zA-Z\\][a-zA-Z0-9_]*$/.test(t) && !t.includes('^'));
             let fallbacks = [firstVar ? (firstVar + '^2') : '2', '\\frac{1}{2}', '2', '-', '+'];
             fallbacks.forEach(fb => { if(extras.length < 2) addE(fb); });
             return extras.slice(0, 3);
@@ -8078,19 +8268,27 @@ function hexToRgba(hex, alpha) {
             fmState.items = parseFormulaSet(s.rawText || '');
             fmState.chapterFilter = 'all';
             fmState.onlyWeak = false;
+            fmState.onlyNeedReview = false;
             fmState.searchQuery = '';
             fmState.hideAll = false;
+            fmState.hideUnits = false;
             fmState.showDetails = true;
             fmState.hiddenMap = {};
             fmState.fcIdx = 0;
             fmState.fcFlipped = false;
             fmState.fcShowHint = false;
+            fmState.fcOrder = null;
+            fmState.fcDone = false;
             fmState.quizList = [];
+            fmState.quizWrongIdxs = [];
             fmState.quizFilterSig = '';
             fmState.bldOrder = [];
+            fmState.bldWrongIdxs = [];
             fmState.bldFilterSig = '';
             let sInp = document.getElementById('fm-search-inp');
             if(sInp) sInp.value = '';
+            let sClr = document.getElementById('fm-search-clear-btn');
+            if(sClr) sClr.style.display = 'none';
             let ql = document.getElementById('fm-quiz-limit');
             if(ql) ql.value = String(fmState.sessionLimit || 0);
             let bl = document.getElementById('fm-bld-limit');
@@ -8160,28 +8358,44 @@ function hexToRgba(hex, alpha) {
             let chaps = [];
             fmState.items.forEach(it => { if(it.chapter && !chaps.includes(it.chapter)) chaps.push(it.chapter); });
             let masteredCount = fmState.items.filter((_, i) => getFmProgress(i) === 'mastered').length;
-            let weakCount = fmState.items.length - masteredCount;
-            let html = `<button type="button" class="fm-chip${fmState.chapterFilter === 'all' ? ' is-active' : ''}" onclick="setFormulaChapter('all')">Tất cả (${fmState.items.length})</button>`;
+            let reviewCount = fmState.items.filter((_, i) => getFmProgress(i) === 'weak').length;
+            let unmasteredCount = fmState.items.length - masteredCount;
+            function matchStatus(i) {
+                if(fmState.onlyNeedReview) return getFmProgress(i) === 'weak';
+                if(fmState.onlyWeak) return getFmProgress(i) !== 'mastered';
+                return true;
+            }
+            let totalMatched = fmState.items.filter((_, i) => matchStatus(i)).length;
+            let html = `<button type="button" class="fm-chip${fmState.chapterFilter === 'all' ? ' is-active' : ''}" onclick="setFormulaChapter('all')">Tất cả (${totalMatched})</button>`;
             chaps.forEach(ch => {
-                let cnt = fmState.items.filter(it => it.chapter === ch).length;
-                html += `<button type="button" class="fm-chip${fmState.chapterFilter === ch ? ' is-active' : ''}" onclick="setFormulaChapter('${escapeHtml(ch).replace(/'/g, "\\'")}')">${escapeHtml(ch)} (${cnt})</button>`;
+                let cnt = fmState.items.filter((it, i) => it.chapter === ch && matchStatus(i)).length;
+                html += `<button type="button" class="fm-chip${fmState.chapterFilter === ch ? ' is-active' : ''}" style="${cnt === 0 ? 'opacity:0.45;' : ''}" onclick="setFormulaChapter('${escapeHtml(ch).replace(/'/g, "\\'")}')">${escapeHtml(ch)} (${cnt})</button>`;
             });
-            html += `<span style="margin-left:auto; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span style="font-size:12px; font-weight:700; color:#10b981;">Đã thuộc ${masteredCount}/${fmState.items.length}</span>
-                <button type="button" class="fm-chip is-weak${fmState.onlyWeak ? ' is-active' : ''}" onclick="toggleFormulaWeakFilter()">Chưa thuộc (${weakCount})</button>
+            html += `<span style="margin-left:auto; display:inline-flex; align-items:center; gap:6px; flex-shrink:0;">
+                <span style="font-size:12px; font-weight:700; color:#10b981; white-space:nowrap;">Đã thuộc ${masteredCount}/${fmState.items.length}</span>
+                ${reviewCount > 0 ? `<button type="button" class="fm-chip is-weak${fmState.onlyNeedReview ? ' is-active' : ''}" onclick="toggleFormulaNeedReviewFilter()" title="Lọc riêng các câu vừa làm sai hoặc đánh dấu Cần ôn">Cần ôn (${reviewCount})</button>` : ''}
+                <button type="button" class="fm-chip is-weak${fmState.onlyWeak && !fmState.onlyNeedReview ? ' is-active' : ''}" onclick="toggleFormulaWeakFilter()">Chưa thuộc (${unmasteredCount})</button>
                 ${Object.keys(fmState.progress).length ? `<button type="button" class="fm-chip" style="color:var(--text-muted);" onclick="resetFormulaProgress()" title="Đặt lại tiến độ">Đặt lại</button>` : ''}
             </span>`;
             bar.innerHTML = html;
         }
         function setFormulaChapter(ch) {
             fmState.chapterFilter = ch;
-            fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false;
+            fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false; fmState.fcOrder = null; fmState.fcDone = false;
             renderFormulaChapterBar();
             switchFormulaTab(fmState.tab);
         }
         function toggleFormulaWeakFilter() {
+            fmState.onlyNeedReview = false;
             fmState.onlyWeak = !fmState.onlyWeak;
-            fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false;
+            fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false; fmState.fcOrder = null; fmState.fcDone = false;
+            renderFormulaChapterBar();
+            switchFormulaTab(fmState.tab);
+        }
+        function toggleFormulaNeedReviewFilter() {
+            fmState.onlyNeedReview = !fmState.onlyNeedReview;
+            fmState.onlyWeak = false;
+            fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false; fmState.fcOrder = null; fmState.fcDone = false;
             renderFormulaChapterBar();
             switchFormulaTab(fmState.tab);
         }
@@ -8193,8 +8407,8 @@ function hexToRgba(hex, alpha) {
                 let p = document.getElementById('fm-pane-' + t);
                 if(p) p.style.display = (t === fmState.tab) ? 'block' : 'none';
             });
-            document.body.classList.toggle('fm-hide-scroll-fab', fmState.tab === 'flashcard' || fmState.tab === 'builder');
-            let baseSig = fmState.chapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.sessionLimit || 0);
+            document.body.classList.toggle('fm-hide-scroll-fab', fmState.tab !== 'sheet');
+            let baseSig = fmState.chapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.onlyNeedReview ? '1' : '0') + '|' + (fmState.sessionLimit || 0);
             if(fmState.tab === 'sheet') renderFormulaSheet();
             else if(fmState.tab === 'flashcard') renderFormulaFlashcard();
             else if(fmState.tab === 'quiz') {
@@ -8266,10 +8480,13 @@ function hexToRgba(hex, alpha) {
                 }
                 let colonIdx = body.indexOf(':');
                 let approxIdx = body.indexOf('≈');
+                let condMatch = body.match(/^([a-zA-Z][a-zA-Z0-9_]{0,4})\s*([∈≠<>≤≥].+)$/);
                 if(colonIdx > 0 && colonIdx <= 14) {
                     rows.push({ sym: body.slice(0, colonIdx).trim(), name: body.slice(colonIdx + 1).trim(), unit });
                 } else if(approxIdx > 0 && approxIdx <= 8) {
                     rows.push({ sym: body.slice(0, approxIdx).trim(), name: 'Giá trị ' + body.slice(approxIdx).trim(), unit });
+                } else if(condMatch) {
+                    rows.push({ sym: condMatch[1].trim(), name: condMatch[2].trim(), unit });
                 } else {
                     rows.push({ sym: '—', name: body, unit });
                 }
@@ -8294,12 +8511,14 @@ function hexToRgba(hex, alpha) {
                  .replace(/²/g, '^2').replace(/³/g, '^3')
                  .replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2').replace(/ₙ/g, 'n')
                  .replace(/÷/g, '/')
+                 .replace(/[·*]/g, '.')
                  .replace(/m\.?s\^-?2|m\/s\^?2/g, 'm/s^2')
                  .replace(/cm\.?s\^-?2|cm\/s\^?2/g, 'cm/s^2')
                  .replace(/m\.?s\^-?1/g, 'm/s')
                  .replace(/cm\.?s\^-?1/g, 'cm/s')
                  .replace(/rad\.?s\^-?1/g, 'rad/s')
                  .replace(/n\.?m\^-?1/g, 'n/m')
+                 .replace(/^n\.?m$/g, 'n.m')
                  .replace(/^s-([12])$/, 's^-$1')
                  .replace(/^ohm$|^ôm$|^ω$/g, 'ohm')
                  .replace(/^niutơn$|^newton$/g, 'n')
@@ -8322,26 +8541,34 @@ function hexToRgba(hex, alpha) {
             if(!rows || !rows.length) return '';
             let o = opts || {};
             let bodyRows = rows.map((r, ri) => {
-                let unitCell = r.unit ? `<span class="fm-unit-chip">${escapeHtml(r.unit)}</span>` : '<span style="opacity:0.45;">—</span>';
+                if(r.sym === '—' && !r.unit && o.mode !== 'input') {
+                    return `<tr><td colspan="3" style="text-align:left; font-weight:600; color:var(--text-muted); white-space:normal;"><b>Điều kiện:</b> ${escapeHtml(r.name)}</td></tr>`;
+                }
+                let unitCls = (o.hideUnits && r.unit) ? 'fm-unit-chip is-unit-hidden' : 'fm-unit-chip';
+                let unitClick = (o.hideUnits && r.unit) ? ' onclick="this.classList.toggle(\'is-unit-hidden\')" title="Chạm để hiện/ẩn đơn vị"' : '';
+                let unitCell = r.unit ? `<span class="${unitCls}"${unitClick}>${escapeHtml(r.unit)}</span>` : '<span style="opacity:0.45;">—</span>';
                 if(o.mode === 'input' && r.unit) {
                     let val = (o.values && o.values[ri] !== undefined) ? o.values[ri] : '';
                     let resCls = o.results ? (o.results[ri] ? ' is-right' : ' is-wrong') : '';
-                    unitCell = `<input type="text" class="fm-var-unit-inp${resCls}" data-fm-var-idx="${ri}" value="${escapeHtml(val)}" ${o.disabled ? 'disabled' : ''} placeholder="Đơn vị" autocomplete="off" oninput="if(fmState.bldCur){fmState.bldCur.varUnits=fmState.bldCur.varUnits||{}; fmState.bldCur.varUnits[${ri}]=this.value;}">`;
+                    unitCell = `<input type="text" class="fm-var-unit-inp${resCls}" data-fm-var-idx="${ri}" value="${escapeHtml(val)}" ${o.disabled ? 'disabled' : ''} placeholder="Đơn vị" autocomplete="off" onfocus="fmState.lastFocusedVarIdx=${ri}" oninput="if(fmState.bldCur){fmState.bldCur.varUnits=fmState.bldCur.varUnits||{}; fmState.bldCur.varUnits[${ri}]=this.value;}" onkeydown="if(event.key==='Enter'){event.preventDefault(); if(fmState.bldAnswered){fmState.bldIdx++; setupFormulaBuilderQ();} else if(fmState.bldMode==='type') checkFmTypeAnswer(); else checkFmBuilder();}">`;
                     if(o.disabled && o.results && !o.results[ri]) {
                         unitCell += `<div style="font-size:11px; color:#10b981; margin-top:2px;">Chuẩn: ${escapeHtml(r.unit)}</div>`;
                     }
                 }
                 return `<tr><td>${r.sym === '—' ? '—' : formatSymToTex(r.sym)}</td><td>${escapeHtml(r.name)}</td><td>${unitCell}</td></tr>`;
             }).join('');
-            return `<div style="overflow-x:auto; width:100%;"><table class="fm-sym-table"><thead><tr><th>Ký hiệu</th><th>Ý nghĩa / Tên đại lượng</th><th>Đơn vị chuẩn</th></tr></thead><tbody>${bodyRows}</tbody></table></div>`;
+            return `<div class="fm-sym-table-wrap" style="overflow-x:auto; width:100%;"><table class="fm-sym-table"><thead><tr><th>Ký hiệu</th><th>Ý nghĩa / Tên đại lượng</th><th>Đơn vị chuẩn</th></tr></thead><tbody>${bodyRows}</tbody></table></div>`;
         }
-        function renderFmCasioKeypad(targetId, onUpdateName) {
+        const FM_EDITOR_ONLY_KEYS = new Set(['Σ', '∞', '→', '≈', '≤', '≥', '≠']);
+        function renderFmCasioKeypad(targetId, onUpdateName, opts) {
+            let isEditor = !!(opts && opts.forEditor) || targetId === 'fm-ed-eq';
             let tabKeys = Object.keys(FM_KBD_TABS);
             let activeTab = FM_KBD_TABS[fmState.kbdTab] ? fmState.kbdTab : 'basic';
             let mobileTabsHtml = `<div class="fm-kbd-mobile-tabs">${tabKeys.map(k => `<button type="button" class="fm-kbd-tab${k === activeTab ? ' is-active' : ''}" onmousedown="event.preventDefault()" onclick="setFmKbdTab('${k}','${targetId}','${onUpdateName}')">${FM_KBD_TABS[k].label}</button>`).join('')}</div>`;
             let rowsHtml = tabKeys.map(k => {
                 let grp = FM_KBD_TABS[k];
-                let keysHtml = grp.keys.map(([lbl, ins, cur]) =>
+                let keysList = isEditor ? grp.keys : grp.keys.filter(([lbl]) => !FM_EDITOR_ONLY_KEYS.has(lbl));
+                let keysHtml = keysList.map(([lbl, ins, cur]) =>
                     `<button type="button" class="fm-sym-btn" onmousedown="event.preventDefault()" onclick="insertFmCasioKey('${targetId}','${ins.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}',${cur},'${onUpdateName}')">${lbl}</button>`
                 ).join('');
                 return `<div class="fm-kbd-group-row${k === activeTab ? ' is-mobile-active' : ''}">
@@ -8349,10 +8576,12 @@ function hexToRgba(hex, alpha) {
                     <div class="fm-sym-bar" style="margin:0; flex:1;">${keysHtml}</div>
                 </div>`;
             }).join('');
+            let sysKbdBtn = !isEditor ? `<button type="button" class="fm-sym-btn fm-touch-only" style="font-size:11px; ${fmState.hideSystemKbd ? 'border-color:var(--accent-color); color:var(--accent-color);' : ''}" onmousedown="event.preventDefault()" onclick="toggleFmSystemKbd()">${fmState.hideSystemKbd ? 'Bàn phím chữ: Tắt' : 'Bàn phím chữ: Bật'}</button>` : '';
             return `<div class="fm-kbd-box${fmState.kbdCollapsed ? ' is-collapsed' : ''}">
                 <div class="fm-kbd-head">
                     <span style="font-size:11.5px; font-weight:800; color:var(--text-muted);">Bảng ký hiệu toán học</span>
                     <div class="fm-kbd-nav">
+                        ${sysKbdBtn}
                         <button type="button" class="fm-sym-btn" title="Dịch con trỏ trái" onmousedown="event.preventDefault()" onclick="moveFmInputCursor('${targetId}',-1)">←</button>
                         <button type="button" class="fm-sym-btn" title="Dịch con trỏ phải" onmousedown="event.preventDefault()" onclick="moveFmInputCursor('${targetId}',1)">→</button>
                         <button type="button" class="fm-sym-btn" title="Xóa 1 ký tự" onmousedown="event.preventDefault()" onclick="bkspFmInput('${targetId}','${onUpdateName}')">⌫</button>
@@ -8364,6 +8593,22 @@ function hexToRgba(hex, alpha) {
                 ${rowsHtml}
             </div>`;
         }
+        function toggleFmSystemKbd() {
+            fmState.hideSystemKbd = !fmState.hideSystemKbd;
+            let inp = document.getElementById('fm-type-inp');
+            if(inp) {
+                inp.setAttribute('inputmode', fmState.hideSystemKbd ? 'none' : 'text');
+                if(!fmState.hideSystemKbd) inp.focus();
+            }
+            let m = document.getElementById('fm-type-kbd-mount');
+            if(m) m.innerHTML = renderFmCasioKeypad('fm-type-inp', 'updateFmTypePreview');
+        }
+        function resolveFmTargetInput(targetId) {
+            if(targetId === 'fm-ed-eq' && fmState.edActiveInput && document.body.contains(fmState.edActiveInput) && !fmState.edActiveInput.disabled) {
+                return fmState.edActiveInput;
+            }
+            return document.getElementById(targetId);
+        }
         function toggleFmKbdCollapse(targetId, onUpdateName) {
             fmState.kbdCollapsed = !fmState.kbdCollapsed;
             setFmKbdTab(fmState.kbdTab, targetId, onUpdateName);
@@ -8372,72 +8617,147 @@ function hexToRgba(hex, alpha) {
             fmState.kbdTab = tab;
             if(targetId === 'fm-ed-eq') {
                 let m = document.getElementById('fm-ed-kbd-mount');
-                if(m) m.innerHTML = renderFmCasioKeypad('fm-ed-eq', 'updateFormulaEditorPreview');
+                if(m) m.innerHTML = renderFmCasioKeypad('fm-ed-eq', 'updateFormulaEditorPreview', { forEditor: true });
             } else {
                 let m = document.getElementById('fm-type-kbd-mount');
                 if(m) m.innerHTML = renderFmCasioKeypad('fm-type-inp', 'updateFmTypePreview');
             }
-            let inp = document.getElementById(targetId);
-            if(inp) inp.focus();
+            let inp = resolveFmTargetInput(targetId);
+            if(inp && !(targetId === 'fm-type-inp' && fmState.hideSystemKbd)) inp.focus();
+        }
+        function triggerFmInputUpdate(inp, targetId, onUpdateName) {
+            if(inp && inp.id === 'fm-ed-sr' || (inp && inp.id === 'fm-ed-trap')) {
+                updateFormulaEditorExtraPreview();
+            } else if(inp && inp.dataset && inp.dataset.fmEdSymIdx !== undefined) {
+                let si = parseInt(inp.dataset.fmEdSymIdx, 10);
+                if(fmEdSymRows[si]) fmEdSymRows[si].sym = inp.value;
+            } else if(onUpdateName && typeof window[onUpdateName] === 'function') {
+                window[onUpdateName]();
+            }
         }
         function insertFmCasioKey(targetId, snippet, cursorOffset, onUpdateName) {
-            let inp = document.getElementById(targetId);
+            let inp = resolveFmTargetInput(targetId);
             if(!inp || inp.disabled) return;
-            let s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
-            inp.value = inp.value.slice(0, s) + snippet + inp.value.slice(e);
-            let pos = s + (typeof cursorOffset === 'number' ? cursorOffset : snippet.length);
-            inp.focus();
-            try { inp.setSelectionRange(pos, pos); } catch(err) {}
-            if(onUpdateName && typeof window[onUpdateName] === 'function') window[onUpdateName]();
+            let useVirtualPos = (targetId === 'fm-type-inp' && fmState.hideSystemKbd && fmState.lastCursorPos !== null);
+            let s = useVirtualPos ? Math.min(fmState.lastCursorPos, inp.value.length) : (inp.selectionStart ?? inp.value.length);
+            let e = useVirtualPos ? s : (inp.selectionEnd ?? inp.value.length);
+            let sel = (e > s) ? inp.value.slice(s, e) : '';
+            let inserted = snippet, pos = s + (typeof cursorOffset === 'number' ? cursorOffset : snippet.length);
+            if(sel) {
+                if(snippet === '()/()') { inserted = '(' + sel + ')/()'; pos = s + sel.length + 4; }
+                else if(snippet === '√()' || snippet === '∛()' || snippet === '^()' || snippet === '_()' || snippet === '()') {
+                    let openIdx = snippet.indexOf('(');
+                    inserted = snippet.slice(0, openIdx + 1) + sel + ')';
+                    pos = s + inserted.length;
+                } else if(snippet === '||') { inserted = '|' + sel + '|'; pos = s + inserted.length; }
+            }
+            inp.value = inp.value.slice(0, s) + inserted + inp.value.slice(e);
+            fmState.lastCursorPos = pos;
+            if(!(targetId === 'fm-type-inp' && fmState.hideSystemKbd)) {
+                inp.focus();
+                try { inp.setSelectionRange(pos, pos); } catch(err) {}
+            }
+            triggerFmInputUpdate(inp, targetId, onUpdateName);
         }
         function moveFmInputCursor(targetId, delta) {
-            let inp = document.getElementById(targetId);
+            let inp = resolveFmTargetInput(targetId);
             if(!inp || inp.disabled) return;
-            let pos = Math.max(0, Math.min(inp.value.length, (inp.selectionStart ?? inp.value.length) + delta));
-            inp.focus();
-            try { inp.setSelectionRange(pos, pos); } catch(err) {}
+            let curPos = (targetId === 'fm-type-inp' && fmState.hideSystemKbd && fmState.lastCursorPos !== null) ? fmState.lastCursorPos : (inp.selectionStart ?? inp.value.length);
+            let pos = Math.max(0, Math.min(inp.value.length, curPos + delta));
+            fmState.lastCursorPos = pos;
+            if(!(targetId === 'fm-type-inp' && fmState.hideSystemKbd)) {
+                inp.focus();
+                try { inp.setSelectionRange(pos, pos); } catch(err) {}
+            }
         }
         function bkspFmInput(targetId, onUpdateName) {
-            let inp = document.getElementById(targetId);
+            let inp = resolveFmTargetInput(targetId);
             if(!inp || inp.disabled) return;
-            let s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+            let useVirtualPos = (targetId === 'fm-type-inp' && fmState.hideSystemKbd && fmState.lastCursorPos !== null);
+            let s = useVirtualPos ? Math.min(fmState.lastCursorPos, inp.value.length) : (inp.selectionStart ?? inp.value.length);
+            let e = useVirtualPos ? s : (inp.selectionEnd ?? inp.value.length);
+            let newPos = s;
             if(s !== e) {
                 inp.value = inp.value.slice(0, s) + inp.value.slice(e);
-                try { inp.setSelectionRange(s, s); } catch(err) {}
+                newPos = s;
             } else if(s > 0) {
                 inp.value = inp.value.slice(0, s - 1) + inp.value.slice(s);
-                try { inp.setSelectionRange(s - 1, s - 1); } catch(err) {}
+                newPos = s - 1;
             }
-            inp.focus();
-            if(onUpdateName && typeof window[onUpdateName] === 'function') window[onUpdateName]();
+            fmState.lastCursorPos = newPos;
+            if(!(targetId === 'fm-type-inp' && fmState.hideSystemKbd)) {
+                inp.focus();
+                try { inp.setSelectionRange(newPos, newPos); } catch(err) {}
+            }
+            triggerFmInputUpdate(inp, targetId, onUpdateName);
         }
         function clearFmInput(targetId, onUpdateName) {
-            let inp = document.getElementById(targetId);
+            let inp = resolveFmTargetInput(targetId);
             if(!inp || inp.disabled) return;
             inp.value = '';
-            inp.focus();
-            if(onUpdateName && typeof window[onUpdateName] === 'function') window[onUpdateName]();
+            fmState.lastCursorPos = 0;
+            if(!(targetId === 'fm-type-inp' && fmState.hideSystemKbd)) inp.focus();
+            triggerFmInputUpdate(inp, targetId, onUpdateName);
         }
 
+        function updateFmSearchQuery(val) {
+            fmState.searchQuery = val || '';
+            let inp = document.getElementById('fm-search-inp');
+            if(inp && inp.value !== fmState.searchQuery) inp.value = fmState.searchQuery;
+            let clr = document.getElementById('fm-search-clear-btn');
+            if(clr) clr.style.display = fmState.searchQuery ? 'inline-flex' : 'none';
+            renderFormulaSheet();
+        }
+        function normalizeFormulaForSearch(tex) {
+            let s = stripMathDelims(tex || '');
+            if(!s) return '';
+            s = replaceLatexFracs(s);
+            s = replaceLatexSqrts(s);
+            let symVer = s.replace(/\\cdot|\\times/g, '')
+                          .replace(/\\pi/g, 'π')
+                          .replace(/\\omega/g, 'ω')
+                          .replace(/\\Delta/g, 'Δ')
+                          .replace(/\\alpha/g, 'α')
+                          .replace(/\\varphi|\\phi/g, 'φ')
+                          .replace(/\\pm/g, '±')
+                          .replace(/\\(sin|cos|tan|cot|log|ln)/g, ' $1 ')
+                          .replace(/[{}]/g, '')
+                          .replace(/\(([a-zA-Z0-9_]+)\)\/\(([a-zA-Z0-9_]+)\)/g, '$1/$2')
+                          .replace(/sqrt\(([^)]+)\)/g, '√($1)');
+            let asciiVer = symVer.replace(/π/g, 'pi').replace(/ω/g, 'omega').replace(/Δ/g, 'delta').replace(/α/g, 'alpha').replace(/φ/g, 'phi').replace(/√/g, 'sqrt');
+            let compactSym = symVer.replace(/\^/g, '').replace(/\s+/g, '');
+            let compactAscii = asciiVer.replace(/\^/g, '').replace(/\s+/g, '');
+            return symVer + ' ' + asciiVer + ' ' + compactSym + ' ' + compactAscii;
+        }
         function renderFormulaSheet() {
             let list = document.getElementById('fm-sheet-list');
             let cnt = document.getElementById('fm-sheet-count');
             let hideBtn = document.getElementById('fm-hide-all-btn');
-            if(hideBtn) hideBtn.textContent = fmState.hideAll ? 'Hiện tất cả' : 'Ẩn tất cả';
+            if(hideBtn) hideBtn.textContent = fmState.hideAll ? 'Hiện công thức' : 'Che công thức';
+            let hideUnitsBtn = document.getElementById('fm-hide-units-btn');
+            if(hideUnitsBtn) hideUnitsBtn.textContent = fmState.hideUnits ? 'Hiện đơn vị' : 'Che đơn vị';
             let detBtn = document.getElementById('fm-details-btn');
             if(detBtn) detBtn.textContent = fmState.showDetails ? 'Ẩn chi tiết' : 'Hiện chi tiết';
             if(!list) return;
-            let qNorm = normalizeViText(fmState.searchQuery || '');
+            let qRaw = (fmState.searchQuery || '').trim();
+            let qNorm = normalizeViText(qRaw);
+            let qCompact = qNorm.replace(/\s+/g, '').replace(/²/g, '2').replace(/³/g, '3').replace(/\^/g, '');
             let idxs = getFilteredFormulaIndices().filter(idx => {
                 if(!qNorm) return true;
                 let it = fmState.items[idx];
-                let eqPlain = stripMathDelims(it.eq || '');
-                let srPlain = (it.sr || []).map(stripMathDelims).join(' ');
-                return normalizeViText(it.title + ' ' + it.chapter + ' ' + it.dv + ' ' + it.gt + ' ' + eqPlain + ' ' + srPlain).includes(qNorm);
+                let eqSearch = normalizeFormulaForSearch(it.eq);
+                let srSearch = (it.sr || []).map(normalizeFormulaForSearch).join(' ');
+                let hay = normalizeViText(it.title + ' ' + it.chapter + ' ' + it.dv + ' ' + it.gt + ' ' + eqSearch + ' ' + srSearch);
+                if(hay.includes(qNorm)) return true;
+                let hayCompact = hay.replace(/\s+/g, '');
+                return qCompact ? hayCompact.includes(qCompact) : false;
             });
             if(cnt) cnt.textContent = idxs.length + ' công thức';
             if(!idxs.length) {
-                list.innerHTML = `<div class="fm-card" style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">${fmState.onlyWeak ? 'Đã hoàn thành toàn bộ công thức trong phạm vi đang lọc.' : 'Không tìm thấy công thức phù hợp.'}</div>`;
+                let clearBtnHtml = (fmState.onlyWeak || fmState.onlyNeedReview || qRaw)
+                    ? `<div style="margin-top:10px;"><button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:12.5px;" onclick="fmState.onlyWeak=false; fmState.onlyNeedReview=false; updateFmSearchQuery(''); renderFormulaChapterBar();">Hiện tất cả công thức</button></div>`
+                    : '';
+                list.innerHTML = `<div class="fm-card" style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">${fmState.onlyWeak || fmState.onlyNeedReview ? 'Đã hoàn thành toàn bộ công thức trong phạm vi đang lọc.' : 'Không tìm thấy công thức phù hợp.'}${clearBtnHtml}</div>`;
                 return;
             }
             let lastChap = null, html = '';
@@ -8455,17 +8775,17 @@ function hexToRgba(hex, alpha) {
                 let isHid = fmState.hiddenMap[idx] !== undefined ? fmState.hiddenMap[idx] : fmState.hideAll;
                 let st = getFmProgress(idx);
                 let symRows = parseSymbolTable(it.dv);
-                let tblHtml = symRows.length ? renderSymbolTableHtml(symRows) : '';
+                let tblHtml = symRows.length ? renderSymbolTableHtml(symRows, { hideUnits: fmState.hideUnits }) : '';
                 let srHtml = (it.sr && it.sr.length) ? `<div class="fm-meta"><b>Suy ra:</b></div><div class="fm-sr-row">${it.sr.map(x => `<span class="fm-sr-chip">${x}</span>`).join('')}</div>` : '';
                 let detHtml = fmState.showDetails ? `${tblHtml}${srHtml}${it.gt ? `<div class="fm-meta" style="margin-top:4px;"><b>Lưu ý:</b> ${escapeHtml(it.gt)}</div>` : ''}` : '';
                 let isMastered = st === 'mastered';
-                let mastBtn = `<button type="button" class="pop-pen-mini-btn" style="padding:2px 8px; font-size:11px; ${isMastered ? 'color:#10b981; border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.12);' : ''}" onclick="toggleFmSheetMastered(${idx})" title="Đánh dấu Đã thuộc / Chưa thuộc">${isMastered ? '✓ Đã thuộc' : 'Thuộc'}</button>`;
+                let mastBtn = `<button type="button" class="pop-pen-mini-btn" style="padding:3px 9px; font-size:11.5px; ${isMastered ? 'color:#10b981; border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.12);' : ''}" onclick="toggleFmSheetMastered(${idx})" title="Đánh dấu Đã thuộc / Chưa thuộc">${isMastered ? '✓ Đã thuộc' : 'Đánh dấu thuộc'}</button>`;
                 html += `<div class="fm-card${st === 'weak' ? ' is-weak' : ''}">
                     <div class="fm-card-title">
-                        <span>${idx + 1}. ${escapeHtml(it.title)}</span>
-                        <span style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">${mastBtn}<button type="button" class="pop-pen-mini-btn" style="padding:2px 8px; font-size:11px;" onclick="openFormulaEditor(${idx})" title="Chỉnh sửa công thức">Sửa</button></span>
+                        <span>${idx + 1}. ${escapeHtml(it.title)}${st === 'weak' ? ' <span style="font-size:11px; color:#f59e0b;">(Cần ôn)</span>' : ''}</span>
+                        <span style="display:inline-flex; align-items:center; gap:8px; flex-shrink:0;">${mastBtn}<button type="button" class="pop-pen-mini-btn" style="padding:3px 9px; font-size:11.5px;" onclick="openFormulaEditor(${idx})" title="Chỉnh sửa công thức">Sửa</button></span>
                     </div>
-                    <div class="fm-eq-box${isHid ? ' is-hidden' : ''}" onclick="toggleSingleFormulaHide(${idx})"><div class="fm-eq-inner">${it.eq}</div></div>
+                    <div class="fm-eq-box${isHid ? ' is-hidden' : ''}" onclick="toggleSingleFormulaHide(${idx}, this)"><div class="fm-eq-inner">${it.eq}</div></div>
                     ${detHtml}
                 </div>`;
             });
@@ -8483,26 +8803,68 @@ function hexToRgba(hex, alpha) {
             fmState.collapsedChaps[chKey] = !fmState.collapsedChaps[chKey];
             renderFormulaSheet();
         }
-        function toggleSingleFormulaHide(idx) {
+        function toggleSingleFormulaHide(idx, el) {
             let cur = fmState.hiddenMap[idx] !== undefined ? fmState.hiddenMap[idx] : fmState.hideAll;
-            fmState.hiddenMap[idx] = !cur;
+            let next = !cur;
+            fmState.hiddenMap[idx] = next;
+            if(el && el.classList) { el.classList.toggle('is-hidden', next); return; }
             renderFormulaSheet();
         }
         function toggleAllFormulaHide() { fmState.hideAll = !fmState.hideAll; fmState.hiddenMap = {}; renderFormulaSheet(); }
+        function toggleFormulaUnitsHide() { fmState.hideUnits = !fmState.hideUnits; renderFormulaSheet(); }
         function toggleFormulaDetails() { fmState.showDetails = !fmState.showDetails; renderFormulaSheet(); }
 
+        function getFmFlashcardIdxs() {
+            let base = getFilteredFormulaIndices();
+            if(Array.isArray(fmState.fcOrder)) {
+                let allowed = new Set(base);
+                let kept = fmState.fcOrder.filter(i => allowed.has(i));
+                if(kept.length === base.length) return kept;
+            }
+            return base;
+        }
+        function shuffleFormulaFlashcards() {
+            let arr = getFilteredFormulaIndices().slice();
+            for(let i = arr.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+            fmState.fcOrder = arr;
+            fmState.fcIdx = 0;
+            fmState.fcFlipped = false;
+            fmState.fcShowHint = false;
+            fmState.fcDone = false;
+            renderFormulaFlashcard();
+            if(typeof showToast === 'function') showToast('Đã trộn ngẫu nhiên thứ tự thẻ ghi nhớ.');
+        }
         function renderFormulaFlashcard() {
-            let idxs = getFilteredFormulaIndices();
+            let idxs = getFmFlashcardIdxs();
             let card = document.getElementById('fm-fc-card');
             let pEl = document.getElementById('fm-fc-progress');
             let mEl = document.getElementById('fm-fc-mastered-count');
+            let ctrl = document.getElementById('fm-fc-controls');
             let mCount = fmState.items.filter((_, i) => getFmProgress(i) === 'mastered').length;
             if(mEl) mEl.textContent = `Đã thuộc: ${mCount} / ${fmState.items.length}`;
             if(!idxs.length) {
                 if(pEl) pEl.textContent = '0 / 0';
-                if(card) card.innerHTML = `<div class="fm-fc-name">Đã thuộc toàn bộ công thức trong mục này.</div><div class="fm-meta">Tắt bộ lọc "Chưa thuộc" để xem lại toàn bộ danh sách.</div>`;
+                if(ctrl) ctrl.style.display = 'none';
+                if(card) card.innerHTML = `<div class="fm-fc-name">Đã thuộc toàn bộ công thức trong mục này.</div>
+                    <div class="fm-meta">Bạn có thể chuyển sang làm Trắc nghiệm hoặc mở lại toàn bộ danh sách.</div>
+                    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                        <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); fmState.onlyWeak=false; fmState.onlyNeedReview=false; fmState.fcDone=false; renderFormulaChapterBar(); renderFormulaFlashcard();">Hiện tất cả công thức</button>
+                        <button type="button" class="btn" onclick="event.stopPropagation(); switchFormulaTab('quiz');">Bước 3: Làm Trắc nghiệm →</button>
+                    </div>`;
                 return;
             }
+            if(fmState.fcDone) {
+                if(pEl) pEl.textContent = `Hoàn thành ${idxs.length} / ${idxs.length} thẻ`;
+                if(ctrl) ctrl.style.display = 'none';
+                if(card) card.innerHTML = `<div class="fm-fc-name">Bạn đã xem hết ${idxs.length} thẻ ghi nhớ!</div>
+                    <div class="fm-meta">Tiến độ hiện tại: Đã thuộc ${mCount} / ${fmState.items.length} công thức.</div>
+                    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                        <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); fmState.fcDone=false; fmState.fcIdx=0; fmState.fcFlipped=false; renderFormulaFlashcard();">Ôn lại từ đầu</button>
+                        <button type="button" class="btn" onclick="event.stopPropagation(); switchFormulaTab('quiz');">Bước 3: Làm Trắc nghiệm →</button>
+                    </div>`;
+                return;
+            }
+            if(ctrl) ctrl.style.display = 'flex';
             if(fmState.fcIdx >= idxs.length) fmState.fcIdx = 0;
             let origIdx = idxs[fmState.fcIdx];
             let it = fmState.items[origIdx];
@@ -8518,13 +8880,13 @@ function hexToRgba(hex, alpha) {
                         : '';
                     hintHtml = `<div style="margin-top:4px;"><button type="button" class="pop-pen-mini-btn" style="padding:4px 10px; font-size:12px;" onclick="event.stopPropagation(); fmState.fcShowHint=!fmState.fcShowHint; renderFormulaFlashcard();">${fmState.fcShowHint ? 'Ẩn gợi ý ký hiệu' : 'Gợi ý ký hiệu'}</button>${hintBody}</div>`;
                 }
-                card.innerHTML = `<div class="fm-fc-badge">${st === 'mastered' ? 'Đã thuộc · ' : (st === 'weak' ? 'Chưa thuộc · ' : '')}Mặt trước — Nhấn vào thẻ hoặc vuốt để chuyển</div>
+                card.innerHTML = `<div class="fm-fc-badge">${st === 'mastered' ? 'Đã thuộc · ' : (st === 'weak' ? 'Cần ôn · ' : '')}Mặt trước — Chạm/Nhấn vào thẻ để lật xem công thức</div>
                     <div class="fm-fc-name">${escapeHtml(it.title)}</div>
                     ${hintHtml}`;
             } else {
                 let tblHtml = symRows.length ? `<div style="text-align:left; max-width:620px; width:100%; margin:0 auto;">${renderSymbolTableHtml(symRows)}</div>` : '';
                 let srHtml = (it.sr && it.sr.length) ? `<div class="fm-sr-row" style="justify-content:center;">${it.sr.map(x => `<span class="fm-sr-chip">${x}</span>`).join('')}</div>` : '';
-                card.innerHTML = `<div class="fm-fc-badge">Mặt sau — ${escapeHtml(it.title)}</div>
+                card.innerHTML = `<div class="fm-fc-badge">Mặt sau — ${escapeHtml(it.title)} · Nhấn vào thẻ để lật lại</div>
                     <div class="fm-fc-eq">${it.eq}</div>
                     ${tblHtml}
                     ${srHtml}
@@ -8532,34 +8894,58 @@ function hexToRgba(hex, alpha) {
             }
             if(!card.dataset.swipeBound) {
                 card.dataset.swipeBound = '1';
-                let sx = 0, sy = 0;
-                card.addEventListener('touchstart', ev => { if(ev.touches.length === 1) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; } }, { passive: true });
+                let sx = 0, sy = 0, ignoreSwipe = false;
+                card.addEventListener('touchstart', ev => {
+                    if(ev.touches.length === 1) {
+                        sx = ev.touches[0].clientX; sy = ev.touches[0].clientY;
+                        let scrollBox = ev.target && ev.target.closest ? ev.target.closest('.fm-fc-eq, .fm-sym-table-wrap') : null;
+                        ignoreSwipe = !!(scrollBox && scrollBox.scrollWidth > scrollBox.clientWidth + 2);
+                    }
+                }, { passive: true });
                 card.addEventListener('touchend', ev => {
-                    if(!ev.changedTouches.length) return;
+                    if(ignoreSwipe || !ev.changedTouches.length || fmState.fcDone) return;
                     let dx = ev.changedTouches[0].clientX - sx, dy = ev.changedTouches[0].clientY - sy;
                     if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) stepFormulaCard(dx < 0 ? 1 : -1);
                 }, { passive: true });
             }
             typesetMath(card);
         }
-        function flipFormulaCard() { fmState.fcFlipped = !fmState.fcFlipped; renderFormulaFlashcard(); }
+        function flipFormulaCard() { if(fmState.fcDone) return; fmState.fcFlipped = !fmState.fcFlipped; renderFormulaFlashcard(); }
         function stepFormulaCard(delta) {
-            let idxs = getFilteredFormulaIndices();
+            let idxs = getFmFlashcardIdxs();
             if(!idxs.length) return;
+            if(delta > 0 && fmState.fcIdx + 1 >= idxs.length) {
+                fmState.fcDone = true;
+                fmState.fcFlipped = false;
+                renderFormulaFlashcard();
+                return;
+            }
+            fmState.fcDone = false;
             fmState.fcIdx = (fmState.fcIdx + delta + idxs.length) % idxs.length;
             fmState.fcFlipped = false;
             fmState.fcShowHint = false;
             renderFormulaFlashcard();
         }
         function markFormulaMastered(isOk) {
-            let idxs = getFilteredFormulaIndices();
-            if(!idxs.length) return;
+            let idxs = getFmFlashcardIdxs();
+            if(!idxs.length || fmState.fcDone) return;
             let origIdx = idxs[fmState.fcIdx];
             setFmProgress(origIdx, isOk ? 'mastered' : 'weak');
             saveFmProgress();
             renderFormulaChapterBar();
-            if(fmState.onlyWeak && isOk) fmState.fcFlipped = false;
-            else fmState.fcIdx = (fmState.fcIdx + 1) % Math.max(1, getFilteredFormulaIndices().length);
+            let nextIdxs = getFmFlashcardIdxs();
+            if(!nextIdxs.length) {
+                fmState.fcFlipped = false;
+                renderFormulaFlashcard();
+                return;
+            }
+            if((fmState.onlyWeak || fmState.onlyNeedReview) && isOk) {
+                if(fmState.fcIdx >= nextIdxs.length) fmState.fcIdx = 0;
+            } else if(fmState.fcIdx + 1 >= nextIdxs.length) {
+                fmState.fcDone = true;
+            } else {
+                fmState.fcIdx++;
+            }
             fmState.fcFlipped = false;
             fmState.fcShowHint = false;
             renderFormulaFlashcard();
@@ -8570,31 +8956,48 @@ function hexToRgba(hex, alpha) {
             document.querySelectorAll('#fm-quiz-mode-bar .fm-chip').forEach(b => b.classList.toggle('is-active', b.dataset.fmQmode === fmState.quizMode));
             startFormulaQuiz();
         }
-        function startFormulaQuiz() {
-            let idxs = getFilteredFormulaIndices();
+        function buildFormulaUnitQuizQ(origIdx, it) {
+            let rows = parseSymbolTable(it.dv).filter(r => r.unit && r.sym !== '—');
+            if(!rows.length) return null;
+            let pick = rows[Math.floor(Math.random() * rows.length)];
+            let expectedNorm = normalizeUnit(pick.unit);
+            let pool = FM_QUICK_UNITS.filter(u => normalizeUnit(u) !== expectedNorm);
+            for(let i = pool.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+            let opts = [{ label: pick.unit, ok: true, isMath: false }, ...pool.slice(0, 3).map(u => ({ label: u, ok: false, isMath: false }))];
+            for(let i = opts.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+            return { origIdx, prompt: `Đơn vị chuẩn của đại lượng "${pick.name}" (${pick.sym}) trong "${it.title}" là:`, subEq: '', opts };
+        }
+        function startFormulaQuiz(customIdxs) {
+            let idxs = Array.isArray(customIdxs) ? customIdxs.slice() : getFilteredFormulaIndices();
             let allEqs = fmState.items.map(it => it.eq);
             let qList = [];
             idxs.forEach(origIdx => {
                 let it = fmState.items[origIdx];
+                if(!it) return;
                 let qType = fmState.quizMode;
                 if(qType === 'mixed') {
-                    let poolT = ['forward', 'reverse'];
+                    let poolT = ['forward'];
+                    if(fmState.items.length >= 2) poolT.push('reverse');
                     if(it.sr && it.sr.length) poolT.push('derive');
+                    if(parseSymbolTable(it.dv).some(r => r.unit && r.sym !== '—')) poolT.push('unit');
                     qType = poolT[Math.floor(Math.random() * poolT.length)];
                 }
-                if(qType === 'derive' && !(it.sr && it.sr.length)) qType = 'forward';
-                if(qType === 'reverse') {
-                    let otherTitles = fmState.items.filter((_, i) => i !== origIdx).map(x => x.title);
-                    for(let i = otherTitles.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [otherTitles[i], otherTitles[j]] = [otherTitles[j], otherTitles[i]]; }
-                    let opts = [{ label: it.title, ok: true, isMath: false }, ...otherTitles.slice(0, 3).map(t => ({ label: t, ok: false, isMath: false }))];
-                    for(let i = opts.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
-                    qList.push({ origIdx, prompt: `Biểu thức sau là công thức của đại lượng / định luật nào?`, subEq: it.eq, opts });
-                } else if(qType === 'derive') {
+                if(qType === 'derive') {
+                    if(!(it.sr && it.sr.length)) return;
                     let targetSr = it.sr[Math.floor(Math.random() * it.sr.length)];
                     let traps = generateFormulaDistractors(targetSr, [], allEqs);
                     let opts = [{ label: targetSr, ok: true, isMath: true }, ...traps.map(t => ({ label: t, ok: false, isMath: true }))];
                     for(let i = opts.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
                     qList.push({ origIdx, prompt: `Từ công thức "${it.title}", biểu thức chuyển vế (suy ra) đúng là:`, subEq: it.eq, opts });
+                } else if(qType === 'unit') {
+                    let uq = buildFormulaUnitQuizQ(origIdx, it);
+                    if(uq) qList.push(uq);
+                } else if(qType === 'reverse' && fmState.items.length >= 2) {
+                    let otherTitles = fmState.items.filter((_, i) => i !== origIdx).map(x => x.title);
+                    for(let i = otherTitles.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [otherTitles[i], otherTitles[j]] = [otherTitles[j], otherTitles[i]]; }
+                    let opts = [{ label: it.title, ok: true, isMath: false }, ...otherTitles.slice(0, 3).map(t => ({ label: t, ok: false, isMath: false }))];
+                    for(let i = opts.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+                    qList.push({ origIdx, prompt: `Biểu thức sau là công thức của đại lượng / định luật nào?`, subEq: it.eq, opts });
                 } else {
                     let traps = generateFormulaDistractors(it.eq, it.traps, allEqs);
                     let opts = [{ label: it.eq, ok: true, isMath: true }, ...traps.map(t => ({ label: t, ok: false, isMath: true }))];
@@ -8603,12 +9006,13 @@ function hexToRgba(hex, alpha) {
                 }
             });
             for(let i = qList.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [qList[i], qList[j]] = [qList[j], qList[i]]; }
-            if(fmState.sessionLimit > 0) qList = qList.slice(0, fmState.sessionLimit);
+            if(!Array.isArray(customIdxs) && fmState.sessionLimit > 0) qList = qList.slice(0, fmState.sessionLimit);
             fmState.quizList = qList;
+            fmState.quizWrongIdxs = [];
             fmState.quizIdx = 0;
             fmState.quizScore = 0;
             fmState.quizAnswered = false;
-            fmState.quizFilterSig = fmState.chapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.sessionLimit || 0) + '|' + fmState.quizMode;
+            fmState.quizFilterSig = Array.isArray(customIdxs) ? '' : (fmState.chapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.onlyNeedReview ? '1' : '0') + '|' + (fmState.sessionLimit || 0) + '|' + fmState.quizMode);
             renderFormulaQuizQ();
         }
         function renderFormulaQuizQ() {
@@ -8619,15 +9023,29 @@ function hexToRgba(hex, alpha) {
             if(sEl) sEl.textContent = `Đúng: ${fmState.quizScore}`;
             if(!fmState.quizList.length) {
                 if(pEl) pEl.textContent = '0 / 0';
-                body.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted);">Không có công thức nào trong bộ lọc hiện tại.</div>`;
+                let msg = fmState.quizMode === 'derive'
+                    ? 'Chương / bộ lọc hiện tại chưa có công thức suy ra (SR).'
+                    : (fmState.quizMode === 'unit' ? 'Chương / bộ lọc hiện tại chưa có dữ liệu đơn vị chuẩn.' : 'Không có công thức nào trong bộ lọc hiện tại.');
+                body.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted);">
+                    <div>${msg}</div>
+                    ${fmState.quizMode !== 'mixed' ? `<div style="margin-top:10px;"><button type="button" class="btn btn-secondary" onclick="setFormulaQuizMode('mixed')">Chuyển sang chế độ Tổng hợp</button></div>` : ''}
+                </div>`;
                 return;
             }
             if(fmState.quizIdx >= fmState.quizList.length) {
                 if(pEl) pEl.textContent = 'Hoàn thành';
+                let wrongUniq = Array.from(new Set(fmState.quizWrongIdxs || []));
+                let retryWrongBtn = wrongUniq.length
+                    ? `<button type="button" class="btn btn-pass" onclick="startFormulaQuiz(${JSON.stringify(wrongUniq)})">Ôn lại ${wrongUniq.length} câu vừa sai</button>`
+                    : '';
                 body.innerHTML = `<div style="text-align:center; padding:18px 8px;">
                     <div style="font-size:1.45rem; font-weight:800; margin-bottom:10px;">Kết quả: ${fmState.quizScore} / ${fmState.quizList.length} câu</div>
-                    <div class="fm-meta" style="margin-bottom:14px;">Các công thức trả lời sai đã được tự động chuyển vào mục <b>Chưa thuộc</b>.</div>
-                    <button type="button" class="btn" onclick="startFormulaQuiz()">Làm lại</button>
+                    <div class="fm-meta" style="margin-bottom:14px;">${wrongUniq.length ? 'Các công thức trả lời sai đã được tự động đánh dấu <b>Cần ôn</b>.' : 'Bạn đã trả lời chính xác toàn bộ lượt này!'}</div>
+                    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+                        ${retryWrongBtn}
+                        <button type="button" class="btn btn-secondary" onclick="startFormulaQuiz()">Làm lại</button>
+                        <button type="button" class="btn" onclick="switchFormulaTab('builder')">Bước 4: Tự điền công thức →</button>
+                    </div>
                 </div>`;
                 return;
             }
@@ -8640,6 +9058,12 @@ function hexToRgba(hex, alpha) {
                 <div id="fm-quiz-fb" style="display:none; margin-top:10px;" class="fm-meta"></div>`;
             typesetMath(body);
         }
+        function markFmQuizItemMastered(origIdx, btn) {
+            setFmProgress(origIdx, 'mastered');
+            saveFmProgress();
+            renderFormulaChapterBar();
+            if(btn) { btn.textContent = '✓ Đã đánh dấu thuộc'; btn.disabled = true; }
+        }
         function answerFormulaQuiz(btn, origIdx) {
             if(fmState.quizAnswered) return;
             fmState.quizAnswered = true;
@@ -8648,6 +9072,7 @@ function hexToRgba(hex, alpha) {
                 fmState.quizScore++;
                 if(getFmProgress(origIdx) === 'weak') { setFmProgress(origIdx, undefined); saveFmProgress(); renderFormulaChapterBar(); }
             } else {
+                fmState.quizWrongIdxs.push(origIdx);
                 setFmProgress(origIdx, 'weak');
                 saveFmProgress();
                 renderFormulaChapterBar();
@@ -8664,10 +9089,16 @@ function hexToRgba(hex, alpha) {
             if(fb) {
                 let symRows = parseSymbolTable(qItem.dv);
                 let tblHtml = symRows.length ? renderSymbolTableHtml(symRows) : '';
+                let mastBtnHtml = (isOk && getFmProgress(origIdx) !== 'mastered')
+                    ? `<button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:12.5px; color:#10b981; border-color:rgba(16,185,129,0.45);" onclick="markFmQuizItemMastered(${origIdx}, this)">✓ Đánh dấu Đã thuộc</button>`
+                    : '';
                 fb.style.display = 'block';
-                fb.innerHTML = `<div style="margin-bottom:6px;"><b style="color:${isOk ? '#10b981' : '#ef4444'};">${isOk ? 'Chính xác.' : 'Chưa chính xác (đã chuyển vào mục Chưa thuộc).'}</b>${qItem.gt ? ' · ' + escapeHtml(qItem.gt) : ''}</div>
+                fb.innerHTML = `<div style="margin-bottom:6px;"><b style="color:${isOk ? '#10b981' : '#ef4444'};">${isOk ? 'Chính xác.' : 'Chưa chính xác (đã chuyển vào mục Cần ôn).'}</b>${qItem.gt ? ' · ' + escapeHtml(qItem.gt) : ''}</div>
                     ${tblHtml}
-                    <div style="margin-top:10px;"><button type="button" id="fm-quiz-next-btn" class="btn" style="padding:7px 14px; font-size:13px;" onclick="fmState.quizIdx++; renderFormulaQuizQ();">${fmState.quizIdx + 1 >= fmState.quizList.length ? 'Xem kết quả' : 'Câu tiếp theo → (Enter)'}</button></div>`;
+                    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <button type="button" id="fm-quiz-next-btn" class="btn" style="padding:7px 14px; font-size:13px;" onclick="fmState.quizIdx++; renderFormulaQuizQ();">${fmState.quizIdx + 1 >= fmState.quizList.length ? 'Xem kết quả' : 'Câu tiếp theo → (Enter)'}</button>
+                        ${mastBtnHtml}
+                    </div>`;
                 typesetMath(fb);
             }
         }
@@ -8694,15 +9125,29 @@ function hexToRgba(hex, alpha) {
             }
             return res;
         }
+        function replaceSubParens(s) {
+            let out = '', i = 0;
+            while(i < s.length) {
+                if(s[i] === '_' && s[i + 1] === '(') {
+                    let g = readParenGroup(s, i + 1);
+                    if(g) { out += g.content; i = g.end; continue; }
+                }
+                out += s[i++];
+            }
+            return out;
+        }
         function canonicalizeFormulaRhs(raw, expectHasOmega) {
             let s = stripMathDelims(raw);
             if(s.includes('=')) s = s.slice(s.indexOf('=') + 1);
             s = replaceLatexFracs(s);
             s = replaceLatexSqrts(s);
-            s = s.replace(/\\sqrt\[3\]\{([^}]+)\}/g, 'cbrt($1)')
+            s = replaceSubParens(s);
+            s = s.replace(/(\d),(\d)/g, '$1.$2')
+                 .replace(/\\sqrt\[3\]\{([^}]+)\}/g, 'cbrt($1)')
                  .replace(/\\vec\{([^}]+)\}/g, '$1')
                  .replace(/\\text\{([^}]+)\}/g, '$1')
                  .replace(/\\left|\\right/g, '')
+                 .replace(/\^\\circ|°/g, '')
                  .replace(/\\cdot|\\times|[·×*]/g, '*')
                  .replace(/\\pi|π/gi, 'pi')
                  .replace(/\\omega|ω/gi, 'omega')
@@ -8732,12 +9177,9 @@ function hexToRgba(hex, alpha) {
                  .replace(/_([a-zA-Z0-9]+)/g, '$1')
                  .replace(/\^\{([^}]+)\}/g, '^($1)')
                  .replace(/\\max/gi, 'max').replace(/\\min/gi, 'min')
-                 .replace(/0[.,]5/g, '(1/2)')
                  .replace(/\s+/g, '');
             if(expectHasOmega && !/omega/i.test(s)) s = s.replace(/w/g, 'omega');
             s = s.replace(/\^\(([a-zA-Z0-9])\)/g, '^$1');
-            s = s.replace(/\(([a-zA-Z0-9]+)\)/g, '$1');
-            s = s.replace(/(cos|sin|tan|cot)\((alpha|phi|theta|[a-zA-Z])\)/g, '$1($2)');
             return s.toLowerCase();
         }
         function tokenizeMathCanon(expr) {
@@ -8874,8 +9316,16 @@ function hexToRgba(hex, alpha) {
             }
             return true;
         }
-        function isFormulaRhsMatch(userRaw, expectedRhsTex) {
+        function isFormulaRhsMatch(userRaw, expectedRhsTex, expectedLhsTex) {
             if(!String(userRaw || '').trim()) return false;
+            let rawStr = stripMathDelims(userRaw);
+            if(expectedLhsTex && rawStr.includes('=')) {
+                let uLhs = rawStr.slice(0, rawStr.indexOf('=')).trim();
+                let lhsHasOmega = /\\omega|ω/i.test(expectedLhsTex);
+                let ul = canonicalizeFormulaRhs('=' + uLhs, lhsHasOmega).replace(/\*/g, '');
+                let el = canonicalizeFormulaRhs('=' + expectedLhsTex, lhsHasOmega).replace(/\*/g, '');
+                if(ul && el && ul !== el) return false;
+            }
             let hasOmega = /\\omega|ω/i.test(expectedRhsTex);
             let u = canonicalizeFormulaRhs(userRaw, hasOmega);
             let e = canonicalizeFormulaRhs(expectedRhsTex, hasOmega);
@@ -8883,10 +9333,6 @@ function hexToRgba(hex, alpha) {
             let uNoMul = u.replace(/\*/g, ''), eNoMul = e.replace(/\*/g, '');
             if(uNoMul === eNoMul) return true;
             if(isFormulaNumericEquiv(u, e)) return true;
-            let stripHalf = x => x.replace(/^\(?1\/2\)?(.+)$/, '$1/2');
-            if(stripHalf(uNoMul) === stripHalf(eNoMul)) return true;
-            let noOuterFracParens = x => x.replace(/^\(([^()]+)\)\/([^/]+)$/, '$1/$2');
-            if(noOuterFracParens(uNoMul) === noOuterFracParens(eNoMul)) return true;
             return false;
         }
         function readParenGroup(str, startIdx) {
@@ -8904,13 +9350,65 @@ function hexToRgba(hex, alpha) {
         function formatNaturalToPreviewTex(raw) {
             let s = stripMathDelims(raw);
             if(!s) return '';
-            // Normalize superscript/subscript unicode shortcuts first
             s = s.replace(/²/g, '^2').replace(/³/g, '^3')
-                 .replace(/₀/g, '_0').replace(/₁/g, '_1').replace(/₂/g, '_2').replace(/ₙ/g, '_n');
-            // Convert bare √x or ∛x (without parens) like √Δ, √2, √k
+                 .replace(/₀/g, '_0').replace(/₁/g, '_1').replace(/₂/g, '_2').replace(/ₙ/g, '_n')
+                 .replace(/_max\b/gi, '_{\\max}').replace(/_min\b/gi, '_{\\min}');
             s = s.replace(/∛([a-zA-Z0-9πωαφΔλθρμηεΦΩ](?:_[a-zA-Z0-9]+)?)/g, '∛($1)')
                  .replace(/√([a-zA-Z0-9πωαφΔλθρμηεΦΩ](?:_[a-zA-Z0-9]+)?)/g, '√($1)');
-            // Convert balanced √(...), ∛(...), sqrt(...), ^(...), _(...), (...)/(...), (...)/atom, atom/(...) recursively
+            function readAtomBackward(str) {
+                let end = str.length;
+                while(end > 0 && str[end - 1] === ' ') end--;
+                let i = end;
+                while(i > 0) {
+                    let ch = str[i - 1];
+                    if(ch === '}') {
+                        let depth = 0, j = i - 1;
+                        while(j >= 0) {
+                            if(str[j] === '}') depth++;
+                            else if(str[j] === '{') { depth--; if(depth === 0) break; }
+                            j--;
+                        }
+                        if(j < 0) break;
+                        i = j;
+                        if(i > 0 && (str[i - 1] === '^' || str[i - 1] === '_')) { i--; continue; }
+                        let cmdM = str.slice(0, i).match(/(\\(?:sqrt(?:\[\d+\])?|frac|vec|text))$/);
+                        if(cmdM) { i -= cmdM[1].length; continue; }
+                        continue;
+                    }
+                    if(/[a-zA-Z0-9\\πωαφΔλθρμηεΦΩ_^]/.test(ch)) { i--; continue; }
+                    break;
+                }
+                let atom = str.slice(i, end);
+                return atom ? { atom, start: i } : null;
+            }
+            function readAtomForward(str, start) {
+                let i = start;
+                while(i < str.length && str[i] === ' ') i++;
+                let begin = i;
+                while(i < str.length) {
+                    if(str[i] === '\\') {
+                        let m = str.slice(i).match(/^\\[a-zA-Z]+/);
+                        if(m) {
+                            i += m[0].length;
+                            if(m[0] === '\\sqrt' && str[i] === '[') {
+                                let eb = str.indexOf(']', i);
+                                if(eb > i) i = eb + 1;
+                            }
+                            if(str[i] === '{') { let g = readBraceGroup(str, i); if(g) i = g.end; }
+                            if(m[0] === '\\frac' && str[i] === '{') { let g2 = readBraceGroup(str, i); if(g2) i = g2.end; }
+                            continue;
+                        }
+                    }
+                    if(str[i] === '{') {
+                        let g = readBraceGroup(str, i);
+                        if(g) { i = g.end; continue; }
+                    }
+                    if(/[a-zA-Z0-9πωαφΔλθρμηεΦΩ_^]/.test(str[i])) { i++; continue; }
+                    break;
+                }
+                let atom = str.slice(begin, i);
+                return atom ? { atom, end: i } : null;
+            }
             function convertGroups(str, depth) {
                 if(depth > 6) return str;
                 let out = '', i = 0;
@@ -8937,33 +9435,42 @@ function hexToRgba(hex, alpha) {
                     }
                     if(str[i] === '(') {
                         let g1 = readParenGroup(str, i);
-                        if(g1 && str[g1.end] === '/') {
-                            if(str[g1.end + 1] === '(') {
-                                let g2 = readParenGroup(str, g1.end + 1);
-                                if(g2) {
-                                    let num = convertGroups(g1.content.trim(), depth + 1) || '\\square';
-                                    let den = convertGroups(g2.content.trim(), depth + 1) || '\\square';
-                                    out += '\\frac{' + num + '}{' + den + '}';
-                                    i = g2.end; continue;
-                                }
-                            } else {
-                                let mDen = str.slice(g1.end + 1).match(/^([a-zA-Z0-9\\πωαφΔλθρμηεΦΩ_^{}]+)/);
-                                if(mDen) {
-                                    let num = convertGroups(g1.content.trim(), depth + 1) || '\\square';
-                                    let den = convertGroups(mDen[1], depth + 1);
-                                    out += '\\frac{' + num + '}{' + den + '}';
-                                    i = g1.end + 1 + mDen[1].length; continue;
+                        if(g1) {
+                            let sp = g1.end;
+                            while(sp < str.length && str[sp] === ' ') sp++;
+                            if(str[sp] === '/') {
+                                let sp2 = sp + 1;
+                                while(sp2 < str.length && str[sp2] === ' ') sp2++;
+                                if(str[sp2] === '(') {
+                                    let g2 = readParenGroup(str, sp2);
+                                    if(g2) {
+                                        let num = convertGroups(g1.content.trim(), depth + 1) || '\\square';
+                                        let den = convertGroups(g2.content.trim(), depth + 1) || '\\square';
+                                        out += '\\frac{' + num + '}{' + den + '}';
+                                        i = g2.end; continue;
+                                    }
+                                } else {
+                                    let rest = convertGroups(str.slice(sp2), depth + 1);
+                                    let mDen = readAtomForward(rest, 0);
+                                    if(mDen) {
+                                        let num = convertGroups(g1.content.trim(), depth + 1) || '\\square';
+                                        out += '\\frac{' + num + '}{' + mDen.atom + '}' + rest.slice(mDen.end);
+                                        return out;
+                                    }
                                 }
                             }
                         }
                     }
-                    // Handle atom/(...) like E/(R_N+r) or 1/(2π)
-                    if(str[i] === '/' && str[i + 1] === '(') {
-                        let g2 = readParenGroup(str, i + 1);
-                        let mNum = out.match(/([a-zA-Z0-9\\πωαφΔλθρμηεΦΩ_^{}]+)$/);
-                        if(g2 && mNum) {
-                            out = out.slice(0, out.length - mNum[1].length) + '\\frac{' + mNum[1] + '}{' + (convertGroups(g2.content.trim(), depth + 1) || '\\square') + '}';
-                            i = g2.end; continue;
+                    if(str[i] === '/') {
+                        let sp2 = i + 1;
+                        while(sp2 < str.length && str[sp2] === ' ') sp2++;
+                        if(str[sp2] === '(') {
+                            let g2 = readParenGroup(str, sp2);
+                            let prev = readAtomBackward(out);
+                            if(g2 && prev) {
+                                out = out.slice(0, prev.start) + '\\frac{' + prev.atom + '}{' + (convertGroups(g2.content.trim(), depth + 1) || '\\square') + '}';
+                                i = g2.end; continue;
+                            }
                         }
                     }
                     out += str[i++];
@@ -8971,11 +9478,18 @@ function hexToRgba(hex, alpha) {
                 return out;
             }
             s = convertGroups(s, 0);
-            // Convert atom/atom fractions preserving exponents like mv^2/2 -> \frac{mv^2}{2}, m/k -> \frac{m}{k}
-            s = s.replace(/([a-zA-Z0-9\\πωαφΔλθρμηεΦΩ_]+(?:\^(?:\{[^{}]+\}|[a-zA-Z0-9]))*)\/([a-zA-Z0-9\\πωαφΔλθρμηεΦΩ_]+(?:\^(?:\{[^{}]+\}|[a-zA-Z0-9]))*)/g, '\\frac{$1}{$2}');
-            // Convert standard functions if not already LaTeX-escaped
+            // Leading numeric fraction before variables: 1/2mv^2 -> \frac{1}{2}mv^2
+            s = s.replace(/(^|[=+\-(\s])(\d+)\s*\/\s*(\d+)([a-zA-Z\\πωαφΔλθρμηεΦΩ])/g, '$1\\frac{$2}{$3}$4');
+            // Convert remaining atom / atom fractions with balanced braces
+            let fracGuard = 0;
+            while(s.includes('/') && fracGuard++ < 12) {
+                let slashIdx = s.indexOf('/');
+                let left = readAtomBackward(s.slice(0, slashIdx));
+                let right = readAtomForward(s, slashIdx + 1);
+                if(!left || !right) break;
+                s = s.slice(0, left.start) + '\\frac{' + left.atom + '}{' + right.atom + '}' + s.slice(right.end);
+            }
             s = s.replace(/(?<!\\)\b(sin|cos|tan|cot|log|ln)\b/gi, m => '\\' + m.toLowerCase());
-            // Convert Greek letters & math operators
             s = s.replace(/π/g, '\\pi ').replace(/ω/g, '\\omega ').replace(/α/g, '\\alpha ')
                  .replace(/φ/g, '\\varphi ').replace(/Δ/g, '\\Delta ').replace(/λ/g, '\\lambda ')
                  .replace(/θ/g, '\\theta ').replace(/ρ/g, '\\rho ').replace(/μ/g, '\\mu ')
@@ -8992,33 +9506,55 @@ function hexToRgba(hex, alpha) {
             document.querySelectorAll('#fm-bld-mode-bar .fm-chip').forEach(b => b.classList.toggle('is-active', b.dataset.fmBmode === fmState.bldMode));
             startFormulaBuilder();
         }
-        function startFormulaBuilder() {
-            let idxs = getFilteredFormulaIndices().filter(i => stripMathDelims(fmState.items[i].eq).includes('='));
+        function startFormulaBuilder(customIdxs) {
+            let baseIdxs = Array.isArray(customIdxs) ? customIdxs.slice() : getFilteredFormulaIndices();
+            let idxs = baseIdxs.filter(i => fmState.items[i] && stripMathDelims(fmState.items[i].eq).includes('='));
+            let skippedCount = baseIdxs.length - idxs.length;
+            let skipEl = document.getElementById('fm-bld-skip-note');
+            if(skipEl) {
+                skipEl.style.display = skippedCount > 0 ? 'block' : 'none';
+                skipEl.textContent = skippedCount > 0 ? `Lưu ý: Đã bỏ qua ${skippedCount} biểu thức không chứa dấu "=" trong phần Tự điền.` : '';
+            }
             for(let i = idxs.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [idxs[i], idxs[j]] = [idxs[j], idxs[i]]; }
-            if(fmState.sessionLimit > 0) idxs = idxs.slice(0, fmState.sessionLimit);
+            if(!Array.isArray(customIdxs) && fmState.sessionLimit > 0) idxs = idxs.slice(0, fmState.sessionLimit);
             fmState.bldOrder = idxs;
+            fmState.bldWrongIdxs = [];
             fmState.bldIdx = 0;
             fmState.bldScore = 0;
-            fmState.bldFilterSig = fmState.chapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.sessionLimit || 0) + '|' + fmState.bldMode;
+            fmState.bldAnswered = false;
+            fmState.bldFilterSig = Array.isArray(customIdxs) ? '' : (fmState.chapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.onlyNeedReview ? '1' : '0') + '|' + (fmState.sessionLimit || 0) + '|' + fmState.bldMode);
             setupFormulaBuilderQ();
         }
         function setupFormulaBuilderQ() {
             let body = document.getElementById('fm-bld-body');
             let pEl = document.getElementById('fm-bld-progress');
             let sEl = document.getElementById('fm-bld-score');
+            let allUnitCb = document.getElementById('fm-check-all-units-cb');
             if(sEl) sEl.textContent = `Đúng: ${fmState.bldScore}`;
             if(!body) return;
             if(!fmState.bldOrder.length) {
+                fmState.bldAnswered = false;
+                if(allUnitCb) allUnitCb.disabled = false;
                 if(pEl) pEl.textContent = '0 / 0';
                 body.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted);">Không có công thức phù hợp trong bộ lọc hiện tại.</div>`;
                 return;
             }
             if(fmState.bldIdx >= fmState.bldOrder.length) {
+                fmState.bldAnswered = false;
+                if(allUnitCb) allUnitCb.disabled = false;
                 if(pEl) pEl.textContent = 'Hoàn thành';
+                let wrongUniq = Array.from(new Set(fmState.bldWrongIdxs || []));
+                let retryWrongBtn = wrongUniq.length
+                    ? `<button type="button" class="btn btn-pass" onclick="startFormulaBuilder(${JSON.stringify(wrongUniq)})">Ôn lại ${wrongUniq.length} câu vừa sai</button>`
+                    : '';
                 body.innerHTML = `<div style="text-align:center; padding:18px 8px;">
                     <div style="font-size:1.45rem; font-weight:800; margin-bottom:10px;">Kết quả: ${fmState.bldScore} / ${fmState.bldOrder.length} công thức</div>
-                    <div class="fm-meta" style="margin-bottom:14px;">Các công thức chưa đúng đã được chuyển vào mục <b>Chưa thuộc</b>.</div>
-                    <button type="button" class="btn" onclick="startFormulaBuilder()">Luyện tập lại</button>
+                    <div class="fm-meta" style="margin-bottom:14px;">${wrongUniq.length ? 'Các công thức đúng đã được đánh dấu <b>Đã thuộc</b>; các câu sai được chuyển vào mục <b>Cần ôn</b>.' : 'Xuất sắc! Toàn bộ công thức đã được đánh dấu <b>Đã thuộc</b>.'}</div>
+                    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+                        ${retryWrongBtn}
+                        <button type="button" class="btn btn-secondary" onclick="startFormulaBuilder()">Luyện tập lại</button>
+                        <button type="button" class="btn" onclick="switchFormulaTab('sheet')">Quay lại Bảng tra cứu</button>
+                    </div>
                 </div>`;
                 return;
             }
@@ -9038,6 +9574,8 @@ function hexToRgba(hex, alpha) {
             fmState.bldPicked = [];
             fmState.bldAnswered = false;
             fmState.bldShowTable = false;
+            fmState.lastCursorPos = 0;
+            fmState.lastFocusedVarIdx = -1;
             if(pEl) pEl.textContent = `Câu ${fmState.bldIdx + 1} / ${fmState.bldOrder.length}`;
             renderFormulaBuilderQ();
         }
@@ -9045,7 +9583,7 @@ function hexToRgba(hex, alpha) {
             let hasVarUnits = fmState.checkAllVarUnits && cur.symRows && cur.symRows.some(r => !!r.unit);
             if(!cur.mainUnit && !hasVarUnits) return '';
             let boxCls = fmState.bldAnswered ? (cur.unitOk ? ' is-right' : ' is-wrong') : '';
-            let quickBtns = !fmState.bldAnswered ? `<div class="fm-unit-quick-row">${FM_QUICK_UNITS.map(u => `<button type="button" class="fm-sym-btn" style="padding:3px 8px; font-size:11.5px;" onclick="setFmQuickUnit('${u}')">${u}</button>`).join('')}</div>` : '';
+            let quickBtns = !fmState.bldAnswered ? `<div class="fm-unit-quick-row">${FM_QUICK_UNITS.map(u => `<button type="button" class="fm-sym-btn" style="padding:3px 8px; font-size:11.5px;" onmousedown="event.preventDefault()" onclick="setFmQuickUnit('${u}')">${u}</button>`).join('')}</div>` : '';
             if(hasVarUnits) {
                 return `<div class="fm-unit-box${boxCls}">
                     <div style="font-size:12.5px; font-weight:800; color:var(--text-color);">Bắt buộc — Điền đơn vị chuẩn cho từng đại lượng:</div>
@@ -9064,18 +9602,22 @@ function hexToRgba(hex, alpha) {
         function setFmQuickUnit(u) {
             if(!fmState.bldCur || fmState.bldAnswered) return;
             if(fmState.checkAllVarUnits) {
+                let targetEl = null;
                 let ae = document.activeElement;
                 if(ae && ae.classList && ae.classList.contains('fm-var-unit-inp') && !ae.disabled) {
-                    ae.value = u;
-                    let vi = parseInt(ae.dataset.fmVarIdx, 10);
-                    fmState.bldCur.varUnits[vi] = u;
-                    return;
+                    targetEl = ae;
+                } else if(fmState.lastFocusedVarIdx >= 0) {
+                    targetEl = document.querySelector(`#fm-bld-body .fm-var-unit-inp[data-fm-var-idx="${fmState.lastFocusedVarIdx}"]:not(:disabled)`);
                 }
-                let firstEmpty = Array.from(document.querySelectorAll('#fm-bld-body .fm-var-unit-inp:not(:disabled)')).find(el => !el.value.trim());
-                if(firstEmpty) {
-                    firstEmpty.value = u;
-                    fmState.bldCur.varUnits[parseInt(firstEmpty.dataset.fmVarIdx, 10)] = u;
-                    firstEmpty.focus();
+                if(!targetEl) {
+                    targetEl = Array.from(document.querySelectorAll('#fm-bld-body .fm-var-unit-inp:not(:disabled)')).find(el => !el.value.trim());
+                }
+                if(targetEl) {
+                    targetEl.value = u;
+                    let vi = parseInt(targetEl.dataset.fmVarIdx, 10);
+                    fmState.bldCur.varUnits[vi] = u;
+                    fmState.lastFocusedVarIdx = vi;
+                    targetEl.focus();
                 }
                 return;
             }
@@ -9130,14 +9672,24 @@ function hexToRgba(hex, alpha) {
                 : '';
             if(fmState.bldMode === 'type') {
                 let rowCls = fmState.bldAnswered ? (cur.eqOk ? ' is-right' : ' is-wrong') : '';
+                let tipHtml = !fmState.bldAnswered
+                    ? `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                        <button type="button" class="pop-pen-mini-btn" style="padding:2px 8px; font-size:11px;" onclick="fmState.bldShowTip=!fmState.bldShowTip; renderFormulaBuilderQ();">${fmState.bldShowTip ? 'Ẩn gợi ý gõ' : '? Gợi ý gõ nhanh'}</button>
+                        ${fmState.bldShowTip ? `<span style="font-size:11.5px; color:var(--text-muted);">Chỉ cần nhập vế phải; dùng <b>/</b> cho phân số, <b>( )</b> bọc mẫu số nhiều biến, <b>*</b> hoặc dấu cách cho phép nhân.</span>` : ''}
+                    </div>`
+                    : '';
+                let previewContent = cur.userVal
+                    ? ('$$' + cur.lhs + ' = ' + formatNaturalToPreviewTex(cur.userVal.includes('=') ? cur.userVal.slice(cur.userVal.indexOf('=') + 1) : cur.userVal) + '$$')
+                    : '<span style="font-size:12px; color:var(--text-muted);">Hiển thị xem trước biểu thức...</span>';
                 body.innerHTML = `<div style="font-size:1.05rem; font-weight:800;">Viết công thức: <span style="color:var(--accent-color);">${escapeHtml(cur.it.title)}</span></div>
                     ${refBtnHtml}
+                    ${tipHtml}
                     <div class="fm-type-row${rowCls}">
                         <span class="fm-type-lhs">$$${cur.lhs} =$$</span>
-                        <input type="text" id="fm-type-inp" class="fm-type-inp" value="${escapeHtml(cur.userVal || '')}" ${fmState.bldAnswered ? 'disabled' : ''} placeholder="Nhập vế phải (VD: 1/2 mv², 2π√(m/k), u₁·q^(n-1))..." autocomplete="off" autocapitalize="off" spellcheck="false" oninput="updateFmTypePreview()" onkeydown="if(event.key==='Enter'){event.preventDefault(); if(fmState.bldAnswered){fmState.bldIdx++; setupFormulaBuilderQ();} else checkFmTypeAnswer();}">
+                        <input type="text" id="fm-type-inp" class="fm-type-inp" inputmode="${fmState.hideSystemKbd ? 'none' : 'text'}" value="${escapeHtml(cur.userVal || '')}" ${fmState.bldAnswered ? 'disabled' : ''} placeholder="Nhập vế phải (VD: 1/2 mv², 2π√(m/k))..." autocomplete="off" autocapitalize="off" spellcheck="false" onclick="fmState.lastCursorPos=this.selectionStart" onkeyup="fmState.lastCursorPos=this.selectionStart" oninput="fmState.lastCursorPos=this.selectionStart; updateFmTypePreview()" onkeydown="if(event.key==='Enter'){event.preventDefault(); if(fmState.bldAnswered){fmState.bldIdx++; setupFormulaBuilderQ();} else checkFmTypeAnswer();}">
                     </div>
-                    ${!fmState.bldAnswered ? `<div class="fm-preview-box" id="fm-type-preview" style="min-height:46px; margin-bottom:8px;"><span style="font-size:12px; color:var(--text-muted);">Hiển thị xem trước biểu thức...</span></div>
-                    <div id="fm-type-kbd-mount">${renderFmCasioKeypad('fm-type-inp', 'updateFmTypePreview')}</div>` : ''}
+                    <div class="fm-preview-box" id="fm-type-preview" style="min-height:46px; margin-bottom:8px;">${previewContent}</div>
+                    ${!fmState.bldAnswered ? `<div id="fm-type-kbd-mount">${renderFmCasioKeypad('fm-type-inp', 'updateFmTypePreview')}</div>` : ''}
                     ${unitHtml}
                     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
                         ${!fmState.bldAnswered ? `<button type="button" class="btn btn-pass" style="padding:8px 18px; font-size:13px; margin-left:auto;" onclick="checkFmTypeAnswer()">Kiểm tra (Enter)</button>` : `<button type="button" id="fm-bld-next-btn" class="btn" style="padding:8px 18px; font-size:13px; margin-left:auto;" onclick="fmState.bldIdx++; setupFormulaBuilderQ();">${fmState.bldIdx + 1 >= fmState.bldOrder.length ? 'Xem kết quả' : 'Câu tiếp theo → (Enter)'}</button>`}
@@ -9146,7 +9698,7 @@ function hexToRgba(hex, alpha) {
                 typesetMath(body);
                 if(!fmState.bldAnswered) {
                     let inp = document.getElementById('fm-type-inp');
-                    if(inp) { inp.focus(); updateFmTypePreview(); }
+                    if(inp && !fmState.hideSystemKbd) { inp.focus(); }
                 }
                 return;
             }
@@ -9191,8 +9743,11 @@ function hexToRgba(hex, alpha) {
             fmState.bldAnswered = true;
             if(isAllOk) {
                 fmState.bldScore++;
-                if(getFmProgress(cur.origIdx) === 'weak') { setFmProgress(cur.origIdx, undefined); saveFmProgress(); renderFormulaChapterBar(); }
+                setFmProgress(cur.origIdx, 'mastered');
+                saveFmProgress();
+                renderFormulaChapterBar();
             } else {
+                fmState.bldWrongIdxs.push(cur.origIdx);
                 setFmProgress(cur.origIdx, 'weak');
                 saveFmProgress();
                 renderFormulaChapterBar();
@@ -9205,10 +9760,10 @@ function hexToRgba(hex, alpha) {
             if(fmState.bldAnswered || !fmState.bldCur) return;
             let inp = document.getElementById('fm-type-inp');
             let val = inp ? inp.value.trim() : '';
-            if(!val) { if(typeof showToast === 'function') showToast('Vui lòng nhập biểu thức trước khi kiểm tra.'); return; }
+            if(!val) { if(typeof showToast === 'function') showToast('Vui lòng nhập biểu thức trước khi kiểm tra.', 'warning'); return; }
             let cur = fmState.bldCur;
             cur.userVal = val;
-            finalizeFmBuilderCheck(cur, isFormulaRhsMatch(val, cur.rhs));
+            finalizeFmBuilderCheck(cur, isFormulaRhsMatch(val, cur.rhs, cur.lhs));
         }
         function pickFmBldToken(id) {
             if(fmState.bldAnswered || !fmState.bldCur) return;
@@ -9241,12 +9796,73 @@ function hexToRgba(hex, alpha) {
 
         // === VISUAL FORMULA EDITOR (WITH 3-TAB KEYPAD & 3-COL SYMBOL ROWS) ===
         let fmEdSymRows = [];
+        function latexToNaturalEditable(tex) {
+            let s = stripMathDelims(tex || '');
+            if(!s) return '';
+            s = s.replace(/\\left|\\right/g, '');
+            let guard = 0;
+            while(s.includes('\\frac{') && guard++ < 10) {
+                let idx = s.indexOf('\\frac{');
+                let g1 = readBraceGroup(s, idx + 5);
+                let g2 = g1 ? readBraceGroup(s, g1.end) : null;
+                if(!g2) break;
+                let n = g1.content.trim(), d = g2.content.trim();
+                let nWrap = /[+\-\s]/.test(n) ? '(' + n + ')' : n;
+                let dWrap = /[+\-\s]|\\pi|\\omega/.test(d) ? '(' + d + ')' : d;
+                s = s.slice(0, idx) + nWrap + '/' + dWrap + s.slice(g2.end);
+            }
+            guard = 0;
+            while(s.includes('\\sqrt[3]{') && guard++ < 8) {
+                let idx = s.indexOf('\\sqrt[3]{');
+                let g1 = readBraceGroup(s, idx + 8);
+                if(!g1) break;
+                s = s.slice(0, idx) + '∛(' + g1.content.trim() + ')' + s.slice(g1.end);
+            }
+            guard = 0;
+            while(s.includes('\\sqrt{') && guard++ < 8) {
+                let idx = s.indexOf('\\sqrt{');
+                let g1 = readBraceGroup(s, idx + 5);
+                if(!g1) break;
+                s = s.slice(0, idx) + '√(' + g1.content.trim() + ')' + s.slice(g1.end);
+            }
+            s = s.replace(/\\vec\{([^{}]+)\}/g, '$1')
+                 .replace(/\\text\{([^{}]+)\}/g, '$1')
+                 .replace(/\\max\b/g, 'max').replace(/\\min\b/g, 'min')
+                 .replace(/\\pi\b/g, 'π').replace(/\\omega\b/g, 'ω').replace(/\\alpha\b/g, 'α')
+                 .replace(/\\varphi\b|\\phi\b/g, 'φ').replace(/\\Delta\b/g, 'Δ').replace(/\\lambda\b/g, 'λ')
+                 .replace(/\\theta\b/g, 'θ').replace(/\\rho\b/g, 'ρ').replace(/\\mu\b/g, 'μ')
+                 .replace(/\\eta\b/g, 'η').replace(/\\varepsilon\b|\\epsilon\b/g, 'ε')
+                 .replace(/\\Phi\b/g, 'Φ').replace(/\\Omega\b/g, 'Ω')
+                 .replace(/\\cdot\b/g, '·').replace(/\\times\b/g, '×').replace(/\\div\b/g, '÷')
+                 .replace(/\\pm\b/g, '±').replace(/\\le\b/g, '≤').replace(/\\ge\b/g, '≥')
+                 .replace(/\\ne\b/g, '≠').replace(/\\approx\b/g, '≈').replace(/\\to\b/g, '→')
+                 .replace(/\\(sin|cos|tan|cot|log|ln)\b/g, '$1')
+                 .replace(/\^\{([^{}]+)\}/g, '^($1)')
+                 .replace(/_\{([^{}]+)\}/g, '_($1)')
+                 .replace(/\^2\b/g, '²').replace(/\^3\b/g, '³')
+                 .replace(/\s+/g, ' ').trim();
+            return s;
+        }
+        function setFmEditorActiveInput(el) {
+            fmState.edActiveInput = el || document.getElementById('fm-ed-eq');
+        }
+        function convertFmEditorToNatural() {
+            ['fm-ed-eq', 'fm-ed-sr', 'fm-ed-trap'].forEach(id => {
+                let el = document.getElementById(id);
+                if(!el || !el.value.trim()) return;
+                if(id === 'fm-ed-eq') el.value = latexToNaturalEditable(el.value);
+                else el.value = el.value.split('|').map(x => latexToNaturalEditable(x)).filter(Boolean).join(' | ');
+            });
+            updateFormulaEditorPreview();
+            updateFormulaEditorExtraPreview();
+            if(typeof showToast === 'function') showToast('Đã chuyển sang dạng ký hiệu dễ đọc.');
+        }
         function renderFmEditorSymRows() {
             let wrap = document.getElementById('fm-ed-sym-rows');
             if(!wrap) return;
             wrap.innerHTML = fmEdSymRows.map((r, i) => `
                 <div class="fm-ed-sym-row">
-                    <input type="text" class="fm-ed-inp" style="padding:6px 8px; font-size:12.5px;" value="${escapeHtml(r.sym)}" placeholder="Ký hiệu" oninput="fmEdSymRows[${i}].sym=this.value">
+                    <input type="text" class="fm-ed-inp" data-fm-ed-sym-idx="${i}" style="padding:6px 8px; font-size:12.5px;" value="${escapeHtml(r.sym)}" placeholder="Ký hiệu" onfocus="setFmEditorActiveInput(this)" oninput="fmEdSymRows[${i}].sym=this.value">
                     <input type="text" class="fm-ed-inp" style="padding:6px 8px; font-size:12.5px;" value="${escapeHtml(r.name)}" placeholder="Tên đại lượng / ý nghĩa" oninput="fmEdSymRows[${i}].name=this.value">
                     <input type="text" class="fm-ed-inp" style="padding:6px 8px; font-size:12.5px;" value="${escapeHtml(r.unit)}" placeholder="Đơn vị" oninput="fmEdSymRows[${i}].unit=this.value">
                     <button type="button" class="pop-pen-mini-btn" style="padding:5px; color:#ef4444;" onclick="fmEdSymRows.splice(${i},1); renderFmEditorSymRows();" title="Xóa dòng">✕</button>
@@ -9261,9 +9877,10 @@ function hexToRgba(hex, alpha) {
             return fmEdSymRows
                 .filter(r => (r.sym && r.sym.trim()) || (r.name && r.name.trim()))
                 .map(r => {
-                    let sym = (r.sym || '').trim();
-                    let name = (r.name || '').trim();
-                    let unit = (r.unit || '').trim();
+                    let sym = (r.sym || '').trim().replace(/;/g, ',');
+                    let name = (r.name || '').trim().replace(/;/g, ',');
+                    let unit = (r.unit || '').trim().replace(/;/g, ',');
+                    if(!unit && /\([^()]+\)\s*$/.test(name)) name = name.replace(/\(([^()]+)\)\s*$/, '[$1]');
                     let head = sym && sym !== '—' ? (sym + ': ' + name) : name;
                     return unit ? (head + ' (' + unit + ')') : head;
                 }).join('; ');
@@ -9273,42 +9890,70 @@ function hexToRgba(hex, alpha) {
             let it = fmState.editIdx >= 0 ? fmState.items[fmState.editIdx] : null;
             document.getElementById('fm-ed-heading').textContent = it ? 'Chỉnh sửa công thức' : 'Thêm công thức mới';
             document.getElementById('fm-ed-chap').value = it ? (it.chapter || '') : (fmState.chapterFilter !== 'all' ? fmState.chapterFilter : '');
-            document.getElementById('fm-ed-title').value = it ? (it.title || '') : '';
-            document.getElementById('fm-ed-eq').value = it ? stripMathDelims(it.eq) : '';
+            let titleEl = document.getElementById('fm-ed-title');
+            let eqEl = document.getElementById('fm-ed-eq');
+            let unitEl = document.getElementById('fm-ed-unit');
+            if(titleEl) { titleEl.value = it ? (it.title || '') : ''; titleEl.classList.remove('is-invalid'); }
+            if(eqEl) { eqEl.value = it ? latexToNaturalEditable(it.eq) : ''; eqEl.classList.remove('is-invalid'); }
+            if(unitEl) unitEl.value = it ? (it.unit || '') : '';
+            fmState.edActiveInput = eqEl;
             fmEdSymRows = it ? parseSymbolTable(it.dv) : [{ sym: '', name: '', unit: '' }];
             if(!fmEdSymRows.length) fmEdSymRows = [{ sym: '', name: '', unit: '' }];
             renderFmEditorSymRows();
             let kbdMount = document.getElementById('fm-ed-kbd-mount');
-            if(kbdMount) kbdMount.innerHTML = renderFmCasioKeypad('fm-ed-eq', 'updateFormulaEditorPreview');
-            document.getElementById('fm-ed-sr').value = it && it.sr ? it.sr.map(stripMathDelims).join(' | ') : '';
-            document.getElementById('fm-ed-trap').value = it && it.traps ? it.traps.map(stripMathDelims).join(' | ') : '';
+            if(kbdMount) kbdMount.innerHTML = renderFmCasioKeypad('fm-ed-eq', 'updateFormulaEditorPreview', { forEditor: true });
+            document.getElementById('fm-ed-sr').value = it && it.sr ? it.sr.map(latexToNaturalEditable).join(' | ') : '';
+            document.getElementById('fm-ed-trap').value = it && it.traps ? it.traps.map(latexToNaturalEditable).join(' | ') : '';
             document.getElementById('fm-ed-gt').value = it ? (it.gt || '') : '';
             let delBtn = document.getElementById('fm-ed-del-btn');
             if(delBtn) delBtn.style.display = it ? 'inline-flex' : 'none';
             document.getElementById('fm-editor-modal').style.display = 'flex';
             updateFormulaEditorPreview();
+            updateFormulaEditorExtraPreview();
         }
         function closeFormulaEditor() { document.getElementById('fm-editor-modal').style.display = 'none'; }
         function updateFormulaEditorPreview() {
             let prev = document.getElementById('fm-ed-preview');
+            let warn = document.getElementById('fm-ed-eq-warn');
             let raw = (document.getElementById('fm-ed-eq')?.value || '').trim();
+            if(warn) warn.style.display = (raw && !raw.includes('=')) ? 'block' : 'none';
             if(!prev) return;
             if(!raw) { prev.innerHTML = '<span style="font-size:12.5px; color:var(--text-muted);">Hiển thị xem trước công thức...</span>'; return; }
             let tex = formatNaturalToPreviewTex(raw);
             prev.textContent = '$$' + tex + '$$';
             typesetMath(prev);
         }
+        function updateFormulaEditorExtraPreview() {
+            [['fm-ed-sr', 'fm-ed-sr-preview'], ['fm-ed-trap', 'fm-ed-trap-preview']].forEach(([inId, outId]) => {
+                let raw = (document.getElementById(inId)?.value || '').trim();
+                let out = document.getElementById(outId);
+                if(!out) return;
+                if(!raw) { out.innerHTML = ''; return; }
+                let parts = raw.split('|').map(x => formatNaturalToPreviewTex(x)).filter(Boolean);
+                out.innerHTML = parts.length ? `<div class="fm-sr-row">${parts.map(p => `<span class="fm-sr-chip">$${p}$</span>`).join('')}</div>` : '';
+                typesetMath(out);
+            });
+        }
         function saveFormulaFromEditor() {
-            let title = (document.getElementById('fm-ed-title').value || '').trim();
-            let rawEq = (document.getElementById('fm-ed-eq').value || '').trim();
+            let titleEl = document.getElementById('fm-ed-title');
+            let eqEl = document.getElementById('fm-ed-eq');
+            let title = (titleEl?.value || '').trim();
+            let rawEq = (eqEl?.value || '').trim();
             let eq = wrapDisplayMath(formatNaturalToPreviewTex(rawEq));
-            if(!title || !eq) { if(typeof showToast === 'function') showToast('Vui lòng nhập Tên công thức và Biểu thức công thức.', 'warning'); return; }
-            let prevUnit = (fmState.editIdx >= 0 && fmState.items[fmState.editIdx]) ? (fmState.items[fmState.editIdx].unit || '') : '';
+            if(!title || !eq) {
+                if(!title && titleEl) titleEl.classList.add('is-invalid');
+                if(!eq && eqEl) eqEl.classList.add('is-invalid');
+                let focusEl = !title ? titleEl : eqEl;
+                if(focusEl) { focusEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); focusEl.focus(); }
+                if(typeof showToast === 'function') showToast('Vui lòng nhập Tên công thức và Biểu thức công thức.', 'warning');
+                return;
+            }
+            let unitVal = (document.getElementById('fm-ed-unit')?.value || '').trim();
             let item = {
                 chapter: (document.getElementById('fm-ed-chap').value || '').trim() || 'Chung',
                 title, eq,
                 dv: collectFmEditorDv(),
-                unit: prevUnit,
+                unit: unitVal,
                 sr: (document.getElementById('fm-ed-sr').value || '').split('|').map(x => wrapDisplayMath(formatNaturalToPreviewTex(x))).filter(Boolean),
                 traps: (document.getElementById('fm-ed-trap').value || '').split('|').map(x => wrapDisplayMath(formatNaturalToPreviewTex(x))).filter(Boolean),
                 gt: (document.getElementById('fm-ed-gt').value || '').trim()
@@ -9333,8 +9978,34 @@ function hexToRgba(hex, alpha) {
             let ta = document.getElementById('fm-share-textarea');
             if(ta) ta.value = serializeFormulaItems(fmState.items);
             document.getElementById('fm-share-modal').style.display = 'flex';
+            updateFormulaShareStats();
         }
         function closeFormulaShareModal() { document.getElementById('fm-share-modal').style.display = 'none'; }
+        function clearFormulaShareBox() {
+            let ta = document.getElementById('fm-share-textarea');
+            if(ta) { ta.value = ''; ta.focus(); }
+            updateFormulaShareStats();
+        }
+        function insertFormulaShareSample() {
+            let ta = document.getElementById('fm-share-textarea');
+            if(!ta) return;
+            let sample = `\\ Chương mới\n== Công thức mẫu\nF = m·a\nĐV: F: lực (N); m: khối lượng (kg); a: gia tốc (m/s²)\nSR: a = F/m | m = F/a\nGT: Ghi chú áp dụng.`;
+            ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + sample;
+            updateFormulaShareStats();
+        }
+        function updateFormulaShareStats() {
+            let el = document.getElementById('fm-share-stats');
+            if(!el) return;
+            let raw = (document.getElementById('fm-share-textarea')?.value || '').trim();
+            if(!raw) { el.textContent = 'Ô nhập đang trống — hãy dán mã công thức cần nhập.'; return; }
+            let parsed = parseFormulaSet(raw);
+            let existingKeys = new Set(fmState.items.map(getFmItemKey));
+            let newCnt = 0, dupCnt = 0;
+            parsed.forEach(it => { if(existingKeys.has(getFmItemKey(it))) dupCnt++; else newCnt++; });
+            el.textContent = parsed.length
+                ? `Nhận diện: ${parsed.length} công thức (${newCnt} công thức mới, ${dupCnt} đã có sẵn)`
+                : 'Chưa nhận diện được công thức hợp lệ (cần có dòng bắt đầu bằng == Tên công thức).';
+        }
         function copyFormulaShareText() {
             let ta = document.getElementById('fm-share-textarea');
             if(!ta) return;
@@ -9347,10 +10018,20 @@ function hexToRgba(hex, alpha) {
             let parsed = parseFormulaSet(raw);
             if(!parsed.length) { if(typeof showToast === 'function') showToast('Không tìm thấy công thức hợp lệ (cần bắt đầu bằng == Tên).', 'error'); return; }
             if(mode === 'merge') {
-                fmState.items = fmState.items.concat(parsed);
+                let existingKeys = new Set(fmState.items.map(getFmItemKey));
+                let toAdd = [];
+                parsed.forEach(it => {
+                    let k = getFmItemKey(it);
+                    if(!existingKeys.has(k)) { existingKeys.add(k); toAdd.push(it); }
+                });
+                if(!toAdd.length) {
+                    if(typeof showToast === 'function') showToast('Tất cả công thức trong ô đã tồn tại trong bộ hiện tại (không thêm trùng).', 'warning');
+                    return;
+                }
+                fmState.items = fmState.items.concat(toAdd);
                 saveFormulaSetChanges();
                 closeFormulaShareModal();
-                if(typeof showToast === 'function') showToast(`Đã thêm ${parsed.length} công thức vào bộ hiện tại!`);
+                if(typeof showToast === 'function') showToast(`Đã thêm ${toAdd.length} công thức mới (bỏ qua ${parsed.length - toAdd.length} mục đã có).`);
                 return;
             }
             askAppConfirm(`Thay thế toàn bộ ${fmState.items.length} công thức hiện có bằng ${parsed.length} công thức mới?`, () => {
@@ -9389,9 +10070,13 @@ function hexToRgba(hex, alpha) {
                         let nb = document.getElementById('fm-quiz-next-btn');
                         if(nb) { e.preventDefault(); nb.click(); }
                     }
-                } else if(fmState.tab === 'builder' && fmState.bldMode === 'type' && fmState.bldAnswered && e.key === 'Enter') {
-                    let nb = document.getElementById('fm-bld-next-btn');
-                    if(nb) { e.preventDefault(); nb.click(); }
+                } else if(fmState.tab === 'builder' && e.key === 'Enter') {
+                    if(fmState.bldAnswered) {
+                        let nb = document.getElementById('fm-bld-next-btn');
+                        if(nb) { e.preventDefault(); nb.click(); }
+                    } else if(fmState.bldMode === 'tokens') {
+                        e.preventDefault(); checkFmBuilder();
+                    }
                 }
             });
         }
@@ -13731,6 +14416,10 @@ function hexToRgba(hex, alpha) {
             <div id="auth-switch-prompt" style="margin-top:14px; font-size:13px; opacity:0.9;">
                 Chưa có tài khoản? <a href="javascript:void(0)" onclick="switchAuthTab('register')" style="color:var(--accent-color); font-weight:700;">Đăng ký ngay</a>
             </div>
+            <div id="auth-guest-area" style="margin-top:12px;">
+                <button type="button" onclick="enterGuestMode()" style="width:100%; padding:10px 14px; border-radius:12px; border:1.5px solid var(--panel-border); background:var(--panel-bg); color:var(--text-color); font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;">Xem thử ngay (Chế độ Khách — không cần tài khoản 11A1)</button>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:5px;">Học đầy đủ bộ công thức &amp; đề công khai, tiến độ lưu trên máy này.</div>
+            </div>
 
             <div id="auth-logout-area" style="display:none; margin-top:16px; border-top:1px dashed var(--panel-border); padding-top:14px;">
                 <button type="button" onclick="handleLogout()" style="background:none; border:none; color:#ef4444; font-size:13px; font-weight:700; cursor:pointer;">Đăng xuất khỏi tài khoản này</button>
@@ -14266,9 +14955,21 @@ function hexToRgba(hex, alpha) {
                 }
             });
 
-            if (!user) {
-                openAuthModal(false, 'login');
+            if (!user && !isGuestMode()) {
+                openAuthModal(true, 'login');
             }
+        }
+
+        function isGuestMode() {
+            try { return localStorage.getItem('azota_guest_mode') === '1'; } catch(e) { return false; }
+        }
+        function enterGuestMode() {
+            try { localStorage.setItem('azota_guest_mode', '1'); } catch(e) {}
+            let modal = document.getElementById('auth-modal');
+            if(modal) modal.style.display = 'none';
+            updateUserInterface(null);
+            if(typeof showToast === 'function') showToast('Đang học ở Chế độ Khách — tiến độ được lưu trên thiết bị này.');
+            if(typeof checkAppUpdateNotification === 'function') checkAppUpdateNotification();
         }
 
         function updateUserInterface(user) {
@@ -14279,6 +14980,7 @@ function hexToRgba(hex, alpha) {
             let heroName = document.getElementById('hero-greeting-name');
             let heroAtt = document.getElementById('hero-greeting-att');
             let logoutArea = document.getElementById('auth-logout-area');
+            let guestArea = document.getElementById('auth-guest-area');
 
             if (user && user.username) {
                 if (topbarName) topbarName.textContent = user.username;
@@ -14288,12 +14990,14 @@ function hexToRgba(hex, alpha) {
                 if (heroName) heroName.textContent = user.username;
                 if (heroAtt) heroAtt.textContent = `• Đã làm: ${user.attempts || 0} lượt`;
                 if (logoutArea) logoutArea.style.display = 'block';
+                if (guestArea) guestArea.style.display = 'none';
             } else {
-                if (topbarName) topbarName.textContent = 'Đăng nhập';
+                if (topbarName) topbarName.textContent = isGuestMode() ? 'Khách (Xem thử)' : 'Đăng nhập';
                 if (topbarRegBtn) topbarRegBtn.style.display = 'inline-flex';
                 if (heroCreateBtn) heroCreateBtn.style.display = 'inline-flex';
                 if (heroWrap) heroWrap.style.display = 'none';
                 if (logoutArea) logoutArea.style.display = 'none';
+                if (guestArea) guestArea.style.display = 'block';
             }
             if (typeof renderSetsManager === 'function' && document.getElementById('sets-list-container') && typeof appData !== 'undefined' && appData && appData.sets) {
                 renderSetsManager();
@@ -14332,18 +15036,17 @@ function hexToRgba(hex, alpha) {
             }
         }
 
-        function requireAuth() {
+        function requireAuth(opts) {
             if (SITE_LOCKED && sessionStorage.getItem('admin_site_unlock') !== 'true') {
                 triggerSiteLockScreen();
                 return false;
             }
             let user = getCurrentUser();
-            if (!user) {
-                openAuthModal(false, 'login');
-                alert("Vui lòng đăng nhập tài khoản thành viên 11A1 để truy cập bài học.");
-                return false;
-            }
-            return true;
+            if (user) return true;
+            if (!(opts && opts.requireMember) && isGuestMode()) return true;
+            openAuthModal(true, 'login');
+            if (typeof showToast === 'function') showToast("Đăng nhập tài khoản 11A1 hoặc chọn Chế độ Khách để học ngay.", 'warning');
+            return false;
         }
 
         function openAuthModal(allowClose, initialMode) {
@@ -14352,7 +15055,7 @@ function hexToRgba(hex, alpha) {
             let closeBtn = document.getElementById('auth-modal-close-btn');
 
             if (closeBtn) {
-                closeBtn.style.display = user ? 'block' : 'none';
+                closeBtn.style.display = 'block';
             }
 
             if (user) {
@@ -14368,16 +15071,15 @@ function hexToRgba(hex, alpha) {
 
         function closeAuthModal() {
             let user = getCurrentUser();
-            if (!user) {
-                alert("Vui lòng đăng nhập tài khoản thành viên 11A1 để tiếp tục.");
+            if (!user && !isGuestMode()) {
+                enterGuestMode();
                 return;
             }
             document.getElementById('auth-modal').style.display = 'none';
+            if (typeof checkAppUpdateNotification === 'function') checkAppUpdateNotification();
         }
 
         function handleAuthOverlayClick(e) {
-            let user = getCurrentUser();
-            if (!user) return; // Bắt buộc đăng nhập, không cho bấm ra ngoài để đóng
             if (e.target && e.target.id === 'auth-modal') {
                 closeAuthModal();
             }
@@ -14436,6 +15138,7 @@ function hexToRgba(hex, alpha) {
                             attempts: data.attempts || 0,
                             savedAt: Date.now()
                         };
+                        try { localStorage.removeItem('azota_guest_mode'); } catch(e) {}
                         saveUserProfile(userObj);
                         updateUserInterface(userObj);
                         document.getElementById('auth-modal').style.display = 'none';
@@ -14443,6 +15146,7 @@ function hexToRgba(hex, alpha) {
                             ? `Đăng ký thành công. Chào mừng ${uInput} tham gia ôn luyện.`
                             : `Đăng nhập thành công. Chúc ${uInput} ôn tập hiệu quả.`;
                         showToast(welcomeMsg);
+                        if (typeof checkAppUpdateNotification === 'function') checkAppUpdateNotification();
                     } else if (data.status === 'device_limit') {
                         alert(data.message || "Tài khoản đã đạt giới hạn tối đa 3 thiết bị được phép sử dụng.");
                     } else if (data.status === 'limit_reached') {
@@ -16491,6 +17195,13 @@ function hexToRgba(hex, alpha) {
                 if (layer.type === 'flashcard' && typeof toggleFcMastered === 'function') {
                     toggleFcMastered(); vibrate(18, 0.25, 0.1);
                 }
+                if (layer.type === 'formula' && typeof fmState !== 'undefined') {
+                    if (fmState.tab === 'flashcard' && typeof markFormulaMastered === 'function') {
+                        markFormulaMastered(true); vibrate(18, 0.25, 0.1);
+                    } else if (fmState.tab === 'sheet' && typeof toggleAllFormulaHide === 'function') {
+                        toggleAllFormulaHide(); vibrate(18, 0.25, 0.1);
+                    }
+                }
             }
 
             function handlePressY() {
@@ -16509,6 +17220,11 @@ function hexToRgba(hex, alpha) {
                 }
                 if (layer.type === 'setup' && typeof startFlashcardMode === 'function') { startFlashcardMode(currentActiveSetId); return; }
                 if (layer.type === 'flashcard' && typeof shuffleFlashcards === 'function') { shuffleFlashcards(); vibrate(20, 0.3, 0.1); return; }
+                if (layer.type === 'formula' && typeof fmState !== 'undefined') {
+                    if (fmState.tab === 'flashcard' && typeof shuffleFormulaFlashcards === 'function') {
+                        shuffleFormulaFlashcards(); vibrate(20, 0.3, 0.1); return;
+                    }
+                }
                 if (layer.type === 'result') {
                     let rb = document.getElementById('retry-incorrect-btn');
                     if (rb && rb.style.display !== 'none' && typeof startRetryIncorrect === 'function') startRetryIncorrect();
@@ -16526,6 +17242,16 @@ function hexToRgba(hex, alpha) {
 
             function handleBumper(delta, stepSize) {
                 let layer = getActiveLayer();
+                if (layer.type === 'formula' && typeof fmState !== 'undefined') {
+                    if (fmState.tab === 'flashcard' && typeof stepFormulaCard === 'function') {
+                        stepFormulaCard(delta); vibrate(15, 0.2, 0.05); return;
+                    }
+                    const fmTabs = ['sheet', 'flashcard', 'quiz', 'builder'];
+                    let ci = fmTabs.indexOf(fmState.tab);
+                    let ni = ((ci < 0 ? 0 : ci) + delta + fmTabs.length) % fmTabs.length;
+                    if (typeof switchFormulaTab === 'function') { switchFormulaTab(fmTabs[ni]); vibrate(15, 0.2, 0.05); }
+                    return;
+                }
                 if (layer.type === 'keypad') {
                     setSaLayout(saLayout === 'num' ? 'abc' : 'num');
                     vibrate(15, 0.2, 0.05);

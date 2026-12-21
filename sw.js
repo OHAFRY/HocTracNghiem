@@ -1,14 +1,21 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-22-formula-ux-audit-fixes';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-22-formula-beginner-ux';
 const CORE_ASSETS = [
     './',
     './index.html',
     './de_thi.json'
 ];
+const MATHJAX_ENTRY_URL = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
+        caches.open(CACHE_NAME).then((cache) =>
+            Promise.all([
+                cache.addAll(CORE_ASSETS).catch(() => {}),
+                fetch(MATHJAX_ENTRY_URL, { mode: 'cors' })
+                    .then((res) => { if (res && (res.ok || res.type === 'opaque')) return cache.put(MATHJAX_ENTRY_URL, res); })
+                    .catch(() => {})
+            ])
+        )
     );
 });
 
