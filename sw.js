@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-21-formula-type-formal';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-21-formula-casio-units';
 const CORE_ASSETS = [
     './',
     './index.html',
