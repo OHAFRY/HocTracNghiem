@@ -186,22 +186,22 @@
         }
 
         .container {
-            width: 100%; max-width: 960px;
+            width: 100%; max-width: min(1480px, 96vw);
             background: var(--panel-bg);
             border: 1px solid var(--panel-border);
             border-radius: var(--radius-box);
-            padding: 32px;
+            padding: 24px;
             box-shadow: var(--shadow-lg);
-            margin-bottom: 24px;
+            margin-bottom: 18px;
             position: relative;
             transition: max-width var(--anim-speed) ease;
         }
 
-        .container.split-mode { max-width: 1300px; }
+        .container.split-mode { max-width: min(1620px, 97vw); }
         .editor-split-layout { display: flex; gap: 24px; flex-direction: column; }
         @media (min-width: 768px) {
-            body { padding: 24px; }
-            .container { padding: 36px; }
+            body { padding: 12px 16px; }
+            .container { padding: 26px 28px; }
             .editor-split-layout { flex-direction: row; }
         }
 
@@ -663,7 +663,7 @@
         /* Sidebar & Lưới Câu Hỏi */
         .quiz-layout-wrapper { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; width: 100%; max-width: 100%; }
         @media (min-width: 900px) {
-            .container.quiz-container-box { max-width: 1420px; padding: 30px; }
+            .container.quiz-container-box { max-width: min(1680px, 97vw); padding: 22px 24px; }
             .quiz-layout-wrapper { flex-direction: row; gap: 0; }
         }
         .quiz-main-content { flex: 1 1 0%; min-width: 0; width: 100%; overflow-x: clip; }
@@ -976,7 +976,7 @@
             .split-view-toggle-btn { display: none !important; }
         }
         @media (min-width: 960px) {
-            .container.quiz-container-box.split-view-active { max-width: 1520px; width: 100%; }
+            .container.quiz-container-box.split-view-active { max-width: min(1760px, 98vw); width: 100%; }
             #quiz-screen.split-view-active .quiz-sidebar {
                 flex: 0 0 clamp(210px, var(--quiz-sidebar-w, 275px), 31vw);
                 width: clamp(210px, var(--quiz-sidebar-w, 275px), 31vw);
@@ -3455,8 +3455,23 @@
         }
         .fm-kbd-head {
             display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
-            margin-bottom: 7px; padding-bottom: 6px; border-bottom: 1px dashed var(--panel-border);
+            margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px dashed var(--panel-border);
         }
+        .fm-kbd-group-row {
+            display: flex; align-items: flex-start; gap: 8px; padding: 4px 0;
+        }
+        .fm-kbd-group-row + .fm-kbd-group-row {
+            border-top: 1px dashed rgba(148, 163, 184, 0.22); margin-top: 3px; padding-top: 6px;
+        }
+        .fm-kbd-group-lbl {
+            width: 96px; flex-shrink: 0; font-size: 11px; font-weight: 800; color: var(--text-muted);
+            padding-top: 6px; text-transform: uppercase; letter-spacing: 0.3px;
+        }
+        @media (max-width: 600px) {
+            .fm-kbd-group-row { flex-direction: column; gap: 4px; }
+            .fm-kbd-group-lbl { width: auto; padding-top: 0; }
+        }
+        select.fm-chip { width: auto !important; margin-bottom: 0 !important; padding: 5px 10px !important; }
         .fm-kbd-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
         .fm-kbd-tab {
             padding: 4px 10px; border-radius: 8px; border: 1px solid var(--panel-border);
@@ -3989,7 +4004,7 @@
     </div>
 
     <!-- 2C. MÀN HÌNH HỌC CÔNG THỨC TOÁN - LÝ -->
-    <div class="container view-animated" id="formula-screen" style="display: none; max-width: 980px;">
+    <div class="container view-animated" id="formula-screen" style="display: none;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
             <div>
                 <h2 style="margin:0; font-size:1.35rem; font-weight:800;" id="fm-screen-title">Công thức Toán - Lý</h2>
@@ -4137,7 +4152,7 @@
 
     <!-- 3. MÀN HÌNH LÀM BÀI THI -->
         <!-- 2B. MÀN HÌNH ÔN TẬP FLASHCARD (LẬT THẺ) -->
-    <div class="container view-animated" id="flashcard-screen" style="display: none; max-width: 860px;">
+    <div class="container view-animated" id="flashcard-screen" style="display: none; max-width: min(1240px, 95vw);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
             <div>
                 <h2 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.45rem;">
@@ -8141,16 +8156,19 @@ function hexToRgba(hex, alpha) {
             return `<table class="fm-sym-table"><thead><tr><th>Ký hiệu</th><th>Ý nghĩa / Tên đại lượng</th><th>Đơn vị chuẩn</th></tr></thead><tbody>${bodyRows}</tbody></table>`;
         }
         function renderFmCasioKeypad(targetId, onUpdateName) {
-            let tabKey = FM_KBD_TABS[fmState.kbdTab] ? fmState.kbdTab : 'basic';
-            let tabsHtml = Object.keys(FM_KBD_TABS).map(k =>
-                `<button type="button" class="fm-kbd-tab${k === tabKey ? ' is-active' : ''}" onclick="setFmKbdTab('${k}','${targetId}','${onUpdateName}')">${FM_KBD_TABS[k].label}</button>`
-            ).join('');
-            let keysHtml = FM_KBD_TABS[tabKey].keys.map(([lbl, ins, cur]) =>
-                `<button type="button" class="fm-sym-btn" onclick="insertFmCasioKey('${targetId}','${ins.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}',${cur},'${onUpdateName}')">${lbl}</button>`
-            ).join('');
+            let rowsHtml = Object.keys(FM_KBD_TABS).map(k => {
+                let grp = FM_KBD_TABS[k];
+                let keysHtml = grp.keys.map(([lbl, ins, cur]) =>
+                    `<button type="button" class="fm-sym-btn" onclick="insertFmCasioKey('${targetId}','${ins.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}',${cur},'${onUpdateName}')">${lbl}</button>`
+                ).join('');
+                return `<div class="fm-kbd-group-row">
+                    <div class="fm-kbd-group-lbl">${grp.label}</div>
+                    <div class="fm-sym-bar" style="margin:0; flex:1;">${keysHtml}</div>
+                </div>`;
+            }).join('');
             return `<div class="fm-kbd-box">
                 <div class="fm-kbd-head">
-                    <div class="fm-kbd-tabs">${tabsHtml}</div>
+                    <span style="font-size:11.5px; font-weight:800; color:var(--text-muted);">Bảng ký hiệu toán học (nhấn để chèn tại vị trí con trỏ)</span>
                     <div class="fm-kbd-nav">
                         <button type="button" class="fm-sym-btn" title="Dịch con trỏ trái" onclick="moveFmInputCursor('${targetId}',-1)">←</button>
                         <button type="button" class="fm-sym-btn" title="Dịch con trỏ phải" onclick="moveFmInputCursor('${targetId}',1)">→</button>
@@ -8158,7 +8176,7 @@ function hexToRgba(hex, alpha) {
                         <button type="button" class="fm-sym-btn" style="color:#ef4444;" onclick="clearFmInput('${targetId}','${onUpdateName}')">Xóa</button>
                     </div>
                 </div>
-                <div class="fm-sym-bar" style="margin:0;">${keysHtml}</div>
+                ${rowsHtml}
             </div>`;
         }
         function setFmKbdTab(tab, targetId, onUpdateName) {
