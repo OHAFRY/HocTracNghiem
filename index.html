@@ -3358,6 +3358,63 @@
         .fm-quiz-opt:hover:not(:disabled) { border-color: var(--accent-color); }
         .fm-quiz-opt.is-right { border-color: #10b981; background: rgba(16, 185, 129, 0.14); }
         .fm-quiz-opt.is-wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.14); }
+        .fm-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+        .fm-chip {
+            padding: 5px 11px; border-radius: 99px; border: 1px solid var(--panel-border);
+            background: var(--panel-bg); color: var(--text-muted); font-size: 12px; font-weight: 700;
+            cursor: pointer; font-family: inherit; transition: all 0.12s ease;
+        }
+        .fm-chip.is-active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+        .fm-chip.is-weak.is-active { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+        .fm-search-inp {
+            flex: 1; min-width: 180px; max-width: 300px; padding: 7px 12px; border-radius: 10px;
+            border: 1px solid var(--panel-border); background: var(--panel-bg); color: var(--text-color);
+            font-size: 13px; font-family: inherit; margin-bottom: 0 !important;
+        }
+        .fm-chap-heading {
+            grid-column: 1 / -1; font-size: 13px; font-weight: 800; color: var(--accent-color);
+            padding: 6px 12px; border-radius: 10px; background: rgba(37, 99, 235, 0.09);
+            border-left: 4px solid var(--accent-color); margin-top: 4px;
+        }
+        .fm-card.is-weak { border-color: rgba(245, 158, 11, 0.55); }
+        .fm-builder-zone {
+            min-height: 64px; padding: 12px 14px; border-radius: 14px;
+            background: rgba(37, 99, 235, 0.06); border: 1.5px dashed rgba(37, 99, 235, 0.4);
+            display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0;
+            font-size: 1.15rem; font-weight: 700;
+        }
+        .fm-builder-zone.is-right { border-color: #10b981; background: rgba(16, 185, 129, 0.12); border-style: solid; }
+        .fm-builder-zone.is-wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); border-style: solid; }
+        .fm-token-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .fm-token-btn {
+            padding: 8px 13px; border-radius: 11px; border: 1.5px solid var(--panel-border);
+            background: var(--panel-bg); color: var(--text-color); font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: all 0.12s ease; font-family: inherit;
+        }
+        .fm-token-btn:hover:not(:disabled) { border-color: var(--accent-color); transform: translateY(-1px); }
+        .fm-token-btn:disabled { opacity: 0.32; cursor: default; }
+        .fm-token-picked {
+            padding: 5px 10px; border-radius: 9px; background: var(--panel-bg);
+            border: 1.5px solid var(--accent-color); color: var(--text-color); cursor: pointer;
+        }
+        .fm-sym-bar { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
+        .fm-sym-btn {
+            padding: 5px 9px; border-radius: 8px; border: 1px solid var(--panel-border);
+            background: rgba(148, 163, 184, 0.12); color: var(--text-color); font-size: 12.5px;
+            font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+        .fm-sym-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .fm-preview-box {
+            min-height: 48px; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px;
+            background: rgba(37, 99, 235, 0.06); border: 1px solid var(--panel-border);
+            display: flex; align-items: center; justify-content: center; font-size: 1.15rem; overflow-x: auto;
+        }
+        .fm-ed-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin: 8px 0 4px; }
+        .fm-ed-inp {
+            width: 100%; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--panel-border);
+            background: var(--panel-bg); color: var(--text-color); font-size: 13.5px; font-family: inherit;
+            box-sizing: border-box;
+        }
 
     </style>
 <!-- Google tag (gtag.js) -->
@@ -3858,31 +3915,38 @@
     </div>
 
     <!-- 2C. MÀN HÌNH DEMO HỌC CÔNG THỨC TOÁN - LÝ -->
-    <div class="container view-animated" id="formula-screen" style="display: none; max-width: 960px;">
+    <div class="container view-animated" id="formula-screen" style="display: none; max-width: 980px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
             <div>
                 <h2 style="margin:0; font-size:1.35rem; font-weight:800;" id="fm-screen-title">∑ Công thức Toán - Lý</h2>
-                <div style="font-size:12.5px; color:var(--text-muted);" id="fm-screen-sub">Bản thử nghiệm riêng · Cú pháp ==</div>
+                <div style="font-size:12.5px; color:var(--text-muted);" id="fm-screen-sub">Lọc chương · Sinh bẫy tự động · Ghép mảnh · Tự soạn trực quan</div>
             </div>
-            <button type="button" class="btn btn-secondary" onclick="backToManager()" style="padding:8px 14px; font-size:13px;">← Quay lại trang chủ</button>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-pass" onclick="openFormulaEditor(-1)" style="padding:7px 12px; font-size:12.5px;">+ Thêm công thức</button>
+                <button type="button" class="btn btn-secondary" onclick="openFormulaShareModal()" style="padding:7px 12px; font-size:12.5px;">📋 Sao chép / Nhập</button>
+                <button type="button" class="btn btn-secondary" onclick="backToManager()" style="padding:7px 12px; font-size:12.5px;">← Trang chủ</button>
+            </div>
         </div>
+        <div class="fm-filter-bar" id="fm-chapter-bar"></div>
         <div class="fm-tabs">
             <button type="button" class="fm-tab is-active" data-fm-tab="sheet" onclick="switchFormulaTab('sheet')">📋 Tờ nháp có che</button>
-            <button type="button" class="fm-tab" data-fm-tab="flashcard" onclick="switchFormulaTab('flashcard')">⚡ Lật thẻ công thức</button>
-            <button type="button" class="fm-tab" data-fm-tab="quiz" onclick="switchFormulaTab('quiz')">🎯 Trắc nghiệm nhanh</button>
+            <button type="button" class="fm-tab" data-fm-tab="flashcard" onclick="switchFormulaTab('flashcard')">⚡ Lật thẻ</button>
+            <button type="button" class="fm-tab" data-fm-tab="quiz" onclick="switchFormulaTab('quiz')">🎯 Trắc nghiệm bẫy</button>
+            <button type="button" class="fm-tab" data-fm-tab="builder" onclick="switchFormulaTab('builder')">🧩 Ghép công thức</button>
         </div>
         <div id="fm-pane-sheet">
             <div class="fm-toolbar">
-                <span style="font-size:13px; color:var(--text-muted);" id="fm-sheet-count">0 công thức</span>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn btn-secondary" id="fm-hide-all-btn" style="padding:7px 12px; font-size:12.5px;" onclick="toggleAllFormulaHide()">🙈 Che tất cả</button>
-                    <button type="button" class="btn btn-secondary" id="fm-details-btn" style="padding:7px 12px; font-size:12.5px;" onclick="toggleFormulaDetails()">Ẩn/Hiện ĐV & GT</button>
+                <input type="text" id="fm-search-inp" class="fm-search-inp" placeholder="🔍 Tìm nhanh (không dấu: con lac, ohm, bac 2...)" oninput="fmState.searchQuery = this.value; renderFormulaSheet();">
+                <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+                    <span style="font-size:12.5px; color:var(--text-muted);" id="fm-sheet-count">0 công thức</span>
+                    <button type="button" class="btn btn-secondary" id="fm-hide-all-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleAllFormulaHide()">🙈 Che tất cả</button>
+                    <button type="button" class="btn btn-secondary" id="fm-details-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleFormulaDetails()">Ẩn/Hiện ĐV & GT</button>
                 </div>
             </div>
             <div class="fm-sheet-list" id="fm-sheet-list"></div>
         </div>
         <div id="fm-pane-flashcard" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; color:var(--text-muted);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; color:var(--text-muted); flex-wrap:wrap; gap:6px;">
                 <span id="fm-fc-progress">Thẻ 1 / 1</span>
                 <span id="fm-fc-mastered-count">Đã thuộc: 0</span>
             </div>
@@ -3890,18 +3954,102 @@
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px;">
                 <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px;" onclick="stepFormulaCard(-1)">← Thẻ trước</button>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px; color:#f59e0b; border-color:rgba(245,158,11,0.45);" onclick="markFormulaMastered(false)">Chưa thuộc</button>
-                    <button type="button" class="btn btn-pass" style="padding:9px 14px; font-size:13px;" onclick="markFormulaMastered(true)">✓ Đã thuộc</button>
+                    <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px; color:#f59e0b; border-color:rgba(245,158,11,0.45);" onclick="markFormulaMastered(false)">Cần ôn lại (1)</button>
+                    <button type="button" class="btn btn-pass" style="padding:9px 14px; font-size:13px;" onclick="markFormulaMastered(true)">✓ Đã thuộc (2)</button>
                 </div>
                 <button type="button" class="btn" style="padding:9px 14px; font-size:13px;" onclick="stepFormulaCard(1)">Thẻ tiếp →</button>
             </div>
+            <div style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:10px;">Phím tắt: Space lật thẻ · ←/→ đổi thẻ · 1 Cần ôn lại · 2 Đã thuộc</div>
         </div>
         <div id="fm-pane-quiz" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:13px; font-weight:700;">
-                <span id="fm-quiz-progress">Câu 1 / 1</span>
-                <span id="fm-quiz-score" style="color:#10b981;">Đúng: 0</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;" id="fm-quiz-mode-bar">
+                    <button type="button" class="fm-chip is-active" data-fm-qmode="mixed" onclick="setFormulaQuizMode('mixed')">Hỗn hợp (3 dạng)</button>
+                    <button type="button" class="fm-chip" data-fm-qmode="forward" onclick="setFormulaQuizMode('forward')">Tên → Công thức</button>
+                    <button type="button" class="fm-chip" data-fm-qmode="reverse" onclick="setFormulaQuizMode('reverse')">Công thức → Tên</button>
+                    <button type="button" class="fm-chip" data-fm-qmode="derive" onclick="setFormulaQuizMode('derive')">Chuyển vế (SR)</button>
+                </div>
+                <div style="font-size:13px; font-weight:700; display:flex; gap:12px;">
+                    <span id="fm-quiz-progress">Câu 1 / 1</span>
+                    <span id="fm-quiz-score" style="color:#10b981;">Đúng: 0</span>
+                </div>
             </div>
             <div id="fm-quiz-body" class="fm-card" style="padding:18px;"></div>
+        </div>
+        <div id="fm-pane-builder" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; font-weight:700;">
+                <span id="fm-bld-progress">Câu 1 / 1</span>
+                <span id="fm-bld-score" style="color:#10b981;">Đúng: 0</span>
+            </div>
+            <div id="fm-bld-body" class="fm-card" style="padding:18px;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL TỰ SOẠN / SỬA CÔNG THỨC TRỰC QUAN -->
+    <div id="fm-editor-modal" class="custom-auth-modal-overlay" style="display:none; z-index:10000000;" onclick="if(event.target===this) closeFormulaEditor()">
+        <div class="mixed-modal-box" style="max-width:520px; width:100%; max-height:88dvh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h3 id="fm-ed-heading" style="margin:0; font-size:1.1rem; font-weight:800;">Thêm công thức mới</h3>
+                <button type="button" class="pop-pen-mini-btn" onclick="closeFormulaEditor()">Đóng</button>
+            </div>
+            <label class="fm-ed-label" for="fm-ed-chap">Chương / Chủ đề</label>
+            <input type="text" id="fm-ed-chap" class="fm-ed-inp" placeholder="VD: Cơ học & Dao động">
+            <label class="fm-ed-label" for="fm-ed-title">Tên công thức *</label>
+            <input type="text" id="fm-ed-title" class="fm-ed-inp" placeholder="VD: Chu kì con lắc lò xo">
+            <label class="fm-ed-label" for="fm-ed-eq">Biểu thức công thức * (bấm nút ký hiệu bên dưới để chèn nhanh)</label>
+            <div class="fm-sym-bar">
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\frac{}{}','eq',6)">Phân số a/b</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\sqrt{}','eq',6)">Căn √</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('^2','eq',2)">x²</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('^{}','eq',2)">Mũ ^</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('_{}','eq',2)">Chỉ số _</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\vec{}','eq',5)">Vectơ →</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\pi','eq',3)">π</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\omega','eq',6)">ω</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\Delta','eq',6)">Δ</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\alpha','eq',6)">α</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\varphi','eq',7)">φ</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\pm','eq',3)">±</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\cdot','eq',5)">·</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\cos','eq',4)">cos</button>
+                <button type="button" class="fm-sym-btn" onclick="insertFmSym('\\sin','eq',4)">sin</button>
+            </div>
+            <input type="text" id="fm-ed-eq" class="fm-ed-inp" placeholder="VD: T = 2\pi\sqrt{\frac{m}{k}}" oninput="updateFormulaEditorPreview()">
+            <div class="fm-preview-box" id="fm-ed-preview"><span style="font-size:12.5px; color:var(--text-muted);">Xem trước công thức tại đây...</span></div>
+            <label class="fm-ed-label" for="fm-ed-dv">Đơn vị & Giải thích ký hiệu (ĐV)</label>
+            <input type="text" id="fm-ed-dv" class="fm-ed-inp" placeholder="VD: T (s), m (kg), k (N/m)">
+            <label class="fm-ed-label" for="fm-ed-sr">Công thức suy ra / chuyển vế (SR — ngăn cách bằng dấu |)</label>
+            <input type="text" id="fm-ed-sr" class="fm-ed-inp" placeholder="VD: \omega = \sqrt{\frac{k}{m}} | f = \frac{1}{2\pi}\sqrt{\frac{k}{m}}">
+            <label class="fm-ed-label" for="fm-ed-trap">Công thức bẫy nhiễu (BẪY — tùy chọn, ngăn cách bằng |)</label>
+            <input type="text" id="fm-ed-trap" class="fm-ed-inp" placeholder="Bỏ trống để hệ thống tự sinh bẫy đảo tử/mẫu, dấu, số mũ">
+            <label class="fm-ed-label" for="fm-ed-gt">Lưu ý / Điều kiện áp dụng (GT)</label>
+            <input type="text" id="fm-ed-gt" class="fm-ed-inp" placeholder="VD: Nhớ đổi m sang kg; không phụ thuộc biên độ A">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px; flex-wrap:wrap;">
+                <button type="button" id="fm-ed-del-btn" class="btn btn-secondary" style="display:none; color:#ef4444; border-color:rgba(239,68,68,0.4); padding:8px 12px; font-size:13px;" onclick="deleteFormulaFromEditor()">🗑 Xóa</button>
+                <div style="display:flex; gap:8px; margin-left:auto;">
+                    <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-size:13px;" onclick="closeFormulaEditor()">Hủy</button>
+                    <button type="button" class="btn btn-pass" style="padding:8px 16px; font-size:13px;" onclick="saveFormulaFromEditor()">Lưu công thức</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SAO CHÉP / NHẬP BỘ CÔNG THỨC -->
+    <div id="fm-share-modal" class="custom-auth-modal-overlay" style="display:none; z-index:10000000;" onclick="if(event.target===this) closeFormulaShareModal()">
+        <div class="mixed-modal-box" style="max-width:540px; width:100%; max-height:86dvh; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h3 style="margin:0; font-size:1.08rem; font-weight:800;">Sao chép / Nhập nhanh bộ công thức</h3>
+                <button type="button" class="pop-pen-mini-btn" onclick="closeFormulaShareModal()">Đóng</button>
+            </div>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">Sao chép đoạn văn bản dưới đây để gửi bạn cùng lớp qua Zalo/Messenger, hoặc dán nội dung bộ công thức mới vào rồi bấm <b>Áp dụng</b>.</div>
+            <textarea id="fm-share-textarea" style="flex:1; min-height:220px; width:100%; box-sizing:border-box; padding:10px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel-bg); color:var(--text-color); font-family:monospace; font-size:12.5px; resize:vertical;"></textarea>
+            <div style="display:flex; justify-content:space-between; gap:8px; margin-top:12px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-size:13px;" onclick="copyFormulaShareText()">📋 Sao chép mã</button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-size:13px;" onclick="closeFormulaShareModal()">Đóng</button>
+                    <button type="button" class="btn btn-pass" style="padding:8px 16px; font-size:13px;" onclick="applyFormulaShareText()">Lưu & Áp dụng</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -7469,27 +7617,240 @@ function hexToRgba(hex, alpha) {
             });
         }
 
-        /* === FORMULA DEMO ENGINE (== syntax) === */
-        let fmState = { setId: null, items: [], tab: 'sheet', hideAll: false, showDetails: true, hiddenMap: {}, fcIdx: 0, fcFlipped: false, mastered: {}, quizIdx: 0, quizScore: 0, quizOrder: [], quizAnswered: false };
+        /* === FORMULA LEARNING ENGINE (== syntax + Chapters + Smart Traps + Builder + Visual Editor) === */
+        let fmState = {
+            setId: null, items: [], tab: 'sheet',
+            chapterFilter: 'all', onlyWeak: false, searchQuery: '',
+            hideAll: false, showDetails: true, hiddenMap: {},
+            fcIdx: 0, fcFlipped: false, progress: {},
+            quizMode: 'mixed', quizIdx: 0, quizScore: 0, quizList: [], quizAnswered: false,
+            bldIdx: 0, bldScore: 0, bldOrder: [], bldCur: null, bldPicked: [], bldAnswered: false,
+            editIdx: -1
+        };
+
+        function stripMathDelims(s) {
+            return String(s || '').trim().replace(/^\$\$|\$\$$/g, '').replace(/^\$|\$$/g, '').trim();
+        }
+        function wrapDisplayMath(s) {
+            let t = stripMathDelims(s);
+            return t ? ('$$' + t + '$$') : '';
+        }
         function parseFormulaSet(rawText) {
-            let blocks = String(rawText || '').replace(/\r\n/g, '\n').split(/\n(?=== )/);
-            let items = [];
-            blocks.forEach(blk => {
-                let lines = blk.trim().split('\n').map(l => l.trim()).filter(Boolean);
-                if(!lines.length || !lines[0].startsWith('== ')) return;
-                let title = lines[0].slice(3).trim();
-                let eq = '', dv = '', gt = '', sr = [];
-                for(let i = 1; i < lines.length; i++) {
-                    let l = lines[i];
-                    if(/^ĐV:/i.test(l)) dv = l.replace(/^ĐV:\s*/i, '');
-                    else if(/^GT:/i.test(l)) gt = l.replace(/^GT:\s*/i, '');
-                    else if(/^SR:/i.test(l)) sr = l.replace(/^SR:\s*/i, '').split('|').map(x => x.trim()).filter(Boolean);
-                    else if(!eq) eq = l;
+            let linesAll = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+            let items = [], curChap = 'Chung', cur = null;
+            function flushCur() {
+                if(cur && cur.title && cur.eq) items.push(cur);
+                cur = null;
+            }
+            for(let i = 0; i < linesAll.length; i++) {
+                let l = linesAll[i].trim();
+                if(!l) continue;
+                if(/^\\\s+/.test(l)) {
+                    flushCur();
+                    curChap = l.replace(/^\\\s+/, '').trim() || 'Chung';
+                } else if(l.startsWith('== ')) {
+                    flushCur();
+                    cur = { chapter: curChap, title: l.slice(3).trim(), eq: '', dv: '', sr: [], traps: [], gt: '' };
+                } else if(cur) {
+                    if(/^ĐV:/i.test(l)) cur.dv = l.replace(/^ĐV:\s*/i, '');
+                    else if(/^GT:/i.test(l)) cur.gt = l.replace(/^GT:\s*/i, '');
+                    else if(/^SR:/i.test(l)) cur.sr = l.replace(/^SR:\s*/i, '').split('|').map(x => wrapDisplayMath(x)).filter(Boolean);
+                    else if(/^(BẪY|NHIỄU):/i.test(l)) cur.traps = l.replace(/^(BẪY|NHIỄU):\s*/i, '').split('|').map(x => wrapDisplayMath(x)).filter(Boolean);
+                    else if(!cur.eq) cur.eq = wrapDisplayMath(l);
                 }
-                if(title && eq) items.push({ title, eq, dv, sr, gt });
-            });
+            }
+            flushCur();
             return items;
         }
+        function serializeFormulaItems(items) {
+            let out = [], lastChap = null;
+            items.forEach(it => {
+                let ch = (it.chapter || 'Chung').trim();
+                if(ch !== lastChap) {
+                    if(out.length) out.push('');
+                    out.push('\\ ' + ch);
+                    lastChap = ch;
+                }
+                out.push('== ' + it.title);
+                out.push(wrapDisplayMath(it.eq));
+                if(it.dv) out.push('ĐV: ' + it.dv);
+                if(it.sr && it.sr.length) out.push('SR: ' + it.sr.map(wrapDisplayMath).join(' | '));
+                if(it.traps && it.traps.length) out.push('BẪY: ' + it.traps.map(wrapDisplayMath).join(' | '));
+                if(it.gt) out.push('GT: ' + it.gt);
+                out.push('');
+            });
+            return out.join('\n').trim();
+        }
+        function saveFormulaSetChanges() {
+            if(!fmState.setId || !appData.sets[fmState.setId]) return;
+            appData.sets[fmState.setId].rawText = serializeFormulaItems(fmState.items);
+            saveAppData();
+            renderFormulaChapterBar();
+            if(fmState.tab === 'sheet') renderFormulaSheet();
+            else if(fmState.tab === 'flashcard') renderFormulaFlashcard();
+            else if(fmState.tab === 'quiz') startFormulaQuiz();
+            else startFormulaBuilder();
+        }
+        function saveFmProgress() {
+            try { localStorage.setItem('azota_fm_progress_' + fmState.setId, JSON.stringify(fmState.progress)); } catch(e) {}
+        }
+        function isFmWeak(idx) {
+            return fmState.progress[idx] !== 'mastered';
+        }
+        function getFilteredFormulaIndices() {
+            let res = [];
+            for(let i = 0; i < fmState.items.length; i++) {
+                let it = fmState.items[i];
+                if(fmState.chapterFilter !== 'all' && it.chapter !== fmState.chapterFilter) continue;
+                if(fmState.onlyWeak && fmState.progress[i] === 'mastered') continue;
+                res.push(i);
+            }
+            return res;
+        }
+
+        // Balanced-brace helper to swap \frac{A}{B} -> \frac{B}{A}
+        function readBraceGroup(str, startIdx) {
+            if(str[startIdx] !== '{') return null;
+            let depth = 0;
+            for(let i = startIdx; i < str.length; i++) {
+                if(str[i] === '{') depth++;
+                else if(str[i] === '}') {
+                    depth--;
+                    if(depth === 0) return { content: str.slice(startIdx + 1, i), end: i + 1 };
+                }
+            }
+            return null;
+        }
+        function swapFirstFrac(tex) {
+            let idx = tex.indexOf('\\frac{');
+            if(idx < 0) return null;
+            let g1 = readBraceGroup(tex, idx + 5);
+            if(!g1) return null;
+            let g2 = readBraceGroup(tex, g1.end);
+            if(!g2 || g1.content.trim() === g2.content.trim()) return null;
+            return tex.slice(0, idx) + '\\frac{' + g2.content + '}{' + g1.content + '}' + tex.slice(g2.end);
+        }
+        function generateFormulaDistractors(eq, customTraps, fallbackEqs) {
+            let core = stripMathDelims(eq);
+            let norm = s => stripMathDelims(s).replace(/\s+/g, '');
+            let seen = new Set([norm(core)]);
+            let out = [];
+            function addCand(tex) {
+                let c = stripMathDelims(tex);
+                if(!c) return;
+                let k = norm(c);
+                if(seen.has(k)) return;
+                seen.add(k);
+                out.push('$$' + c + '$$');
+            }
+            (customTraps || []).forEach(addCand);
+            if(out.length < 3) {
+                let swapped = swapFirstFrac(core);
+                if(swapped) addCand(swapped);
+            }
+            let eqPos = core.indexOf('=');
+            let lhs = eqPos >= 0 ? core.slice(0, eqPos + 1) : '';
+            let rhs = eqPos >= 0 ? core.slice(eqPos + 1).trim() : core;
+            if(out.length < 3) {
+                if(/\+/.test(rhs)) addCand(lhs + ' ' + rhs.replace(/\+/, '-'));
+                else if(/-/.test(rhs)) addCand(lhs + ' ' + rhs.replace(/-/, '+'));
+            }
+            if(out.length < 3) {
+                if(/\\frac\{1\}\{2\}/.test(rhs)) addCand(lhs + ' ' + rhs.replace(/\\frac\{1\}\{2\}/, ''));
+                else if(/2\\pi/.test(rhs)) addCand(lhs + ' ' + rhs.replace(/2\\pi/, '\\frac{1}{2\\pi}'));
+                else if(/\^2/.test(rhs)) addCand(lhs + ' ' + rhs.replace(/\^2/, ''));
+                else if(/\\cos/.test(rhs)) addCand(lhs + ' ' + rhs.replace(/\\cos/, '\\sin'));
+                else if(/\\sin/.test(rhs)) addCand(lhs + ' ' + rhs.replace(/\\sin/, '\\cos'));
+            }
+            if(out.length < 3 && rhs && !/\^2/.test(rhs)) addCand(lhs + ' ' + rhs + '^2');
+            if(out.length < 3 && rhs && !/\\frac\{1\}\{2\}/.test(rhs)) addCand(lhs + ' \\frac{1}{2}' + rhs);
+            let fb = (fallbackEqs || []).slice();
+            for(let i = fb.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [fb[i], fb[j]] = [fb[j], fb[i]]; }
+            for(let i = 0; i < fb.length && out.length < 3; i++) addCand(fb[i]);
+            return out.slice(0, 3);
+        }
+
+        function splitRhsTokens(rhs) {
+            let s = rhs.trim();
+            // If whole RHS is a single \frac{A}{B}, split into numerator, "/", denominator
+            if(s.startsWith('\\frac{')) {
+                let g1 = readBraceGroup(s, 5);
+                let g2 = g1 ? readBraceGroup(s, g1.end) : null;
+                if(g1 && g2 && g2.end === s.length) {
+                    return [g1.content.trim(), '\\div', g2.content.trim()];
+                }
+            }
+            let tokens = [], i = 0;
+            while(i < s.length) {
+                if(/\s/.test(s[i])) { i++; continue; }
+                if(s[i] === '(') {
+                    let depth = 0, j = i;
+                    while(j < s.length) {
+                        if(s[j] === '(') depth++;
+                        else if(s[j] === ')') { depth--; if(depth === 0) { j++; break; } }
+                        j++;
+                    }
+                    tokens.push(s.slice(i, j)); i = j; continue;
+                }
+                if(s[i] === '\\') {
+                    let m = s.slice(i).match(/^\\[a-zA-Z]+/);
+                    let cmd = m ? m[0] : s[i];
+                    let j = i + cmd.length;
+                    if(cmd === '\\frac') {
+                        let g1 = readBraceGroup(s, j);
+                        let g2 = g1 ? readBraceGroup(s, g1.end) : null;
+                        if(g2) j = g2.end;
+                    } else if(cmd === '\\sqrt' || cmd === '\\vec') {
+                        let g1 = readBraceGroup(s, j);
+                        if(g1) j = g1.end;
+                    } else if(cmd === '\\cos' || cmd === '\\sin' || cmd === '\\tan') {
+                        let mArg = s.slice(j).match(/^\s*(\\[a-zA-Z]+|[a-zA-Z])/);
+                        if(mArg) j += mArg[0].length;
+                    }
+                    while(j < s.length && (s[j] === '^' || s[j] === '_')) {
+                        j++;
+                        if(s[j] === '{') { let g = readBraceGroup(s, j); j = g ? g.end : j + 1; }
+                        else j++;
+                    }
+                    tokens.push(s.slice(i, j)); i = j; continue;
+                }
+                if(/[+-]/.test(s[i])) { tokens.push(s[i]); i++; continue; }
+                let j = i + 1;
+                if(/[0-9]/.test(s[i])) {
+                    while(j < s.length && /[0-9.,]/.test(s[j])) j++;
+                    if(s.slice(j, j + 3) === '\\pi') j += 3;
+                }
+                while(j < s.length && (s[j] === '^' || s[j] === '_')) {
+                    j++;
+                    if(s[j] === '{') { let g = readBraceGroup(s, j); j = g ? g.end : j + 1; }
+                    else j++;
+                }
+                tokens.push(s.slice(i, j)); i = j;
+            }
+            return tokens.filter(t => t && t !== '\\cdot');
+        }
+        function makeTokenDistractors(tokens) {
+            let seen = new Set(tokens.map(t => t.replace(/\s+/g, '')));
+            let extras = [];
+            function addE(t) {
+                let k = t.replace(/\s+/g, '');
+                if(t && !seen.has(k)) { seen.add(k); extras.push(t); }
+            }
+            tokens.forEach(t => {
+                if(t.includes('\\frac{')) { let sw = swapFirstFrac(t); if(sw) addE(sw); }
+                if(t === '+') addE('-');
+                else if(t === '-') addE('+');
+                else if(t === '2\\pi') addE('\\frac{1}{2\\pi}');
+                else if(t === '\\frac{1}{2}') addE('2');
+                else if(t.includes('\\cos')) addE(t.replace('\\cos', '\\sin'));
+                else if(t.includes('^2')) addE(t.replace('^2', ''));
+                else if(t === '(n-1)') addE('n');
+                else if(t.includes('^{n-1}')) addE(t.replace('^{n-1}', '^n'));
+            });
+            ['^2', '\\frac{1}{2}', '-', '+'].forEach(fb => { if(extras.length < 2) addE(fb); });
+            return extras.slice(0, 3);
+        }
+
         function openFormulaDemo(id, tab) {
             if(!requireAuth()) return;
             let s = appData.sets[id];
@@ -7499,12 +7860,25 @@ function hexToRgba(hex, alpha) {
             }
             fmState.setId = id;
             fmState.items = parseFormulaSet(s.rawText || '');
+            fmState.chapterFilter = 'all';
+            fmState.onlyWeak = false;
+            fmState.searchQuery = '';
             fmState.hideAll = false;
             fmState.showDetails = true;
             fmState.hiddenMap = {};
             fmState.fcIdx = 0;
             fmState.fcFlipped = false;
-            try { fmState.mastered = JSON.parse(localStorage.getItem('azota_fm_mastered_' + id) || '{}'); } catch(e) { fmState.mastered = {}; }
+            let sInp = document.getElementById('fm-search-inp');
+            if(sInp) sInp.value = '';
+            fmState.progress = {};
+            try {
+                let saved = localStorage.getItem('azota_fm_progress_' + id);
+                if(saved) fmState.progress = JSON.parse(saved) || {};
+                else {
+                    let oldM = JSON.parse(localStorage.getItem('azota_fm_mastered_' + id) || '{}');
+                    Object.keys(oldM).forEach(k => { if(oldM[k]) fmState.progress[k] = 'mastered'; });
+                }
+            } catch(e) { fmState.progress = {}; }
             let tEl = document.getElementById('fm-screen-title');
             if(tEl) tEl.textContent = '∑ ' + s.name;
             ['manage-screen', 'setup-screen', 'quiz-screen', 'result-screen', 'flashcard-screen'].forEach(sid => {
@@ -7512,37 +7886,90 @@ function hexToRgba(hex, alpha) {
             });
             let fs = document.getElementById('formula-screen');
             if(fs) fs.style.display = 'block';
+            renderFormulaChapterBar();
             switchFormulaTab(tab || 'sheet');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+
+        function renderFormulaChapterBar() {
+            let bar = document.getElementById('fm-chapter-bar');
+            if(!bar) return;
+            let chaps = [];
+            fmState.items.forEach(it => { if(it.chapter && !chaps.includes(it.chapter)) chaps.push(it.chapter); });
+            let weakCount = fmState.items.filter((_, i) => fmState.progress[i] !== 'mastered').length;
+            let html = `<button type="button" class="fm-chip${fmState.chapterFilter === 'all' ? ' is-active' : ''}" onclick="setFormulaChapter('all')">Tất cả (${fmState.items.length})</button>`;
+            chaps.forEach(ch => {
+                let cnt = fmState.items.filter(it => it.chapter === ch).length;
+                html += `<button type="button" class="fm-chip${fmState.chapterFilter === ch ? ' is-active' : ''}" onclick="setFormulaChapter('${escapeHtml(ch).replace(/'/g, "\\'")}')">${escapeHtml(ch)} (${cnt})</button>`;
+            });
+            html += `<button type="button" class="fm-chip is-weak${fmState.onlyWeak ? ' is-active' : ''}" style="margin-left:auto;" onclick="toggleFormulaWeakFilter()">🔥 Cần ôn lại (${weakCount})</button>`;
+            bar.innerHTML = html;
+        }
+        function setFormulaChapter(ch) {
+            fmState.chapterFilter = ch;
+            fmState.fcIdx = 0; fmState.fcFlipped = false;
+            renderFormulaChapterBar();
+            switchFormulaTab(fmState.tab);
+        }
+        function toggleFormulaWeakFilter() {
+            fmState.onlyWeak = !fmState.onlyWeak;
+            fmState.fcIdx = 0; fmState.fcFlipped = false;
+            renderFormulaChapterBar();
+            switchFormulaTab(fmState.tab);
+        }
+
         function switchFormulaTab(tab) {
             fmState.tab = tab || 'sheet';
             document.querySelectorAll('#formula-screen .fm-tab').forEach(b => b.classList.toggle('is-active', b.dataset.fmTab === fmState.tab));
-            ['sheet', 'flashcard', 'quiz'].forEach(t => {
+            ['sheet', 'flashcard', 'quiz', 'builder'].forEach(t => {
                 let p = document.getElementById('fm-pane-' + t);
                 if(p) p.style.display = (t === fmState.tab) ? 'block' : 'none';
             });
             if(fmState.tab === 'sheet') renderFormulaSheet();
             else if(fmState.tab === 'flashcard') renderFormulaFlashcard();
-            else startFormulaQuiz();
+            else if(fmState.tab === 'quiz') startFormulaQuiz();
+            else startFormulaBuilder();
         }
+
         function renderFormulaSheet() {
             let list = document.getElementById('fm-sheet-list');
             let cnt = document.getElementById('fm-sheet-count');
             let hideBtn = document.getElementById('fm-hide-all-btn');
-            if(cnt) cnt.textContent = fmState.items.length + ' công thức (bấm vào công thức để che/hiện từng ô)';
             if(hideBtn) hideBtn.textContent = fmState.hideAll ? '👁 Hiện tất cả' : '🙈 Che tất cả';
             if(!list) return;
-            list.innerHTML = fmState.items.map((it, idx) => {
+            let qNorm = normalizeViText(fmState.searchQuery || '');
+            let idxs = getFilteredFormulaIndices().filter(idx => {
+                if(!qNorm) return true;
+                let it = fmState.items[idx];
+                return normalizeViText(it.title + ' ' + it.chapter + ' ' + it.dv + ' ' + it.gt).includes(qNorm);
+            });
+            if(cnt) cnt.textContent = idxs.length + ' công thức';
+            if(!idxs.length) {
+                list.innerHTML = `<div class="fm-card" style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">${fmState.onlyWeak ? '🎉 Bạn đã thuộc hết các công thức trong phạm vi đang lọc!' : 'Không tìm thấy công thức phù hợp.'}</div>`;
+                return;
+            }
+            let lastChap = null, html = '';
+            idxs.forEach(idx => {
+                let it = fmState.items[idx];
+                if(it.chapter && it.chapter !== lastChap) {
+                    html += `<div class="fm-chap-heading">${escapeHtml(it.chapter)}</div>`;
+                    lastChap = it.chapter;
+                }
                 let isHid = fmState.hiddenMap[idx] !== undefined ? fmState.hiddenMap[idx] : fmState.hideAll;
+                let st = fmState.progress[idx];
                 let srHtml = (it.sr && it.sr.length) ? `<div class="fm-meta"><b>Suy ra:</b></div><div class="fm-sr-row">${it.sr.map(x => `<span class="fm-sr-chip">${x}</span>`).join('')}</div>` : '';
                 let detHtml = fmState.showDetails ? `${it.dv ? `<div class="fm-meta"><b>Đơn vị:</b> ${escapeHtml(it.dv)}</div>` : ''}${srHtml}${it.gt ? `<div class="fm-meta"><b>Lưu ý:</b> ${escapeHtml(it.gt)}</div>` : ''}` : '';
-                return `<div class="fm-card">
-                    <div class="fm-card-title"><span>${idx + 1}. ${escapeHtml(it.title)}</span>${fmState.mastered[idx] ? '<span style="color:#10b981; font-size:12px;">✓ Thuộc</span>' : ''}</div>
+                let badge = st === 'mastered' ? '<span style="color:#10b981; font-size:11.5px;">✓ Thuộc</span>' : (st === 'weak' ? '<span style="color:#f59e0b; font-size:11.5px;">! Hay sai</span>' : '');
+                html += `<div class="fm-card${st === 'weak' ? ' is-weak' : ''}">
+                    <div class="fm-card-title">
+                        <span>${idx + 1}. ${escapeHtml(it.title)}</span>
+                        <span style="display:inline-flex; align-items:center; gap:6px;">${badge}<button type="button" class="pop-pen-mini-btn" style="padding:2px 7px; font-size:11px;" onclick="openFormulaEditor(${idx})" title="Sửa công thức">✏️</button></span>
+                    </div>
                     <div class="fm-eq-box${isHid ? ' is-hidden' : ''}" onclick="toggleSingleFormulaHide(${idx})"><div class="fm-eq-inner">${it.eq}</div></div>
                     ${detHtml}
                 </div>`;
-            }).join('');
+            });
+            list.innerHTML = html;
             typesetMath(list);
         }
         function toggleSingleFormulaHide(idx) {
@@ -7550,28 +7977,28 @@ function hexToRgba(hex, alpha) {
             fmState.hiddenMap[idx] = !cur;
             renderFormulaSheet();
         }
-        function toggleAllFormulaHide() {
-            fmState.hideAll = !fmState.hideAll;
-            fmState.hiddenMap = {};
-            renderFormulaSheet();
-        }
-        function toggleFormulaDetails() {
-            fmState.showDetails = !fmState.showDetails;
-            renderFormulaSheet();
-        }
+        function toggleAllFormulaHide() { fmState.hideAll = !fmState.hideAll; fmState.hiddenMap = {}; renderFormulaSheet(); }
+        function toggleFormulaDetails() { fmState.showDetails = !fmState.showDetails; renderFormulaSheet(); }
+
         function renderFormulaFlashcard() {
-            let total = fmState.items.length;
-            if(!total) return;
-            let it = fmState.items[fmState.fcIdx];
-            let mCount = Object.values(fmState.mastered).filter(Boolean).length;
+            let idxs = getFilteredFormulaIndices();
+            let card = document.getElementById('fm-fc-card');
             let pEl = document.getElementById('fm-fc-progress');
             let mEl = document.getElementById('fm-fc-mastered-count');
-            let card = document.getElementById('fm-fc-card');
-            if(pEl) pEl.textContent = `Thẻ ${fmState.fcIdx + 1} / ${total}`;
-            if(mEl) mEl.textContent = `Đã thuộc: ${mCount} / ${total}`;
+            let mCount = fmState.items.filter((_, i) => fmState.progress[i] === 'mastered').length;
+            if(mEl) mEl.textContent = `Đã thuộc: ${mCount} / ${fmState.items.length}`;
+            if(!idxs.length) {
+                if(pEl) pEl.textContent = '0 / 0';
+                if(card) card.innerHTML = `<div class="fm-fc-name">🎉 Bạn đã thuộc hết công thức trong mục này!</div><div class="fm-meta">Tắt bộ lọc "Cần ôn lại" để xem lại toàn bộ.</div>`;
+                return;
+            }
+            if(fmState.fcIdx >= idxs.length) fmState.fcIdx = 0;
+            let origIdx = idxs[fmState.fcIdx];
+            let it = fmState.items[origIdx];
+            if(pEl) pEl.textContent = `Thẻ ${fmState.fcIdx + 1} / ${idxs.length} · ${it.chapter}`;
             if(!card) return;
             if(!fmState.fcFlipped) {
-                card.innerHTML = `<div class="fm-fc-badge">${fmState.mastered[fmState.fcIdx] ? '✓ Đã thuộc · ' : ''}Mặt trước — Bấm để xem công thức</div>
+                card.innerHTML = `<div class="fm-fc-badge">${fmState.progress[origIdx] === 'mastered' ? '✓ Đã thuộc · ' : (fmState.progress[origIdx] === 'weak' ? '! Hay sai · ' : '')}Mặt trước — Bấm hoặc nhấn Space để lật</div>
                     <div class="fm-fc-name">${escapeHtml(it.title)}</div>
                     ${it.dv ? `<div class="fm-meta" style="margin-top:6px;">Gợi ý đơn vị: ${escapeHtml(it.dv)}</div>` : ''}`;
             } else {
@@ -7585,20 +8012,64 @@ function hexToRgba(hex, alpha) {
         }
         function flipFormulaCard() { fmState.fcFlipped = !fmState.fcFlipped; renderFormulaFlashcard(); }
         function stepFormulaCard(delta) {
-            if(!fmState.items.length) return;
-            fmState.fcIdx = (fmState.fcIdx + delta + fmState.items.length) % fmState.items.length;
+            let idxs = getFilteredFormulaIndices();
+            if(!idxs.length) return;
+            fmState.fcIdx = (fmState.fcIdx + delta + idxs.length) % idxs.length;
             fmState.fcFlipped = false;
             renderFormulaFlashcard();
         }
         function markFormulaMastered(isOk) {
-            fmState.mastered[fmState.fcIdx] = !!isOk;
-            try { localStorage.setItem('azota_fm_mastered_' + fmState.setId, JSON.stringify(fmState.mastered)); } catch(e) {}
-            stepFormulaCard(1);
+            let idxs = getFilteredFormulaIndices();
+            if(!idxs.length) return;
+            let origIdx = idxs[fmState.fcIdx];
+            fmState.progress[origIdx] = isOk ? 'mastered' : 'weak';
+            saveFmProgress();
+            renderFormulaChapterBar();
+            if(fmState.onlyWeak && isOk) fmState.fcFlipped = false;
+            else fmState.fcIdx = (fmState.fcIdx + 1) % Math.max(1, getFilteredFormulaIndices().length);
+            fmState.fcFlipped = false;
+            renderFormulaFlashcard();
+        }
+
+        function setFormulaQuizMode(mode) {
+            fmState.quizMode = mode || 'mixed';
+            document.querySelectorAll('#fm-quiz-mode-bar .fm-chip').forEach(b => b.classList.toggle('is-active', b.dataset.fmQmode === fmState.quizMode));
+            startFormulaQuiz();
         }
         function startFormulaQuiz() {
-            let idxs = fmState.items.map((_, i) => i);
-            for(let i = idxs.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [idxs[i], idxs[j]] = [idxs[j], idxs[i]]; }
-            fmState.quizOrder = idxs;
+            let idxs = getFilteredFormulaIndices();
+            let allEqs = fmState.items.map(it => it.eq);
+            let qList = [];
+            idxs.forEach(origIdx => {
+                let it = fmState.items[origIdx];
+                let qType = fmState.quizMode;
+                if(qType === 'mixed') {
+                    let poolT = ['forward', 'reverse'];
+                    if(it.sr && it.sr.length) poolT.push('derive');
+                    qType = poolT[Math.floor(Math.random() * poolT.length)];
+                }
+                if(qType === 'derive' && !(it.sr && it.sr.length)) qType = 'forward';
+                if(qType === 'reverse') {
+                    let otherTitles = fmState.items.filter((_, i) => i !== origIdx).map(x => x.title);
+                    for(let i = otherTitles.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [otherTitles[i], otherTitles[j]] = [otherTitles[j], otherTitles[i]]; }
+                    let opts = [{ label: it.title, ok: true, isMath: false }, ...otherTitles.slice(0, 3).map(t => ({ label: t, ok: false, isMath: false }))];
+                    for(let i = opts.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+                    qList.push({ origIdx, prompt: `Biểu thức sau là công thức của đại lượng / định luật nào?`, subEq: it.eq, opts });
+                } else if(qType === 'derive') {
+                    let targetSr = it.sr[Math.floor(Math.random() * it.sr.length)];
+                    let traps = generateFormulaDistractors(targetSr, [], allEqs);
+                    let opts = [{ label: targetSr, ok: true, isMath: true }, ...traps.map(t => ({ label: t, ok: false, isMath: true }))];
+                    for(let i = opts.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+                    qList.push({ origIdx, prompt: `Từ công thức "${it.title}", biểu thức chuyển vế (suy ra) đúng là:`, subEq: it.eq, opts });
+                } else {
+                    let traps = generateFormulaDistractors(it.eq, it.traps, allEqs);
+                    let opts = [{ label: it.eq, ok: true, isMath: true }, ...traps.map(t => ({ label: t, ok: false, isMath: true }))];
+                    for(let i = opts.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+                    qList.push({ origIdx, prompt: `Chọn công thức đúng cho: ${it.title}`, subEq: '', opts });
+                }
+            });
+            for(let i = qList.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [qList[i], qList[j]] = [qList[j], qList[i]]; }
+            fmState.quizList = qList;
             fmState.quizIdx = 0;
             fmState.quizScore = 0;
             fmState.quizAnswered = false;
@@ -7610,32 +8081,41 @@ function hexToRgba(hex, alpha) {
             let sEl = document.getElementById('fm-quiz-score');
             if(!body) return;
             if(sEl) sEl.textContent = `Đúng: ${fmState.quizScore}`;
-            if(fmState.quizIdx >= fmState.quizOrder.length) {
+            if(!fmState.quizList.length) {
+                if(pEl) pEl.textContent = '0 / 0';
+                body.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted);">Không có công thức nào trong bộ lọc hiện tại.</div>`;
+                return;
+            }
+            if(fmState.quizIdx >= fmState.quizList.length) {
                 if(pEl) pEl.textContent = 'Hoàn thành';
                 body.innerHTML = `<div style="text-align:center; padding:18px 8px;">
-                    <div style="font-size:1.5rem; font-weight:800; margin-bottom:8px;">Hoàn thành: ${fmState.quizScore} / ${fmState.quizOrder.length} câu</div>
+                    <div style="font-size:1.45rem; font-weight:800; margin-bottom:10px;">Kết quả: ${fmState.quizScore} / ${fmState.quizList.length} câu</div>
+                    <div class="fm-meta" style="margin-bottom:14px;">Các câu làm sai đã tự động thêm vào mục <b>🔥 Cần ôn lại</b>.</div>
                     <button type="button" class="btn" onclick="startFormulaQuiz()">Làm lại (trộn mới)</button>
                 </div>`;
                 return;
             }
-            let targetIdx = fmState.quizOrder[fmState.quizIdx];
-            let qItem = fmState.items[targetIdx];
-            let pool = fmState.items.map((_, i) => i).filter(i => i !== targetIdx);
-            for(let i = pool.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-            let opts = [targetIdx, ...pool.slice(0, 3)];
-            for(let i = opts.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+            let q = fmState.quizList[fmState.quizIdx];
             fmState.quizAnswered = false;
-            if(pEl) pEl.textContent = `Câu ${fmState.quizIdx + 1} / ${fmState.quizOrder.length}`;
-            body.innerHTML = `<div style="font-size:1.08rem; font-weight:800; margin-bottom:14px;">Chọn công thức đúng cho: <span style="color:var(--accent-color);">${escapeHtml(qItem.title)}</span></div>
-                ${opts.map((oi, k) => `<button type="button" class="fm-quiz-opt" data-fm-ok="${oi === targetIdx ? '1' : '0'}" onclick="answerFormulaQuiz(this, ${targetIdx})"><b>${String.fromCharCode(65 + k)}.</b> <span>${fmState.items[oi].eq}</span></button>`).join('')}
+            if(pEl) pEl.textContent = `Câu ${fmState.quizIdx + 1} / ${fmState.quizList.length}`;
+            body.innerHTML = `<div style="font-size:1.05rem; font-weight:800; margin-bottom:10px;">${escapeHtml(q.prompt)}</div>
+                ${q.subEq ? `<div class="fm-preview-box" style="margin-bottom:12px;">${q.subEq}</div>` : ''}
+                ${q.opts.map((o, k) => `<button type="button" class="fm-quiz-opt" data-fm-ok="${o.ok ? '1' : '0'}" onclick="answerFormulaQuiz(this, ${q.origIdx})"><b>${String.fromCharCode(65 + k)}.</b> <span>${o.isMath ? o.label : escapeHtml(o.label)}</span></button>`).join('')}
                 <div id="fm-quiz-fb" style="display:none; margin-top:10px;" class="fm-meta"></div>`;
             typesetMath(body);
         }
-        function answerFormulaQuiz(btn, targetIdx) {
+        function answerFormulaQuiz(btn, origIdx) {
             if(fmState.quizAnswered) return;
             fmState.quizAnswered = true;
             let isOk = btn.dataset.fmOk === '1';
-            if(isOk) fmState.quizScore++;
+            if(isOk) {
+                fmState.quizScore++;
+                if(fmState.progress[origIdx] === 'weak') { delete fmState.progress[origIdx]; saveFmProgress(); renderFormulaChapterBar(); }
+            } else {
+                fmState.progress[origIdx] = 'weak';
+                saveFmProgress();
+                renderFormulaChapterBar();
+            }
             document.querySelectorAll('#fm-quiz-body .fm-quiz-opt').forEach(b => {
                 b.disabled = true;
                 if(b.dataset.fmOk === '1') b.classList.add('is-right');
@@ -7643,13 +8123,234 @@ function hexToRgba(hex, alpha) {
             if(!isOk) btn.classList.add('is-wrong');
             let sEl = document.getElementById('fm-quiz-score');
             if(sEl) sEl.textContent = `Đúng: ${fmState.quizScore}`;
-            let qItem = fmState.items[targetIdx];
+            let qItem = fmState.items[origIdx];
             let fb = document.getElementById('fm-quiz-fb');
             if(fb) {
                 fb.style.display = 'block';
-                fb.innerHTML = `<b style="color:${isOk ? '#10b981' : '#ef4444'};">${isOk ? 'Chính xác.' : 'Chưa đúng.'}</b> ${qItem.dv ? escapeHtml(qItem.dv) : ''} ${qItem.gt ? '· ' + escapeHtml(qItem.gt) : ''}
-                    <div style="margin-top:10px;"><button type="button" class="btn" style="padding:7px 14px; font-size:13px;" onclick="fmState.quizIdx++; renderFormulaQuizQ();">${fmState.quizIdx + 1 >= fmState.quizOrder.length ? 'Xem kết quả' : 'Câu tiếp →'}</button></div>`;
+                fb.innerHTML = `<b style="color:${isOk ? '#10b981' : '#ef4444'};">${isOk ? 'Chính xác.' : 'Chưa đúng — đã đưa vào Cần ôn lại.'}</b> ${qItem.dv ? escapeHtml(qItem.dv) : ''} ${qItem.gt ? '· ' + escapeHtml(qItem.gt) : ''}
+                    <div style="margin-top:10px;"><button type="button" id="fm-quiz-next-btn" class="btn" style="padding:7px 14px; font-size:13px;" onclick="fmState.quizIdx++; renderFormulaQuizQ();">${fmState.quizIdx + 1 >= fmState.quizList.length ? 'Xem kết quả' : 'Câu tiếp → (Enter)'}</button></div>`;
             }
+        }
+
+        // === FORMULA TOKEN BUILDER (GHÉP CÔNG THỨC) ===
+        function startFormulaBuilder() {
+            let idxs = getFilteredFormulaIndices().filter(i => stripMathDelims(fmState.items[i].eq).includes('='));
+            for(let i = idxs.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [idxs[i], idxs[j]] = [idxs[j], idxs[i]]; }
+            fmState.bldOrder = idxs;
+            fmState.bldIdx = 0;
+            fmState.bldScore = 0;
+            setupFormulaBuilderQ();
+        }
+        function setupFormulaBuilderQ() {
+            let body = document.getElementById('fm-bld-body');
+            let pEl = document.getElementById('fm-bld-progress');
+            let sEl = document.getElementById('fm-bld-score');
+            if(sEl) sEl.textContent = `Đúng: ${fmState.bldScore}`;
+            if(!body) return;
+            if(!fmState.bldOrder.length) {
+                if(pEl) pEl.textContent = '0 / 0';
+                body.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted);">Không có công thức phù hợp trong bộ lọc hiện tại.</div>`;
+                return;
+            }
+            if(fmState.bldIdx >= fmState.bldOrder.length) {
+                if(pEl) pEl.textContent = 'Hoàn thành';
+                body.innerHTML = `<div style="text-align:center; padding:18px 8px;">
+                    <div style="font-size:1.45rem; font-weight:800; margin-bottom:10px;">Hoàn thành ghép: ${fmState.bldScore} / ${fmState.bldOrder.length} công thức</div>
+                    <button type="button" class="btn" onclick="startFormulaBuilder()">Luyện lại (trộn mới)</button>
+                </div>`;
+                return;
+            }
+            let origIdx = fmState.bldOrder[fmState.bldIdx];
+            let it = fmState.items[origIdx];
+            let core = stripMathDelims(it.eq);
+            let eqPos = core.indexOf('=');
+            let lhs = core.slice(0, eqPos).trim();
+            let rhs = core.slice(eqPos + 1).trim();
+            let expected = splitRhsTokens(rhs);
+            let extras = makeTokenDistractors(expected);
+            let bank = [...expected, ...extras].map((t, id) => ({ id, tex: t }));
+            for(let i = bank.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [bank[i], bank[j]] = [bank[j], bank[i]]; }
+            fmState.bldCur = { origIdx, it, lhs, expected, bank };
+            fmState.bldPicked = [];
+            fmState.bldAnswered = false;
+            if(pEl) pEl.textContent = `Câu ${fmState.bldIdx + 1} / ${fmState.bldOrder.length}`;
+            renderFormulaBuilderQ();
+        }
+        function renderFormulaBuilderQ() {
+            let body = document.getElementById('fm-bld-body');
+            let cur = fmState.bldCur;
+            if(!body || !cur) return;
+            let pickedIds = new Set(fmState.bldPicked.map(x => x.id));
+            let zoneClass = fmState.bldAnswered ? (fmState.bldCur.wasRight ? ' is-right' : ' is-wrong') : '';
+            let pickedHtml = fmState.bldPicked.length
+                ? fmState.bldPicked.map((p, idx) => `<span class="fm-token-picked" onclick="${fmState.bldAnswered ? '' : `removeFmBldToken(${idx})`}">$$${p.tex}$$</span>`).join('')
+                : `<span style="font-size:13px; color:var(--text-muted); font-weight:600;">Bấm các mảnh bên dưới theo đúng thứ tự...</span>`;
+            body.innerHTML = `<div style="font-size:1.05rem; font-weight:800;">Lắp ghép công thức: <span style="color:var(--accent-color);">${escapeHtml(cur.it.title)}</span></div>
+                ${cur.it.dv ? `<div class="fm-meta" style="margin-top:4px;">${escapeHtml(cur.it.dv)}</div>` : ''}
+                <div class="fm-builder-zone${zoneClass}"><span>$$${cur.lhs} =$$</span>${pickedHtml}</div>
+                <div class="fm-token-bank">${cur.bank.map(b => `<button type="button" class="fm-token-btn" ${pickedIds.has(b.id) || fmState.bldAnswered ? 'disabled' : ''} onclick="pickFmBldToken(${b.id})">$$${b.tex}$$</button>`).join('')}</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                    ${!fmState.bldAnswered ? `<button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:13px;" onclick="undoFmBldToken()">⌫ Xóa mảnh cuối</button>
+                    <button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:13px;" onclick="fmState.bldPicked=[]; renderFormulaBuilderQ();">Xóa hết</button>
+                    <button type="button" class="btn btn-pass" style="padding:7px 16px; font-size:13px; margin-left:auto;" onclick="checkFmBuilder()">✓ Kiểm tra</button>` : `<button type="button" class="btn" style="padding:7px 16px; font-size:13px; margin-left:auto;" onclick="fmState.bldIdx++; setupFormulaBuilderQ();">${fmState.bldIdx + 1 >= fmState.bldOrder.length ? 'Xem kết quả' : 'Câu tiếp →'}</button>`}
+                </div>
+                ${fmState.bldAnswered ? `<div class="fm-meta" style="margin-top:10px;"><b style="color:${cur.wasRight ? '#10b981' : '#ef4444'};">${cur.wasRight ? 'Chính xác!' : 'Chưa đúng — đã đưa vào Cần ôn lại.'}</b> Công thức chuẩn: ${cur.it.eq} ${cur.it.gt ? '· ' + escapeHtml(cur.it.gt) : ''}</div>` : ''}`;
+            typesetMath(body);
+        }
+        function pickFmBldToken(id) {
+            if(fmState.bldAnswered || !fmState.bldCur) return;
+            let tok = fmState.bldCur.bank.find(b => b.id === id);
+            if(tok && !fmState.bldPicked.some(p => p.id === id)) {
+                fmState.bldPicked.push(tok);
+                renderFormulaBuilderQ();
+            }
+        }
+        function removeFmBldToken(idx) {
+            if(fmState.bldAnswered) return;
+            fmState.bldPicked.splice(idx, 1);
+            renderFormulaBuilderQ();
+        }
+        function undoFmBldToken() {
+            if(fmState.bldAnswered || !fmState.bldPicked.length) return;
+            fmState.bldPicked.pop();
+            renderFormulaBuilderQ();
+        }
+        function checkFmBuilder() {
+            if(fmState.bldAnswered || !fmState.bldCur) return;
+            if(!fmState.bldPicked.length) { if(typeof showToast === 'function') showToast('Hãy chọn các mảnh công thức trước khi kiểm tra.'); return; }
+            let cur = fmState.bldCur;
+            let pickedStr = fmState.bldPicked.map(p => p.tex.replace(/\s+/g, '')).join('|');
+            let expectStr = cur.expected.map(t => t.replace(/\s+/g, '')).join('|');
+            let isOk = pickedStr === expectStr;
+            cur.wasRight = isOk;
+            fmState.bldAnswered = true;
+            if(isOk) {
+                fmState.bldScore++;
+                if(fmState.progress[cur.origIdx] === 'weak') { delete fmState.progress[cur.origIdx]; saveFmProgress(); renderFormulaChapterBar(); }
+            } else {
+                fmState.progress[cur.origIdx] = 'weak';
+                saveFmProgress();
+                renderFormulaChapterBar();
+            }
+            let sEl = document.getElementById('fm-bld-score');
+            if(sEl) sEl.textContent = `Đúng: ${fmState.bldScore}`;
+            renderFormulaBuilderQ();
+        }
+
+        // === VISUAL FORMULA EDITOR & SHARE ===
+        function openFormulaEditor(idx) {
+            fmState.editIdx = (typeof idx === 'number') ? idx : -1;
+            let it = fmState.editIdx >= 0 ? fmState.items[fmState.editIdx] : null;
+            document.getElementById('fm-ed-heading').textContent = it ? 'Sửa công thức' : 'Thêm công thức mới';
+            document.getElementById('fm-ed-chap').value = it ? (it.chapter || '') : (fmState.chapterFilter !== 'all' ? fmState.chapterFilter : '');
+            document.getElementById('fm-ed-title').value = it ? (it.title || '') : '';
+            document.getElementById('fm-ed-eq').value = it ? stripMathDelims(it.eq) : '';
+            document.getElementById('fm-ed-dv').value = it ? (it.dv || '') : '';
+            document.getElementById('fm-ed-sr').value = it && it.sr ? it.sr.map(stripMathDelims).join(' | ') : '';
+            document.getElementById('fm-ed-trap').value = it && it.traps ? it.traps.map(stripMathDelims).join(' | ') : '';
+            document.getElementById('fm-ed-gt').value = it ? (it.gt || '') : '';
+            let delBtn = document.getElementById('fm-ed-del-btn');
+            if(delBtn) delBtn.style.display = it ? 'inline-flex' : 'none';
+            document.getElementById('fm-editor-modal').style.display = 'flex';
+            updateFormulaEditorPreview();
+        }
+        function closeFormulaEditor() { document.getElementById('fm-editor-modal').style.display = 'none'; }
+        function insertFmSym(snippet, target, cursorPos) {
+            let inp = document.getElementById('fm-ed-' + (target || 'eq'));
+            if(!inp) return;
+            let s = inp.selectionStart || 0, e = inp.selectionEnd || 0;
+            inp.value = inp.value.slice(0, s) + snippet + inp.value.slice(e);
+            let pos = s + (typeof cursorPos === 'number' ? cursorPos : snippet.length);
+            inp.focus();
+            try { inp.setSelectionRange(pos, pos); } catch(err) {}
+            updateFormulaEditorPreview();
+        }
+        function updateFormulaEditorPreview() {
+            let prev = document.getElementById('fm-ed-preview');
+            let val = stripMathDelims(document.getElementById('fm-ed-eq')?.value || '');
+            if(!prev) return;
+            if(!val) { prev.innerHTML = '<span style="font-size:12.5px; color:var(--text-muted);">Xem trước công thức tại đây...</span>'; return; }
+            prev.textContent = '$$' + val + '$$';
+            typesetMath(prev);
+        }
+        function saveFormulaFromEditor() {
+            let title = (document.getElementById('fm-ed-title').value || '').trim();
+            let eq = wrapDisplayMath(document.getElementById('fm-ed-eq').value || '');
+            if(!title || !eq) { if(typeof showToast === 'function') showToast('Vui lòng nhập Tên công thức và Biểu thức công thức.'); return; }
+            let item = {
+                chapter: (document.getElementById('fm-ed-chap').value || '').trim() || 'Chung',
+                title, eq,
+                dv: (document.getElementById('fm-ed-dv').value || '').trim(),
+                sr: (document.getElementById('fm-ed-sr').value || '').split('|').map(x => wrapDisplayMath(x)).filter(Boolean),
+                traps: (document.getElementById('fm-ed-trap').value || '').split('|').map(x => wrapDisplayMath(x)).filter(Boolean),
+                gt: (document.getElementById('fm-ed-gt').value || '').trim()
+            };
+            if(fmState.editIdx >= 0 && fmState.items[fmState.editIdx]) fmState.items[fmState.editIdx] = item;
+            else fmState.items.push(item);
+            saveFormulaSetChanges();
+            closeFormulaEditor();
+            if(typeof showToast === 'function') showToast('Đã lưu công thức.');
+        }
+        function deleteFormulaFromEditor() {
+            if(fmState.editIdx < 0 || !fmState.items[fmState.editIdx]) return;
+            fmState.items.splice(fmState.editIdx, 1);
+            saveFormulaSetChanges();
+            closeFormulaEditor();
+            if(typeof showToast === 'function') showToast('Đã xóa công thức.');
+        }
+        function openFormulaShareModal() {
+            let ta = document.getElementById('fm-share-textarea');
+            if(ta) ta.value = serializeFormulaItems(fmState.items);
+            document.getElementById('fm-share-modal').style.display = 'flex';
+        }
+        function closeFormulaShareModal() { document.getElementById('fm-share-modal').style.display = 'none'; }
+        function copyFormulaShareText() {
+            let ta = document.getElementById('fm-share-textarea');
+            if(!ta) return;
+            if(navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(ta.value).then(() => showToast('Đã sao chép mã bộ công thức!')).catch(() => { ta.select(); document.execCommand('copy'); showToast('Đã sao chép!'); });
+            } else { ta.select(); document.execCommand('copy'); showToast('Đã sao chép!'); }
+        }
+        function applyFormulaShareText() {
+            let raw = (document.getElementById('fm-share-textarea')?.value || '').trim();
+            let parsed = parseFormulaSet(raw);
+            if(!parsed.length) { if(typeof showToast === 'function') showToast('Không tìm thấy công thức hợp lệ (cần bắt đầu bằng == Tên).'); return; }
+            fmState.items = parsed;
+            saveFormulaSetChanges();
+            closeFormulaShareModal();
+            if(typeof showToast === 'function') showToast(`Đã cập nhật ${parsed.length} công thức!`);
+        }
+
+        if(!window.__fmKbdBound) {
+            window.__fmKbdBound = true;
+            document.addEventListener('keydown', function(e) {
+                let fs = document.getElementById('formula-screen');
+                if(!fs || fs.style.display === 'none') return;
+                if(e.key === 'Escape') {
+                    let ed = document.getElementById('fm-editor-modal');
+                    let sh = document.getElementById('fm-share-modal');
+                    if(ed && ed.style.display !== 'none') { closeFormulaEditor(); return; }
+                    if(sh && sh.style.display !== 'none') { closeFormulaShareModal(); return; }
+                }
+                let ae = document.activeElement;
+                if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
+                if(fmState.tab === 'flashcard') {
+                    if(e.key === ' ' || e.code === 'Space') { e.preventDefault(); flipFormulaCard(); }
+                    else if(e.key === 'ArrowRight') { e.preventDefault(); stepFormulaCard(1); }
+                    else if(e.key === 'ArrowLeft') { e.preventDefault(); stepFormulaCard(-1); }
+                    else if(e.key === '1') { e.preventDefault(); markFormulaMastered(false); }
+                    else if(e.key === '2') { e.preventDefault(); markFormulaMastered(true); }
+                } else if(fmState.tab === 'quiz') {
+                    let map = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'A': 0, 'b': 1, 'B': 1, 'c': 2, 'C': 2, 'd': 3, 'D': 3 };
+                    if(!fmState.quizAnswered && (e.key in map)) {
+                        let btns = document.querySelectorAll('#fm-quiz-body .fm-quiz-opt');
+                        if(btns[map[e.key]]) { e.preventDefault(); btns[map[e.key]].click(); }
+                    } else if(fmState.quizAnswered && e.key === 'Enter') {
+                        let nb = document.getElementById('fm-quiz-next-btn');
+                        if(nb) { e.preventDefault(); nb.click(); }
+                    }
+                }
+            });
         }
 
         function openSet(id) {
@@ -14235,7 +14936,7 @@ function hexToRgba(hex, alpha) {
                     navGridMode = false;
                 }
                 let screens = [
-                    ['quiz', 'quiz-screen'], ['flashcard', 'flashcard-screen'],
+                    ['quiz', 'quiz-screen'], ['flashcard', 'flashcard-screen'], ['formula', 'formula-screen'],
                     ['setup', 'setup-screen'], ['result', 'result-screen'], ['manage', 'manage-screen']
                 ];
                 for (let i = 0; i < screens.length; i++) {
@@ -14716,7 +15417,7 @@ function hexToRgba(hex, alpha) {
                     if (typeof exitQuiz === 'function') exitQuiz();
                     return;
                 }
-                if (layer.type === 'setup' || layer.type === 'flashcard' || layer.type === 'result') {
+                if (layer.type === 'setup' || layer.type === 'flashcard' || layer.type === 'result' || layer.type === 'formula') {
                     if (typeof backToManager === 'function') backToManager();
                 }
             }
