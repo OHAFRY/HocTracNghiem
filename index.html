@@ -3532,6 +3532,26 @@
             border-left: 3px solid #10b981; cursor: pointer; display: flex;
             justify-content: space-between; align-items: center; user-select: none; margin-top: 2px;
         }
+        .fm-unit-toggle-pill {
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px;
+            border: 1.5px solid var(--panel-border); background: var(--panel-bg); color: var(--text-muted);
+            font-size: 12.5px; font-weight: 800; cursor: pointer; margin-left: 2px;
+            transition: all 0.15s ease; user-select: none;
+        }
+        .fm-unit-toggle-pill.is-active {
+            border-color: #10b981; background: rgba(16, 185, 129, 0.14); color: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+        }
+        .fm-unit-toggle-pill input[type="checkbox"] {
+            width: 16px; height: 16px; margin: 0; accent-color: #10b981; cursor: pointer;
+        }
+        .fm-unit-toggle-badge {
+            font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
+            padding: 1px 6px; border-radius: 99px; background: #10b981; color: #fff;
+        }
+        .fm-unit-toggle-pill:not(.is-active) .fm-unit-toggle-badge {
+            background: rgba(148, 163, 184, 0.35); color: var(--text-muted);
+        }
         .fm-desktop-only { display: block; }
         .fm-touch-only { display: none; }
         @media (pointer: coarse), (max-width: 899px) {
@@ -4159,9 +4179,10 @@
                 <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" id="fm-bld-mode-bar">
                     <button type="button" class="fm-chip is-active" data-fm-bmode="type" onclick="setFormulaBuilderMode('type')">Tự nhập biểu thức</button>
                     <button type="button" class="fm-chip" data-fm-bmode="tokens" onclick="setFormulaBuilderMode('tokens')">Ghép thành phần</button>
-                    <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--text-muted); cursor:pointer; margin-left:4px;">
-                        <input type="checkbox" id="fm-check-all-units-cb" onchange="fmState.checkAllVarUnits = this.checked; renderFormulaBuilderQ();" style="width:14px; height:14px; margin:0;">
-                        Kiểm tra đơn vị từng đại lượng
+                    <label id="fm-check-all-units-pill" class="fm-unit-toggle-pill is-active" title="Bắt buộc kiểm tra đơn vị chuẩn của tất cả các đại lượng trong công thức">
+                        <input type="checkbox" id="fm-check-all-units-cb" checked onchange="fmState.checkAllVarUnits = this.checked; this.parentElement.classList.toggle('is-active', this.checked); renderFormulaBuilderQ();">
+                        <span>Kiểm tra đơn vị từng đại lượng</span>
+                        <span class="fm-unit-toggle-badge">Quan trọng</span>
                     </label>
                     <select id="fm-bld-limit" class="fm-chip" style="padding:4px 8px;" onchange="setFormulaSessionLimit(this.value)" title="Số câu mỗi lượt">
                         <option value="0">Tất cả</option>
@@ -7934,7 +7955,7 @@ function hexToRgba(hex, alpha) {
             bldMode: 'type', bldIdx: 0, bldScore: 0, bldOrder: [], bldWrongIdxs: [], bldCur: null, bldPicked: [], bldAnswered: false, bldFilterSig: '',
             kbdTab: 'basic', kbdCollapsed: false, hideSystemKbd: (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false),
             lastCursorPos: null, lastFocusedVarIdx: -1, bldShowTip: false,
-            sessionLimit: 0, checkAllVarUnits: false, bldShowTable: false,
+            sessionLimit: 0, checkAllVarUnits: true, bldShowTable: false,
             editIdx: -1, edActiveInput: null
         };
 
@@ -9760,7 +9781,12 @@ function hexToRgba(hex, alpha) {
             let body = document.getElementById('fm-bld-body');
             let cur = fmState.bldCur;
             let allUnitCb = document.getElementById('fm-check-all-units-cb');
-            if(allUnitCb) allUnitCb.disabled = !!fmState.bldAnswered;
+            if(allUnitCb) {
+                allUnitCb.checked = !!fmState.checkAllVarUnits;
+                allUnitCb.disabled = !!fmState.bldAnswered;
+                let pill = document.getElementById('fm-check-all-units-pill');
+                if(pill) pill.classList.toggle('is-active', !!fmState.checkAllVarUnits);
+            }
             if(!body || !cur) return;
             let unitHtml = renderFmUnitSection(cur);
             let refBtnHtml = (!fmState.bldAnswered && !fmState.checkAllVarUnits && cur.symRows && cur.symRows.length)
