@@ -7951,6 +7951,27 @@ function hexToRgba(hex, alpha) {
             let t = stripMathDelims(s);
             return t ? ('$$' + t + '$$') : '';
         }
+        function splitFormulaPipeList(raw) {
+            let s = String(raw || '').trim();
+            if(!s) return [];
+            if(s.includes('$')) {
+                let parts = [], cur = '', braceDepth = 0, i = 0, inDouble = false, inSingle = false;
+                while(i < s.length) {
+                    if(s[i] === '$' && s[i + 1] === '$' && !inSingle) { inDouble = !inDouble; cur += '$$'; i += 2; continue; }
+                    if(s[i] === '$' && !inDouble) { inSingle = !inSingle; cur += '$'; i++; continue; }
+                    if(s[i] === '{') braceDepth++;
+                    else if(s[i] === '}' && braceDepth > 0) braceDepth--;
+                    if(s[i] === '|' && !inDouble && !inSingle && braceDepth === 0) {
+                        if(cur.trim()) parts.push(cur.trim());
+                        cur = ''; i++; continue;
+                    }
+                    cur += s[i++];
+                }
+                if(cur.trim()) parts.push(cur.trim());
+                return parts;
+            }
+            return s.split(/\s+\|\s+/).map(x => x.trim()).filter(Boolean);
+        }
         function parseFormulaSet(rawText) {
             let linesAll = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
             let items = [], curChap = 'Chung', cur = null;
@@ -7978,8 +7999,8 @@ function hexToRgba(hex, alpha) {
                     if(/^ĐV:/i.test(l)) cur.dv = l.replace(/^ĐV:\s*/i, '');
                     else if(/^UNIT:/i.test(l)) cur.unit = l.replace(/^UNIT:\s*/i, '').trim();
                     else if(/^GT:/i.test(l)) cur.gt = l.replace(/^GT:\s*/i, '');
-                    else if(/^SR:/i.test(l)) cur.sr = l.replace(/^SR:\s*/i, '').split('|').map(toMath).filter(Boolean);
-                    else if(/^(BẪY|NHIỄU):/i.test(l)) cur.traps = l.replace(/^(BẪY|NHIỄU):\s*/i, '').split('|').map(toMath).filter(Boolean);
+                    else if(/^SR:/i.test(l)) cur.sr = splitFormulaPipeList(l.replace(/^SR:\s*/i, '')).map(toMath).filter(Boolean);
+                    else if(/^(BẪY|NHIỄU):/i.test(l)) cur.traps = splitFormulaPipeList(l.replace(/^(BẪY|NHIỄU):\s*/i, '')).map(toMath).filter(Boolean);
                     else if(!cur.eq) cur.eq = toMath(l);
                 }
             }
@@ -9851,7 +9872,7 @@ function hexToRgba(hex, alpha) {
                 let el = document.getElementById(id);
                 if(!el || !el.value.trim()) return;
                 if(id === 'fm-ed-eq') el.value = latexToNaturalEditable(el.value);
-                else el.value = el.value.split('|').map(x => latexToNaturalEditable(x)).filter(Boolean).join(' | ');
+                else el.value = splitFormulaPipeList(el.value).map(x => latexToNaturalEditable(x)).filter(Boolean).join(' | ');
             });
             updateFormulaEditorPreview();
             updateFormulaEditorExtraPreview();
@@ -9929,7 +9950,7 @@ function hexToRgba(hex, alpha) {
                 let out = document.getElementById(outId);
                 if(!out) return;
                 if(!raw) { out.innerHTML = ''; return; }
-                let parts = raw.split('|').map(x => formatNaturalToPreviewTex(x)).filter(Boolean);
+                let parts = splitFormulaPipeList(raw).map(x => formatNaturalToPreviewTex(x)).filter(Boolean);
                 out.innerHTML = parts.length ? `<div class="fm-sr-row">${parts.map(p => `<span class="fm-sr-chip">$${p}$</span>`).join('')}</div>` : '';
                 typesetMath(out);
             });
@@ -9954,8 +9975,8 @@ function hexToRgba(hex, alpha) {
                 title, eq,
                 dv: collectFmEditorDv(),
                 unit: unitVal,
-                sr: (document.getElementById('fm-ed-sr').value || '').split('|').map(x => wrapDisplayMath(formatNaturalToPreviewTex(x))).filter(Boolean),
-                traps: (document.getElementById('fm-ed-trap').value || '').split('|').map(x => wrapDisplayMath(formatNaturalToPreviewTex(x))).filter(Boolean),
+                sr: splitFormulaPipeList(document.getElementById('fm-ed-sr').value || '').map(x => wrapDisplayMath(formatNaturalToPreviewTex(x))).filter(Boolean),
+                traps: splitFormulaPipeList(document.getElementById('fm-ed-trap').value || '').map(x => wrapDisplayMath(formatNaturalToPreviewTex(x))).filter(Boolean),
                 gt: (document.getElementById('fm-ed-gt').value || '').trim()
             };
             if(fmState.editIdx >= 0 && fmState.items[fmState.editIdx]) fmState.items[fmState.editIdx] = item;
