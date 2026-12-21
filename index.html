@@ -3552,18 +3552,93 @@
         .fm-unit-toggle-pill:not(.is-active) .fm-unit-toggle-badge {
             background: rgba(148, 163, 184, 0.35); color: var(--text-muted);
         }
-        .fm-card.is-picked { border-color: var(--accent-color); box-shadow: 0 0 0 1.5px rgba(37, 99, 235, 0.25); }
+        .fm-card.is-picked { border-color: rgba(59, 130, 246, 0.72); box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.28), 0 8px 22px -12px rgba(37, 99, 235, 0.45); }
         .fm-pick-label {
-            display: inline-flex; align-items: center; gap: 7px; cursor: pointer; min-width: 0;
+            display: inline-flex; align-items: center; gap: 9px; cursor: pointer; min-width: 0;
+            user-select: none;
         }
         .fm-pick-cb {
-            width: 17px; height: 17px; margin: 0; flex-shrink: 0; accent-color: var(--accent-color); cursor: pointer;
+            appearance: none; -webkit-appearance: none;
+            width: 19px; height: 19px; margin: 0; flex-shrink: 0;
+            border-radius: 6px;
+            border: 1.5px solid rgba(148, 163, 184, 0.45);
+            background: rgba(15, 23, 42, 0.55);
+            cursor: pointer;
+            display: inline-grid; place-content: center;
+            transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+        }
+        .fm-pick-cb::after {
+            content: '';
+            width: 11px; height: 11px;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: opacity 0.14s ease, transform 0.16s ease;
+            background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 8.4l3 3.1 6.6-6.9'/%3E%3C/svg%3E");
+        }
+        .fm-pick-label:hover .fm-pick-cb {
+            border-color: rgba(96, 165, 250, 0.85);
+            background: rgba(37, 99, 235, 0.12);
+        }
+        .fm-pick-cb:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35);
+        }
+        .fm-pick-cb:checked {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-color: #3b82f6;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.42);
+        }
+        .fm-pick-cb:checked::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .fm-pick-cb:active { transform: scale(0.92); }
+        .fm-card-action-btn {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 4px 10px; border-radius: 8px;
+            font-size: 11.5px; font-weight: 600; line-height: 1.3;
+            color: var(--text-muted);
+            background: rgba(148, 163, 184, 0.08);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            cursor: pointer; white-space: nowrap;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .fm-card-action-btn:hover {
+            color: var(--text-color);
+            background: rgba(148, 163, 184, 0.16);
+            border-color: rgba(148, 163, 184, 0.38);
+        }
+        .fm-card-action-btn.is-mastered {
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.42);
+        }
+        .fm-card-action-btn.is-mastered:hover {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: rgba(16, 185, 129, 0.6);
         }
         .fm-selected-bar {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-            padding: 8px 12px; border-radius: 12px; margin-bottom: 10px;
-            background: rgba(37, 99, 235, 0.1); border: 1.5px solid rgba(37, 99, 235, 0.4);
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            padding: 9px 14px; border-radius: 12px; margin-bottom: 10px;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(15, 23, 42, 0.55));
+            border: 1px solid rgba(59, 130, 246, 0.38);
         }
+        .fm-sel-clear-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 12px; border-radius: 9px;
+            font-size: 12px; font-weight: 600; line-height: 1.2;
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.11);
+            border: 1px solid rgba(239, 68, 68, 0.32);
+            cursor: pointer; white-space: nowrap;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+        }
+        .fm-sel-clear-btn:hover {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(248, 113, 113, 0.55);
+        }
+        .fm-sel-clear-btn:active { transform: scale(0.96); }
         .fm-chip.is-picked-chip.is-active { background: #2563eb; border-color: #2563eb; color: #fff; }
         .fm-desktop-only { display: block; }
         .fm-touch-only { display: none; }
@@ -8540,7 +8615,7 @@ function hexToRgba(hex, alpha) {
                     <button type="button" class="btn" style="padding:5px 10px; font-size:12px;" onclick="practiceSelectedFormulas('quiz')">Trắc nghiệm (${selCount})</button>
                     <button type="button" class="btn btn-pass" style="padding:5px 10px; font-size:12px;" onclick="practiceSelectedFormulas('builder')">Tự điền (${selCount})</button>
                     ${fmState.onlySelected ? `<button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="toggleFormulaSelectedFilter()">Xem tất cả</button>` : ''}
-                    <button type="button" class="pop-pen-mini-btn" style="padding:4px 9px; font-size:11.5px; color:#ef4444;" onclick="clearFmSelected()">Bỏ chọn hết</button>
+                    <button type="button" class="fm-sel-clear-btn" onclick="clearFmSelected()">Bỏ chọn hết</button>
                 </div>`;
             sBar.style.display = 'flex';
         }
@@ -9035,14 +9110,14 @@ function hexToRgba(hex, alpha) {
                 let detHtml = fmState.showDetails ? `${tblHtml}${srHtml}${it.gt ? `<div class="fm-meta" style="margin-top:4px;"><b>Lưu ý:</b> ${escapeHtml(it.gt)}</div>` : ''}` : '';
                 let isMastered = st === 'mastered';
                 let isPicked = isFmItemSelected(idx);
-                let mastBtn = `<button type="button" class="pop-pen-mini-btn" style="padding:3px 9px; font-size:11.5px; ${isMastered ? 'color:#10b981; border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.12);' : ''}" onclick="toggleFmSheetMastered(${idx})" title="Đánh dấu Đã thuộc / Chưa thuộc">${isMastered ? '✓ Đã thuộc' : 'Đánh dấu thuộc'}</button>`;
+                let mastBtn = `<button type="button" class="fm-card-action-btn${isMastered ? ' is-mastered' : ''}" onclick="toggleFmSheetMastered(${idx})" title="Đánh dấu Đã thuộc / Chưa thuộc">${isMastered ? '✓ Đã thuộc' : 'Đánh dấu thuộc'}</button>`;
                 html += `<div class="fm-card${st === 'weak' ? ' is-weak' : ''}${isPicked ? ' is-picked' : ''}">
                     <div class="fm-card-title">
                         <label class="fm-pick-label" onclick="event.stopPropagation()" title="Tích chọn để ôn và kiểm tra riêng công thức này">
                             <input type="checkbox" class="fm-pick-cb" data-fm-pick-idx="${idx}" ${isPicked ? 'checked' : ''} onchange="toggleFmSelectItem(${idx}, this.checked, this)">
                             <span>${idx + 1}. ${escapeHtml(it.title)}${st === 'weak' ? ' <span style="font-size:11px; color:#f59e0b;">(Cần ôn)</span>' : ''}</span>
                         </label>
-                        <span style="display:inline-flex; align-items:center; gap:8px; flex-shrink:0;">${mastBtn}<button type="button" class="pop-pen-mini-btn" style="padding:3px 9px; font-size:11.5px;" onclick="openFormulaEditor(${idx})" title="Chỉnh sửa công thức">Sửa</button></span>
+                        <span style="display:inline-flex; align-items:center; gap:6px; flex-shrink:0;">${mastBtn}<button type="button" class="fm-card-action-btn" onclick="openFormulaEditor(${idx})" title="Chỉnh sửa công thức">Sửa</button></span>
                     </div>
                     <div class="fm-eq-box${isHid ? ' is-hidden' : ''}" onclick="toggleSingleFormulaHide(${idx}, this)"><div class="fm-eq-inner">${it.eq}</div></div>
                     ${detHtml}
