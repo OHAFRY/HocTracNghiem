@@ -8537,12 +8537,12 @@ function hexToRgba(hex, alpha) {
         function formatSymToTex(sym) {
             let s = String(sym || '').trim();
             if(!s) return '';
-            let t = s.replace(/ω/g, '\\omega').replace(/α/g, '\\alpha').replace(/φ/g, '\\varphi')
-                     .replace(/Δ/g, '\\Delta').replace(/π/g, '\\pi').replace(/λ/g, '\\lambda')
-                     .replace(/θ/g, '\\theta').replace(/ρ/g, '\\rho').replace(/μ/g, '\\mu')
-                     .replace(/η/g, '\\eta').replace(/ε/g, '\\varepsilon').replace(/Φ/g, '\\Phi').replace(/Ω/g, '\\Omega')
+            let t = s.replace(/ω/g, '\\omega ').replace(/α/g, '\\alpha ').replace(/φ/g, '\\varphi ')
+                     .replace(/Δ/g, '\\Delta ').replace(/δ/g, '\\delta ').replace(/π/g, '\\pi ').replace(/λ/g, '\\lambda ')
+                     .replace(/θ/g, '\\theta ').replace(/ρ/g, '\\rho ').replace(/μ/g, '\\mu ')
+                     .replace(/η/g, '\\eta ').replace(/ε/g, '\\varepsilon ').replace(/Φ/g, '\\Phi ').replace(/Ω/g, '\\Omega ')
                      .replace(/_max\b/gi, '_{\\max}').replace(/_min\b/gi, '_{\\min}');
-            return '$' + t + '$';
+            return '$' + t.trim() + '$';
         }
         function parseSymbolTable(dvText) {
             let raw = String(dvText || '').trim();
