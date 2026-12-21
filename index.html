@@ -3552,6 +3552,19 @@
         .fm-unit-toggle-pill:not(.is-active) .fm-unit-toggle-badge {
             background: rgba(148, 163, 184, 0.35); color: var(--text-muted);
         }
+        .fm-card.is-picked { border-color: var(--accent-color); box-shadow: 0 0 0 1.5px rgba(37, 99, 235, 0.25); }
+        .fm-pick-label {
+            display: inline-flex; align-items: center; gap: 7px; cursor: pointer; min-width: 0;
+        }
+        .fm-pick-cb {
+            width: 17px; height: 17px; margin: 0; flex-shrink: 0; accent-color: var(--accent-color); cursor: pointer;
+        }
+        .fm-selected-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+            padding: 8px 12px; border-radius: 12px; margin-bottom: 10px;
+            background: rgba(37, 99, 235, 0.1); border: 1.5px solid rgba(37, 99, 235, 0.4);
+        }
+        .fm-chip.is-picked-chip.is-active { background: #2563eb; border-color: #2563eb; color: #fff; }
         .fm-desktop-only { display: block; }
         .fm-touch-only { display: none; }
         @media (pointer: coarse), (max-width: 899px) {
@@ -4106,6 +4119,7 @@
         <div id="fm-offline-math-banner" style="display:none; margin-bottom:8px; padding:7px 12px; border-radius:10px; font-size:12px; font-weight:700; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.4); color:#d97706;">Đang ngoại tuyến — hiển thị công thức dạng rút gọn dễ đọc.</div>
         <div class="fm-filter-bar" id="fm-chapter-bar"></div>
         <div class="fm-filter-bar fm-subfilter-bar" id="fm-subchapter-bar" style="display:none;"></div>
+        <div id="fm-selected-bar" class="fm-selected-bar" style="display:none;"></div>
         <div class="fm-tabs">
             <button type="button" class="fm-tab is-active" data-fm-tab="sheet" onclick="switchFormulaTab('sheet')">1. Tra cứu</button>
             <button type="button" class="fm-tab" data-fm-tab="flashcard" onclick="switchFormulaTab('flashcard')">2. Thẻ nhớ</button>
@@ -4120,6 +4134,7 @@
                 </div>
                 <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
                     <span style="font-size:12.5px; color:var(--text-muted);" id="fm-sheet-count">0 công thức</span>
+                    <button type="button" class="btn btn-secondary" id="fm-pick-visible-btn" style="padding:7px 11px; font-size:12.5px;" onclick="togglePickVisibleFormulas()" title="Chọn hoặc bỏ chọn tất cả công thức đang hiển thị">Chọn đang hiện</button>
                     <button type="button" class="btn btn-secondary" id="fm-hide-all-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleAllFormulaHide()">Che công thức</button>
                     <button type="button" class="btn btn-secondary" id="fm-hide-units-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleFormulaUnitsHide()">Che đơn vị</button>
                     <button type="button" class="btn btn-secondary" id="fm-details-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleFormulaDetails()">Ẩn chi tiết</button>
@@ -7948,7 +7963,7 @@ function hexToRgba(hex, alpha) {
         /* === FORMULA LEARNING ENGINE (== syntax + Chapters + Smart Traps + Builder + Visual Editor) === */
         let fmState = {
             setId: null, items: [], tab: 'sheet',
-            chapterFilter: 'all', subchapterFilter: 'all', onlyWeak: false, onlyNeedReview: false, searchQuery: '',
+            chapterFilter: 'all', subchapterFilter: 'all', onlyWeak: false, onlyNeedReview: false, onlySelected: false, selectedKeys: new Set(), searchQuery: '',
             hideAll: false, hideUnits: false, showDetails: true, hiddenMap: {}, collapsedChaps: {}, collapsedSubchaps: {},
             fcIdx: 0, fcFlipped: false, fcShowHint: false, fcOrder: null, fcDone: false, progress: {},
             quizMode: 'mixed', quizIdx: 0, quizScore: 0, quizList: [], quizWrongIdxs: [], quizAnswered: false, quizFilterSig: '',
@@ -8095,6 +8110,24 @@ function hexToRgba(hex, alpha) {
         function saveFmProgress() {
             try { localStorage.setItem('azota_fm_progress_' + fmState.setId, JSON.stringify(fmState.progress)); } catch(e) {}
         }
+        function saveFmSelected() {
+            try { localStorage.setItem('azota_fm_selected_' + fmState.setId, JSON.stringify(Array.from(fmState.selectedKeys || []))); } catch(e) {}
+        }
+        function isFmItemSelected(idx) {
+            let it = fmState.items[idx];
+            return !!(it && fmState.selectedKeys && fmState.selectedKeys.has(getFmItemKey(it)));
+        }
+        function getFmSelectedCount() {
+            let cnt = 0;
+            for(let i = 0; i < fmState.items.length; i++) if(isFmItemSelected(i)) cnt++;
+            return cnt;
+        }
+        function getFmSelectedSig() {
+            if(!fmState.onlySelected) return '0';
+            let keys = [];
+            for(let i = 0; i < fmState.items.length; i++) if(isFmItemSelected(i)) keys.push(i);
+            return '1:' + keys.join(',');
+        }
         function isFmWeak(idx) {
             return getFmProgress(idx) !== 'mastered';
         }
@@ -8102,10 +8135,14 @@ function hexToRgba(hex, alpha) {
             let res = [];
             for(let i = 0; i < fmState.items.length; i++) {
                 let it = fmState.items[i];
-                if(fmState.chapterFilter !== 'all' && it.chapter !== fmState.chapterFilter) continue;
-                if(fmState.subchapterFilter !== 'all' && (it.subchapter || '') !== fmState.subchapterFilter) continue;
-                if(fmState.onlyNeedReview && getFmProgress(i) !== 'weak') continue;
-                else if(fmState.onlyWeak && getFmProgress(i) === 'mastered') continue;
+                if(fmState.onlySelected) {
+                    if(!isFmItemSelected(i)) continue;
+                } else {
+                    if(fmState.chapterFilter !== 'all' && it.chapter !== fmState.chapterFilter) continue;
+                    if(fmState.subchapterFilter !== 'all' && (it.subchapter || '') !== fmState.subchapterFilter) continue;
+                    if(fmState.onlyNeedReview && getFmProgress(i) !== 'weak') continue;
+                    else if(fmState.onlyWeak && getFmProgress(i) === 'mastered') continue;
+                }
                 res.push(i);
             }
             return res;
@@ -8338,6 +8375,12 @@ function hexToRgba(hex, alpha) {
             fmState.subchapterFilter = 'all';
             fmState.onlyWeak = false;
             fmState.onlyNeedReview = false;
+            fmState.onlySelected = false;
+            fmState.selectedKeys = new Set();
+            try {
+                let savedSel = JSON.parse(localStorage.getItem('azota_fm_selected_' + id) || '[]');
+                if(Array.isArray(savedSel)) savedSel.forEach(k => fmState.selectedKeys.add(k));
+            } catch(e) {}
             fmState.searchQuery = '';
             fmState.hideAll = false;
             fmState.hideUnits = false;
@@ -8430,27 +8473,31 @@ function hexToRgba(hex, alpha) {
             let masteredCount = fmState.items.filter((_, i) => getFmProgress(i) === 'mastered').length;
             let reviewCount = fmState.items.filter((_, i) => getFmProgress(i) === 'weak').length;
             let unmasteredCount = fmState.items.length - masteredCount;
+            let selCount = getFmSelectedCount();
+            if(selCount === 0 && fmState.onlySelected) fmState.onlySelected = false;
             function matchStatus(i) {
                 if(fmState.onlyNeedReview) return getFmProgress(i) === 'weak';
                 if(fmState.onlyWeak) return getFmProgress(i) !== 'mastered';
                 return true;
             }
             let totalMatched = fmState.items.filter((_, i) => matchStatus(i)).length;
-            let html = `<button type="button" class="fm-chip${fmState.chapterFilter === 'all' ? ' is-active' : ''}" onclick="setFormulaChapter('all')">Tất cả (${totalMatched})</button>`;
+            let html = `<button type="button" class="fm-chip${!fmState.onlySelected && fmState.chapterFilter === 'all' ? ' is-active' : ''}" onclick="setFormulaChapter('all')">Tất cả (${totalMatched})</button>`;
             chaps.forEach(ch => {
                 let cnt = fmState.items.filter((it, i) => it.chapter === ch && matchStatus(i)).length;
-                html += `<button type="button" class="fm-chip${fmState.chapterFilter === ch ? ' is-active' : ''}" style="${cnt === 0 ? 'opacity:0.45;' : ''}" onclick="setFormulaChapter('${escapeHtml(ch).replace(/'/g, "\\'")}')">${escapeHtml(ch)} (${cnt})</button>`;
+                html += `<button type="button" class="fm-chip${!fmState.onlySelected && fmState.chapterFilter === ch ? ' is-active' : ''}" style="${cnt === 0 ? 'opacity:0.45;' : ''}" onclick="setFormulaChapter('${escapeHtml(ch).replace(/'/g, "\\'")}')">${escapeHtml(ch)} (${cnt})</button>`;
             });
             html += `<span style="margin-left:auto; display:inline-flex; align-items:center; gap:6px; flex-shrink:0;">
                 <span style="font-size:12px; font-weight:700; color:#10b981; white-space:nowrap;">Đã thuộc ${masteredCount}/${fmState.items.length}</span>
-                ${reviewCount > 0 ? `<button type="button" class="fm-chip is-weak${fmState.onlyNeedReview ? ' is-active' : ''}" onclick="toggleFormulaNeedReviewFilter()" title="Lọc riêng các câu vừa làm sai hoặc đánh dấu Cần ôn">Cần ôn (${reviewCount})</button>` : ''}
-                <button type="button" class="fm-chip is-weak${fmState.onlyWeak && !fmState.onlyNeedReview ? ' is-active' : ''}" onclick="toggleFormulaWeakFilter()">Chưa thuộc (${unmasteredCount})</button>
+                ${selCount > 0 ? `<button type="button" class="fm-chip is-picked-chip${fmState.onlySelected ? ' is-active' : ''}" onclick="toggleFormulaSelectedFilter()" title="Chỉ ôn và kiểm tra các công thức đã tích chọn">Đã chọn (${selCount})</button>` : ''}
+                ${reviewCount > 0 ? `<button type="button" class="fm-chip is-weak${!fmState.onlySelected && fmState.onlyNeedReview ? ' is-active' : ''}" onclick="toggleFormulaNeedReviewFilter()" title="Lọc riêng các câu vừa làm sai hoặc đánh dấu Cần ôn">Cần ôn (${reviewCount})</button>` : ''}
+                <button type="button" class="fm-chip is-weak${!fmState.onlySelected && fmState.onlyWeak && !fmState.onlyNeedReview ? ' is-active' : ''}" onclick="toggleFormulaWeakFilter()">Chưa thuộc (${unmasteredCount})</button>
                 ${Object.keys(fmState.progress).length ? `<button type="button" class="fm-chip" style="color:var(--text-muted);" onclick="resetFormulaProgress()" title="Đặt lại tiến độ">Đặt lại</button>` : ''}
             </span>`;
             bar.innerHTML = html;
+            renderFmSelectedBar();
             let subBar = document.getElementById('fm-subchapter-bar');
             if(subBar) {
-                if(fmState.chapterFilter === 'all') {
+                if(fmState.onlySelected || fmState.chapterFilter === 'all') {
                     subBar.style.display = 'none';
                     subBar.innerHTML = '';
                 } else {
@@ -8475,7 +8522,99 @@ function hexToRgba(hex, alpha) {
                 }
             }
         }
+        function renderFmSelectedBar() {
+            let sBar = document.getElementById('fm-selected-bar');
+            if(!sBar) return;
+            let selCount = getFmSelectedCount();
+            if(selCount === 0) {
+                sBar.style.display = 'none';
+                sBar.innerHTML = '';
+                return;
+            }
+            let statusText = fmState.onlySelected
+                ? `Đang ôn riêng <b>${selCount} công thức đã chọn</b>`
+                : `Đã chọn <b>${selCount} công thức</b> để ôn riêng`;
+            sBar.innerHTML = `<span style="font-size:12.5px; color:var(--text-color);">${statusText}</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="practiceSelectedFormulas('flashcard')">Thẻ nhớ (${selCount})</button>
+                    <button type="button" class="btn" style="padding:5px 10px; font-size:12px;" onclick="practiceSelectedFormulas('quiz')">Trắc nghiệm (${selCount})</button>
+                    <button type="button" class="btn btn-pass" style="padding:5px 10px; font-size:12px;" onclick="practiceSelectedFormulas('builder')">Tự điền (${selCount})</button>
+                    ${fmState.onlySelected ? `<button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="toggleFormulaSelectedFilter()">Xem tất cả</button>` : ''}
+                    <button type="button" class="pop-pen-mini-btn" style="padding:4px 9px; font-size:11.5px; color:#ef4444;" onclick="clearFmSelected()">Bỏ chọn hết</button>
+                </div>`;
+            sBar.style.display = 'flex';
+        }
+        function toggleFmSelectItem(idx, checked, cbEl) {
+            let it = fmState.items[idx];
+            if(!it) return;
+            let k = getFmItemKey(it);
+            if(checked) fmState.selectedKeys.add(k);
+            else fmState.selectedKeys.delete(k);
+            saveFmSelected();
+            if(cbEl) {
+                let card = cbEl.closest('.fm-card');
+                if(card) card.classList.toggle('is-picked', !!checked);
+            }
+            if(fmState.onlySelected && !checked) {
+                if(getFmSelectedCount() === 0) fmState.onlySelected = false;
+                renderFormulaChapterBar();
+                switchFormulaTab(fmState.tab);
+                return;
+            }
+            renderFormulaChapterBar();
+            updateFmPickVisibleBtn();
+        }
+        function updateFmPickVisibleBtn() {
+            let btn = document.getElementById('fm-pick-visible-btn');
+            if(!btn) return;
+            let cbs = Array.from(document.querySelectorAll('#fm-sheet-list .fm-pick-cb'));
+            let allPicked = cbs.length > 0 && cbs.every(c => c.checked);
+            btn.textContent = allPicked ? 'Bỏ chọn đang hiện' : 'Chọn đang hiện';
+        }
+        function togglePickVisibleFormulas() {
+            let cbs = Array.from(document.querySelectorAll('#fm-sheet-list .fm-pick-cb'));
+            if(!cbs.length) return;
+            let allPicked = cbs.every(c => c.checked);
+            cbs.forEach(c => {
+                let idx = parseInt(c.dataset.fmPickIdx, 10);
+                let it = fmState.items[idx];
+                if(!it) return;
+                let k = getFmItemKey(it);
+                if(allPicked) fmState.selectedKeys.delete(k);
+                else fmState.selectedKeys.add(k);
+                c.checked = !allPicked;
+                let card = c.closest('.fm-card');
+                if(card) card.classList.toggle('is-picked', !allPicked);
+            });
+            saveFmSelected();
+            if(fmState.onlySelected && getFmSelectedCount() === 0) fmState.onlySelected = false;
+            renderFormulaChapterBar();
+            if(fmState.onlySelected) renderFormulaSheet();
+            else updateFmPickVisibleBtn();
+        }
+        function clearFmSelected() {
+            fmState.selectedKeys.clear();
+            fmState.onlySelected = false;
+            saveFmSelected();
+            renderFormulaChapterBar();
+            switchFormulaTab(fmState.tab);
+        }
+        function practiceSelectedFormulas(tab) {
+            if(getFmSelectedCount() === 0) return;
+            fmState.onlySelected = true;
+            fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false; fmState.fcOrder = null; fmState.fcDone = false;
+            renderFormulaChapterBar();
+            switchFormulaTab(tab || 'quiz');
+        }
+        function toggleFormulaSelectedFilter() {
+            if(!fmState.onlySelected && getFmSelectedCount() === 0) return;
+            fmState.onlySelected = !fmState.onlySelected;
+            fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false; fmState.fcOrder = null; fmState.fcDone = false;
+            renderFormulaChapterBar();
+            switchFormulaTab(fmState.tab);
+        }
         function setFormulaChapter(ch) {
+            fmState.onlySelected = false;
             fmState.chapterFilter = ch;
             fmState.subchapterFilter = 'all';
             fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false; fmState.fcOrder = null; fmState.fcDone = false;
@@ -8483,12 +8622,14 @@ function hexToRgba(hex, alpha) {
             switchFormulaTab(fmState.tab);
         }
         function setFormulaSubchapter(sub) {
+            fmState.onlySelected = false;
             fmState.subchapterFilter = sub || 'all';
             fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false; fmState.fcOrder = null; fmState.fcDone = false;
             renderFormulaChapterBar();
             switchFormulaTab(fmState.tab);
         }
         function toggleFormulaWeakFilter() {
+            fmState.onlySelected = false;
             fmState.onlyNeedReview = false;
             fmState.onlyWeak = !fmState.onlyWeak;
             fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false; fmState.fcOrder = null; fmState.fcDone = false;
@@ -8496,6 +8637,7 @@ function hexToRgba(hex, alpha) {
             switchFormulaTab(fmState.tab);
         }
         function toggleFormulaNeedReviewFilter() {
+            fmState.onlySelected = false;
             fmState.onlyNeedReview = !fmState.onlyNeedReview;
             fmState.onlyWeak = false;
             fmState.fcIdx = 0; fmState.fcFlipped = false; fmState.fcShowHint = false; fmState.fcOrder = null; fmState.fcDone = false;
@@ -8511,7 +8653,7 @@ function hexToRgba(hex, alpha) {
                 if(p) p.style.display = (t === fmState.tab) ? 'block' : 'none';
             });
             document.body.classList.toggle('fm-hide-scroll-fab', fmState.tab !== 'sheet');
-            let baseSig = fmState.chapterFilter + '|' + fmState.subchapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.onlyNeedReview ? '1' : '0') + '|' + (fmState.sessionLimit || 0);
+            let baseSig = fmState.chapterFilter + '|' + fmState.subchapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.onlyNeedReview ? '1' : '0') + '|' + getFmSelectedSig() + '|' + (fmState.sessionLimit || 0);
             if(fmState.tab === 'sheet') renderFormulaSheet();
             else if(fmState.tab === 'flashcard') renderFormulaFlashcard();
             else if(fmState.tab === 'quiz') {
@@ -8857,8 +8999,8 @@ function hexToRgba(hex, alpha) {
             });
             if(cnt) cnt.textContent = idxs.length + ' công thức';
             if(!idxs.length) {
-                let clearBtnHtml = (fmState.onlyWeak || fmState.onlyNeedReview || qRaw)
-                    ? `<div style="margin-top:10px;"><button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:12.5px;" onclick="fmState.onlyWeak=false; fmState.onlyNeedReview=false; updateFmSearchQuery(''); renderFormulaChapterBar();">Hiện tất cả công thức</button></div>`
+                let clearBtnHtml = (fmState.onlyWeak || fmState.onlyNeedReview || fmState.onlySelected || qRaw)
+                    ? `<div style="margin-top:10px;"><button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:12.5px;" onclick="fmState.onlyWeak=false; fmState.onlyNeedReview=false; fmState.onlySelected=false; updateFmSearchQuery(''); renderFormulaChapterBar();">Hiện tất cả công thức</button></div>`
                     : '';
                 list.innerHTML = `<div class="fm-card" style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">${fmState.onlyWeak || fmState.onlyNeedReview ? 'Đã hoàn thành toàn bộ công thức trong phạm vi đang lọc.' : 'Không tìm thấy công thức phù hợp.'}${clearBtnHtml}</div>`;
                 return;
@@ -8892,10 +9034,14 @@ function hexToRgba(hex, alpha) {
                 let srHtml = (it.sr && it.sr.length) ? `<div class="fm-meta"><b>Suy ra:</b></div><div class="fm-sr-row">${it.sr.map(x => `<span class="fm-sr-chip">${x}</span>`).join('')}</div>` : '';
                 let detHtml = fmState.showDetails ? `${tblHtml}${srHtml}${it.gt ? `<div class="fm-meta" style="margin-top:4px;"><b>Lưu ý:</b> ${escapeHtml(it.gt)}</div>` : ''}` : '';
                 let isMastered = st === 'mastered';
+                let isPicked = isFmItemSelected(idx);
                 let mastBtn = `<button type="button" class="pop-pen-mini-btn" style="padding:3px 9px; font-size:11.5px; ${isMastered ? 'color:#10b981; border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.12);' : ''}" onclick="toggleFmSheetMastered(${idx})" title="Đánh dấu Đã thuộc / Chưa thuộc">${isMastered ? '✓ Đã thuộc' : 'Đánh dấu thuộc'}</button>`;
-                html += `<div class="fm-card${st === 'weak' ? ' is-weak' : ''}">
+                html += `<div class="fm-card${st === 'weak' ? ' is-weak' : ''}${isPicked ? ' is-picked' : ''}">
                     <div class="fm-card-title">
-                        <span>${idx + 1}. ${escapeHtml(it.title)}${st === 'weak' ? ' <span style="font-size:11px; color:#f59e0b;">(Cần ôn)</span>' : ''}</span>
+                        <label class="fm-pick-label" onclick="event.stopPropagation()" title="Tích chọn để ôn và kiểm tra riêng công thức này">
+                            <input type="checkbox" class="fm-pick-cb" data-fm-pick-idx="${idx}" ${isPicked ? 'checked' : ''} onchange="toggleFmSelectItem(${idx}, this.checked, this)">
+                            <span>${idx + 1}. ${escapeHtml(it.title)}${st === 'weak' ? ' <span style="font-size:11px; color:#f59e0b;">(Cần ôn)</span>' : ''}</span>
+                        </label>
                         <span style="display:inline-flex; align-items:center; gap:8px; flex-shrink:0;">${mastBtn}<button type="button" class="pop-pen-mini-btn" style="padding:3px 9px; font-size:11.5px;" onclick="openFormulaEditor(${idx})" title="Chỉnh sửa công thức">Sửa</button></span>
                     </div>
                     <div class="fm-eq-box${isHid ? ' is-hidden' : ''}" onclick="toggleSingleFormulaHide(${idx}, this)"><div class="fm-eq-inner">${it.eq}</div></div>
@@ -8903,6 +9049,7 @@ function hexToRgba(hex, alpha) {
                 </div>`;
             });
             list.innerHTML = html;
+            updateFmPickVisibleBtn();
             typesetMath(list);
         }
         function toggleFmSheetMastered(idx) {
@@ -8965,7 +9112,7 @@ function hexToRgba(hex, alpha) {
                 if(card) card.innerHTML = `<div class="fm-fc-name">Đã thuộc toàn bộ công thức trong mục này.</div>
                     <div class="fm-meta">Bạn có thể chuyển sang làm Trắc nghiệm hoặc mở lại toàn bộ danh sách.</div>
                     <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
-                        <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); fmState.onlyWeak=false; fmState.onlyNeedReview=false; fmState.fcDone=false; renderFormulaChapterBar(); renderFormulaFlashcard();">Hiện tất cả công thức</button>
+                        <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); fmState.onlyWeak=false; fmState.onlyNeedReview=false; fmState.onlySelected=false; fmState.fcDone=false; renderFormulaChapterBar(); renderFormulaFlashcard();">Hiện tất cả công thức</button>
                         <button type="button" class="btn" onclick="event.stopPropagation(); switchFormulaTab('quiz');">Bước 3: Làm Trắc nghiệm →</button>
                     </div>`;
                 return;
@@ -9129,7 +9276,7 @@ function hexToRgba(hex, alpha) {
             fmState.quizIdx = 0;
             fmState.quizScore = 0;
             fmState.quizAnswered = false;
-            fmState.quizFilterSig = Array.isArray(customIdxs) ? '' : (fmState.chapterFilter + '|' + fmState.subchapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.onlyNeedReview ? '1' : '0') + '|' + (fmState.sessionLimit || 0) + '|' + fmState.quizMode);
+            fmState.quizFilterSig = Array.isArray(customIdxs) ? '' : (fmState.chapterFilter + '|' + fmState.subchapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.onlyNeedReview ? '1' : '0') + '|' + getFmSelectedSig() + '|' + (fmState.sessionLimit || 0) + '|' + fmState.quizMode);
             renderFormulaQuizQ();
         }
         function renderFormulaQuizQ() {
@@ -9639,7 +9786,7 @@ function hexToRgba(hex, alpha) {
             fmState.bldIdx = 0;
             fmState.bldScore = 0;
             fmState.bldAnswered = false;
-            fmState.bldFilterSig = Array.isArray(customIdxs) ? '' : (fmState.chapterFilter + '|' + fmState.subchapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.onlyNeedReview ? '1' : '0') + '|' + (fmState.sessionLimit || 0) + '|' + fmState.bldMode);
+            fmState.bldFilterSig = Array.isArray(customIdxs) ? '' : (fmState.chapterFilter + '|' + fmState.subchapterFilter + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.onlyNeedReview ? '1' : '0') + '|' + getFmSelectedSig() + '|' + (fmState.sessionLimit || 0) + '|' + fmState.bldMode);
             setupFormulaBuilderQ();
         }
         function setupFormulaBuilderQ() {
