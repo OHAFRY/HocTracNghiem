@@ -3328,7 +3328,7 @@
         }
         .fm-eq-box.is-hidden .fm-eq-inner { filter: blur(8px); opacity: 0.25; pointer-events: none; }
         .fm-eq-box.is-hidden::after {
-            content: 'Bấm để hiện công thức'; position: absolute; font-size: 12.5px; font-weight: 700;
+            content: 'Nhấn để hiển thị công thức'; position: absolute; font-size: 12.5px; font-weight: 700;
             color: var(--accent-color); background: var(--panel-bg); padding: 4px 12px;
             border-radius: 99px; border: 1px solid rgba(37, 99, 235, 0.35);
         }
@@ -3415,6 +3415,21 @@
             background: var(--panel-bg); color: var(--text-color); font-size: 13.5px; font-family: inherit;
             box-sizing: border-box;
         }
+        .fm-type-row {
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            padding: 12px 14px; border-radius: 14px; margin: 12px 0 8px;
+            background: rgba(37, 99, 235, 0.06); border: 1.5px solid var(--panel-border);
+        }
+        .fm-type-row.is-right { border-color: #10b981; background: rgba(16, 185, 129, 0.12); }
+        .fm-type-row.is-wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); }
+        .fm-type-lhs { font-size: 1.15rem; font-weight: 800; flex-shrink: 0; }
+        .fm-type-inp {
+            flex: 1; min-width: 200px; padding: 10px 12px; border-radius: 10px;
+            border: 1.5px solid var(--panel-border); background: var(--panel-bg);
+            color: var(--text-color); font-size: 15px; font-weight: 700; font-family: inherit;
+            margin-bottom: 0 !important;
+        }
+        .fm-type-inp:focus { outline: none; border-color: var(--accent-color); }
 
     </style>
 <!-- Google tag (gtag.js) -->
@@ -3914,33 +3929,33 @@
         </div>
     </div>
 
-    <!-- 2C. MÀN HÌNH DEMO HỌC CÔNG THỨC TOÁN - LÝ -->
+    <!-- 2C. MÀN HÌNH HỌC CÔNG THỨC TOÁN - LÝ -->
     <div class="container view-animated" id="formula-screen" style="display: none; max-width: 980px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
             <div>
-                <h2 style="margin:0; font-size:1.35rem; font-weight:800;" id="fm-screen-title">∑ Công thức Toán - Lý</h2>
-                <div style="font-size:12.5px; color:var(--text-muted);" id="fm-screen-sub">Lọc chương · Sinh bẫy tự động · Ghép mảnh · Tự soạn trực quan</div>
+                <h2 style="margin:0; font-size:1.35rem; font-weight:800;" id="fm-screen-title">Công thức Toán - Lý</h2>
+                <div style="font-size:12.5px; color:var(--text-muted);" id="fm-screen-sub">Phân loại theo chương · Luyện nhớ chủ động · Kiểm tra kiến thức</div>
             </div>
             <div style="display:flex; gap:7px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-pass" onclick="openFormulaEditor(-1)" style="padding:7px 12px; font-size:12.5px;">+ Thêm công thức</button>
-                <button type="button" class="btn btn-secondary" onclick="openFormulaShareModal()" style="padding:7px 12px; font-size:12.5px;">📋 Sao chép / Nhập</button>
+                <button type="button" class="btn btn-secondary" onclick="openFormulaShareModal()" style="padding:7px 12px; font-size:12.5px;">Sao chép / Nhập</button>
                 <button type="button" class="btn btn-secondary" onclick="backToManager()" style="padding:7px 12px; font-size:12.5px;">← Trang chủ</button>
             </div>
         </div>
         <div class="fm-filter-bar" id="fm-chapter-bar"></div>
         <div class="fm-tabs">
-            <button type="button" class="fm-tab is-active" data-fm-tab="sheet" onclick="switchFormulaTab('sheet')">📋 Tờ nháp có che</button>
-            <button type="button" class="fm-tab" data-fm-tab="flashcard" onclick="switchFormulaTab('flashcard')">⚡ Lật thẻ</button>
-            <button type="button" class="fm-tab" data-fm-tab="quiz" onclick="switchFormulaTab('quiz')">🎯 Trắc nghiệm bẫy</button>
-            <button type="button" class="fm-tab" data-fm-tab="builder" onclick="switchFormulaTab('builder')">🧩 Ghép công thức</button>
+            <button type="button" class="fm-tab is-active" data-fm-tab="sheet" onclick="switchFormulaTab('sheet')">Bảng tra cứu</button>
+            <button type="button" class="fm-tab" data-fm-tab="flashcard" onclick="switchFormulaTab('flashcard')">Thẻ ghi nhớ</button>
+            <button type="button" class="fm-tab" data-fm-tab="quiz" onclick="switchFormulaTab('quiz')">Trắc nghiệm</button>
+            <button type="button" class="fm-tab" data-fm-tab="builder" onclick="switchFormulaTab('builder')">Tự điền công thức</button>
         </div>
         <div id="fm-pane-sheet">
             <div class="fm-toolbar">
-                <input type="text" id="fm-search-inp" class="fm-search-inp" placeholder="🔍 Tìm nhanh (không dấu: con lac, ohm, bac 2...)" oninput="fmState.searchQuery = this.value; renderFormulaSheet();">
+                <input type="text" id="fm-search-inp" class="fm-search-inp" placeholder="Tìm kiếm công thức theo tên hoặc ký hiệu..." oninput="fmState.searchQuery = this.value; renderFormulaSheet();">
                 <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
                     <span style="font-size:12.5px; color:var(--text-muted);" id="fm-sheet-count">0 công thức</span>
-                    <button type="button" class="btn btn-secondary" id="fm-hide-all-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleAllFormulaHide()">🙈 Che tất cả</button>
-                    <button type="button" class="btn btn-secondary" id="fm-details-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleFormulaDetails()">Ẩn/Hiện ĐV & GT</button>
+                    <button type="button" class="btn btn-secondary" id="fm-hide-all-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleAllFormulaHide()">Ẩn tất cả</button>
+                    <button type="button" class="btn btn-secondary" id="fm-details-btn" style="padding:7px 11px; font-size:12.5px;" onclick="toggleFormulaDetails()">Ẩn/Hiện chi tiết</button>
                 </div>
             </div>
             <div class="fm-sheet-list" id="fm-sheet-list"></div>
@@ -3954,20 +3969,20 @@
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px;">
                 <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px;" onclick="stepFormulaCard(-1)">← Thẻ trước</button>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px; color:#f59e0b; border-color:rgba(245,158,11,0.45);" onclick="markFormulaMastered(false)">Cần ôn lại (1)</button>
-                    <button type="button" class="btn btn-pass" style="padding:9px 14px; font-size:13px;" onclick="markFormulaMastered(true)">✓ Đã thuộc (2)</button>
+                    <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:13px; color:#f59e0b; border-color:rgba(245,158,11,0.45);" onclick="markFormulaMastered(false)">Chưa thuộc (1)</button>
+                    <button type="button" class="btn btn-pass" style="padding:9px 14px; font-size:13px;" onclick="markFormulaMastered(true)">Đã thuộc (2)</button>
                 </div>
-                <button type="button" class="btn" style="padding:9px 14px; font-size:13px;" onclick="stepFormulaCard(1)">Thẻ tiếp →</button>
+                <button type="button" class="btn" style="padding:9px 14px; font-size:13px;" onclick="stepFormulaCard(1)">Thẻ tiếp theo →</button>
             </div>
-            <div style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:10px;">Phím tắt: Space lật thẻ · ←/→ đổi thẻ · 1 Cần ôn lại · 2 Đã thuộc</div>
+            <div style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:10px;">Phím tắt: Space lật thẻ · ←/→ chuyển thẻ · 1 Chưa thuộc · 2 Đã thuộc</div>
         </div>
         <div id="fm-pane-quiz" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
                 <div style="display:flex; gap:6px; flex-wrap:wrap;" id="fm-quiz-mode-bar">
-                    <button type="button" class="fm-chip is-active" data-fm-qmode="mixed" onclick="setFormulaQuizMode('mixed')">Hỗn hợp (3 dạng)</button>
+                    <button type="button" class="fm-chip is-active" data-fm-qmode="mixed" onclick="setFormulaQuizMode('mixed')">Tổng hợp</button>
                     <button type="button" class="fm-chip" data-fm-qmode="forward" onclick="setFormulaQuizMode('forward')">Tên → Công thức</button>
                     <button type="button" class="fm-chip" data-fm-qmode="reverse" onclick="setFormulaQuizMode('reverse')">Công thức → Tên</button>
-                    <button type="button" class="fm-chip" data-fm-qmode="derive" onclick="setFormulaQuizMode('derive')">Chuyển vế (SR)</button>
+                    <button type="button" class="fm-chip" data-fm-qmode="derive" onclick="setFormulaQuizMode('derive')">Biểu thức suy ra</button>
                 </div>
                 <div style="font-size:13px; font-weight:700; display:flex; gap:12px;">
                     <span id="fm-quiz-progress">Câu 1 / 1</span>
@@ -3977,9 +3992,15 @@
             <div id="fm-quiz-body" class="fm-card" style="padding:18px;"></div>
         </div>
         <div id="fm-pane-builder" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:13px; font-weight:700;">
-                <span id="fm-bld-progress">Câu 1 / 1</span>
-                <span id="fm-bld-score" style="color:#10b981;">Đúng: 0</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;" id="fm-bld-mode-bar">
+                    <button type="button" class="fm-chip is-active" data-fm-bmode="type" onclick="setFormulaBuilderMode('type')">Tự nhập biểu thức</button>
+                    <button type="button" class="fm-chip" data-fm-bmode="tokens" onclick="setFormulaBuilderMode('tokens')">Ghép thành phần</button>
+                </div>
+                <div style="font-size:13px; font-weight:700; display:flex; gap:12px;">
+                    <span id="fm-bld-progress">Câu 1 / 1</span>
+                    <span id="fm-bld-score" style="color:#10b981;">Đúng: 0</span>
+                </div>
             </div>
             <div id="fm-bld-body" class="fm-card" style="padding:18px;"></div>
         </div>
@@ -7053,7 +7074,7 @@ function hexToRgba(hex, alpha) {
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>
                                         ${count} ${isFormulaSet ? 'công thức' : 'câu hỏi'}
                                     </span>
-                                    ${isFormulaSet ? '<span class="deck-pill" style="color:#0ea5e9; border-color:rgba(14,165,233,0.45); background:rgba(14,165,233,0.12); font-weight:700;">∑ Demo Công thức</span>' : ''}
+                                    ${isFormulaSet ? '<span class="deck-pill" style="color:#0ea5e9; border-color:rgba(14,165,233,0.45); background:rgba(14,165,233,0.12); font-weight:700;">Công thức</span>' : ''}
                                     <span class="deck-pill">
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                                         ${timeText}
@@ -7624,7 +7645,7 @@ function hexToRgba(hex, alpha) {
             hideAll: false, showDetails: true, hiddenMap: {},
             fcIdx: 0, fcFlipped: false, progress: {},
             quizMode: 'mixed', quizIdx: 0, quizScore: 0, quizList: [], quizAnswered: false,
-            bldIdx: 0, bldScore: 0, bldOrder: [], bldCur: null, bldPicked: [], bldAnswered: false,
+            bldMode: 'type', bldIdx: 0, bldScore: 0, bldOrder: [], bldCur: null, bldPicked: [], bldAnswered: false,
             editIdx: -1
         };
 
@@ -7902,7 +7923,7 @@ function hexToRgba(hex, alpha) {
                 let cnt = fmState.items.filter(it => it.chapter === ch).length;
                 html += `<button type="button" class="fm-chip${fmState.chapterFilter === ch ? ' is-active' : ''}" onclick="setFormulaChapter('${escapeHtml(ch).replace(/'/g, "\\'")}')">${escapeHtml(ch)} (${cnt})</button>`;
             });
-            html += `<button type="button" class="fm-chip is-weak${fmState.onlyWeak ? ' is-active' : ''}" style="margin-left:auto;" onclick="toggleFormulaWeakFilter()">🔥 Cần ôn lại (${weakCount})</button>`;
+            html += `<button type="button" class="fm-chip is-weak${fmState.onlyWeak ? ' is-active' : ''}" style="margin-left:auto;" onclick="toggleFormulaWeakFilter()">Chưa thuộc (${weakCount})</button>`;
             bar.innerHTML = html;
         }
         function setFormulaChapter(ch) {
@@ -7935,7 +7956,7 @@ function hexToRgba(hex, alpha) {
             let list = document.getElementById('fm-sheet-list');
             let cnt = document.getElementById('fm-sheet-count');
             let hideBtn = document.getElementById('fm-hide-all-btn');
-            if(hideBtn) hideBtn.textContent = fmState.hideAll ? '👁 Hiện tất cả' : '🙈 Che tất cả';
+            if(hideBtn) hideBtn.textContent = fmState.hideAll ? 'Hiện tất cả' : 'Ẩn tất cả';
             if(!list) return;
             let qNorm = normalizeViText(fmState.searchQuery || '');
             let idxs = getFilteredFormulaIndices().filter(idx => {
@@ -7945,7 +7966,7 @@ function hexToRgba(hex, alpha) {
             });
             if(cnt) cnt.textContent = idxs.length + ' công thức';
             if(!idxs.length) {
-                list.innerHTML = `<div class="fm-card" style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">${fmState.onlyWeak ? '🎉 Bạn đã thuộc hết các công thức trong phạm vi đang lọc!' : 'Không tìm thấy công thức phù hợp.'}</div>`;
+                list.innerHTML = `<div class="fm-card" style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">${fmState.onlyWeak ? 'Đã hoàn thành toàn bộ công thức trong phạm vi đang lọc.' : 'Không tìm thấy công thức phù hợp.'}</div>`;
                 return;
             }
             let lastChap = null, html = '';
@@ -7959,11 +7980,11 @@ function hexToRgba(hex, alpha) {
                 let st = fmState.progress[idx];
                 let srHtml = (it.sr && it.sr.length) ? `<div class="fm-meta"><b>Suy ra:</b></div><div class="fm-sr-row">${it.sr.map(x => `<span class="fm-sr-chip">${x}</span>`).join('')}</div>` : '';
                 let detHtml = fmState.showDetails ? `${it.dv ? `<div class="fm-meta"><b>Đơn vị:</b> ${escapeHtml(it.dv)}</div>` : ''}${srHtml}${it.gt ? `<div class="fm-meta"><b>Lưu ý:</b> ${escapeHtml(it.gt)}</div>` : ''}` : '';
-                let badge = st === 'mastered' ? '<span style="color:#10b981; font-size:11.5px;">✓ Thuộc</span>' : (st === 'weak' ? '<span style="color:#f59e0b; font-size:11.5px;">! Hay sai</span>' : '');
+                let badge = st === 'mastered' ? '<span style="color:#10b981; font-size:11.5px;">Đã thuộc</span>' : (st === 'weak' ? '<span style="color:#f59e0b; font-size:11.5px;">Chưa thuộc</span>' : '');
                 html += `<div class="fm-card${st === 'weak' ? ' is-weak' : ''}">
                     <div class="fm-card-title">
                         <span>${idx + 1}. ${escapeHtml(it.title)}</span>
-                        <span style="display:inline-flex; align-items:center; gap:6px;">${badge}<button type="button" class="pop-pen-mini-btn" style="padding:2px 7px; font-size:11px;" onclick="openFormulaEditor(${idx})" title="Sửa công thức">✏️</button></span>
+                        <span style="display:inline-flex; align-items:center; gap:6px;">${badge}<button type="button" class="pop-pen-mini-btn" style="padding:2px 8px; font-size:11px;" onclick="openFormulaEditor(${idx})" title="Chỉnh sửa công thức">Sửa</button></span>
                     </div>
                     <div class="fm-eq-box${isHid ? ' is-hidden' : ''}" onclick="toggleSingleFormulaHide(${idx})"><div class="fm-eq-inner">${it.eq}</div></div>
                     ${detHtml}
@@ -7989,7 +8010,7 @@ function hexToRgba(hex, alpha) {
             if(mEl) mEl.textContent = `Đã thuộc: ${mCount} / ${fmState.items.length}`;
             if(!idxs.length) {
                 if(pEl) pEl.textContent = '0 / 0';
-                if(card) card.innerHTML = `<div class="fm-fc-name">🎉 Bạn đã thuộc hết công thức trong mục này!</div><div class="fm-meta">Tắt bộ lọc "Cần ôn lại" để xem lại toàn bộ.</div>`;
+                if(card) card.innerHTML = `<div class="fm-fc-name">Đã thuộc toàn bộ công thức trong mục này.</div><div class="fm-meta">Tắt bộ lọc "Chưa thuộc" để xem lại toàn bộ danh sách.</div>`;
                 return;
             }
             if(fmState.fcIdx >= idxs.length) fmState.fcIdx = 0;
@@ -7998,9 +8019,9 @@ function hexToRgba(hex, alpha) {
             if(pEl) pEl.textContent = `Thẻ ${fmState.fcIdx + 1} / ${idxs.length} · ${it.chapter}`;
             if(!card) return;
             if(!fmState.fcFlipped) {
-                card.innerHTML = `<div class="fm-fc-badge">${fmState.progress[origIdx] === 'mastered' ? '✓ Đã thuộc · ' : (fmState.progress[origIdx] === 'weak' ? '! Hay sai · ' : '')}Mặt trước — Bấm hoặc nhấn Space để lật</div>
+                card.innerHTML = `<div class="fm-fc-badge">${fmState.progress[origIdx] === 'mastered' ? 'Đã thuộc · ' : (fmState.progress[origIdx] === 'weak' ? 'Chưa thuộc · ' : '')}Mặt trước — Nhấn vào thẻ hoặc phím Space để lật</div>
                     <div class="fm-fc-name">${escapeHtml(it.title)}</div>
-                    ${it.dv ? `<div class="fm-meta" style="margin-top:6px;">Gợi ý đơn vị: ${escapeHtml(it.dv)}</div>` : ''}`;
+                    ${it.dv ? `<div class="fm-meta" style="margin-top:6px;">Đơn vị / Ký hiệu: ${escapeHtml(it.dv)}</div>` : ''}`;
             } else {
                 let srHtml = (it.sr && it.sr.length) ? `<div class="fm-sr-row" style="justify-content:center;">${it.sr.map(x => `<span class="fm-sr-chip">${x}</span>`).join('')}</div>` : '';
                 card.innerHTML = `<div class="fm-fc-badge">Mặt sau — ${escapeHtml(it.title)}</div>
@@ -8090,8 +8111,8 @@ function hexToRgba(hex, alpha) {
                 if(pEl) pEl.textContent = 'Hoàn thành';
                 body.innerHTML = `<div style="text-align:center; padding:18px 8px;">
                     <div style="font-size:1.45rem; font-weight:800; margin-bottom:10px;">Kết quả: ${fmState.quizScore} / ${fmState.quizList.length} câu</div>
-                    <div class="fm-meta" style="margin-bottom:14px;">Các câu làm sai đã tự động thêm vào mục <b>🔥 Cần ôn lại</b>.</div>
-                    <button type="button" class="btn" onclick="startFormulaQuiz()">Làm lại (trộn mới)</button>
+                    <div class="fm-meta" style="margin-bottom:14px;">Các công thức trả lời sai đã được tự động chuyển vào mục <b>Chưa thuộc</b>.</div>
+                    <button type="button" class="btn" onclick="startFormulaQuiz()">Làm lại</button>
                 </div>`;
                 return;
             }
@@ -8127,12 +8148,99 @@ function hexToRgba(hex, alpha) {
             let fb = document.getElementById('fm-quiz-fb');
             if(fb) {
                 fb.style.display = 'block';
-                fb.innerHTML = `<b style="color:${isOk ? '#10b981' : '#ef4444'};">${isOk ? 'Chính xác.' : 'Chưa đúng — đã đưa vào Cần ôn lại.'}</b> ${qItem.dv ? escapeHtml(qItem.dv) : ''} ${qItem.gt ? '· ' + escapeHtml(qItem.gt) : ''}
-                    <div style="margin-top:10px;"><button type="button" id="fm-quiz-next-btn" class="btn" style="padding:7px 14px; font-size:13px;" onclick="fmState.quizIdx++; renderFormulaQuizQ();">${fmState.quizIdx + 1 >= fmState.quizList.length ? 'Xem kết quả' : 'Câu tiếp → (Enter)'}</button></div>`;
+                fb.innerHTML = `<b style="color:${isOk ? '#10b981' : '#ef4444'};">${isOk ? 'Chính xác.' : 'Chưa chính xác (đã chuyển vào mục Chưa thuộc).'}</b> ${qItem.dv ? escapeHtml(qItem.dv) : ''} ${qItem.gt ? '· ' + escapeHtml(qItem.gt) : ''}
+                    <div style="margin-top:10px;"><button type="button" id="fm-quiz-next-btn" class="btn" style="padding:7px 14px; font-size:13px;" onclick="fmState.quizIdx++; renderFormulaQuizQ();">${fmState.quizIdx + 1 >= fmState.quizList.length ? 'Xem kết quả' : 'Câu tiếp theo → (Enter)'}</button></div>`;
             }
         }
 
-        // === FORMULA TOKEN BUILDER (GHÉP CÔNG THỨC) ===
+        // === FORMULA ACTIVE RECALL: TYPE-FROM-MEMORY (DEFAULT) & TOKEN BUILDER ===
+        function replaceLatexFracs(s) {
+            let res = s, guard = 0;
+            while(res.includes('\\frac{') && guard++ < 10) {
+                let idx = res.indexOf('\\frac{');
+                let g1 = readBraceGroup(res, idx + 5);
+                let g2 = g1 ? readBraceGroup(res, g1.end) : null;
+                if(!g2) break;
+                res = res.slice(0, idx) + '(' + g1.content + ')/(' + g2.content + ')' + res.slice(g2.end);
+            }
+            return res;
+        }
+        function replaceLatexSqrts(s) {
+            let res = s, guard = 0;
+            while(res.includes('\\sqrt{') && guard++ < 10) {
+                let idx = res.indexOf('\\sqrt{');
+                let g1 = readBraceGroup(res, idx + 5);
+                if(!g1) break;
+                res = res.slice(0, idx) + 'sqrt(' + g1.content + ')' + res.slice(g1.end);
+            }
+            return res;
+        }
+        function canonicalizeFormulaRhs(raw, expectHasOmega) {
+            let s = stripMathDelims(raw);
+            if(s.includes('=')) s = s.slice(s.indexOf('=') + 1);
+            s = replaceLatexFracs(s);
+            s = replaceLatexSqrts(s);
+            s = s.replace(/\\vec\{([^}]+)\}/g, '$1')
+                 .replace(/\\text\{([^}]+)\}/g, '$1')
+                 .replace(/\\left|\\right/g, '')
+                 .replace(/\\cdot|\\times|[·×*]/g, '')
+                 .replace(/\\pi|π/gi, 'pi')
+                 .replace(/\\omega|ω/gi, 'omega')
+                 .replace(/\\Delta|Δ/gi, 'delta')
+                 .replace(/\\alpha|α/gi, 'alpha')
+                 .replace(/\\varphi|\\phi|φ/gi, 'phi')
+                 .replace(/\\pm|±|\+-/g, 'pm')
+                 .replace(/\\cos/gi, 'cos').replace(/\\sin/gi, 'sin').replace(/\\tan/gi, 'tan')
+                 .replace(/√\(([^)]+)\)/g, 'sqrt($1)')
+                 .replace(/√([a-zA-Z0-9_/]+)/g, 'sqrt($1)')
+                 .replace(/²/g, '^2').replace(/³/g, '^3')
+                 .replace(/_\{([^}]+)\}/g, '$1')
+                 .replace(/_([a-zA-Z0-9]+)/g, '$1')
+                 .replace(/\^\{([^}]+)\}/g, '^($1)')
+                 .replace(/\\max/gi, 'max')
+                 .replace(/0[.,]5/g, '(1)/(2)')
+                 .replace(/\s+/g, '');
+            if(expectHasOmega && !/omega/i.test(s)) s = s.replace(/w/g, 'omega');
+            s = s.replace(/\^\(([a-zA-Z0-9])\)/g, '^$1');
+            s = s.replace(/\(([a-zA-Z0-9]+)\)/g, '$1');
+            s = s.replace(/(cos|sin|tan)\((alpha|phi|[a-zA-Z])\)/g, '$1$2');
+            return s.toLowerCase();
+        }
+        function isFormulaRhsMatch(userRaw, expectedRhsTex) {
+            if(!String(userRaw || '').trim()) return false;
+            let hasOmega = /\\omega|ω/i.test(expectedRhsTex);
+            let u = canonicalizeFormulaRhs(userRaw, hasOmega);
+            let e = canonicalizeFormulaRhs(expectedRhsTex, hasOmega);
+            if(!u) return false;
+            if(u === e) return true;
+            let stripHalf = x => x.replace(/^\(?1\/2\)?(.+)$/, '$1/2');
+            if(stripHalf(u) === stripHalf(e)) return true;
+            let noOuterFracParens = x => x.replace(/^\(([^()]+)\)\/([^/]+)$/, '$1/$2');
+            if(noOuterFracParens(u) === noOuterFracParens(e)) return true;
+            if(u === e.replace(/\(n-1\)d/, 'd(n-1)')) return true;
+            if(!/[+\-/^()]/.test(u) && !/[+\-/^()]/.test(e)) {
+                let splitSym = x => (x.match(/omega|alpha|delta|cos|sin|tan|pi|[a-z0-9]/g) || []).sort().join('');
+                if(splitSym(u) === splitSym(e)) return true;
+            }
+            return false;
+        }
+        function formatNaturalToPreviewTex(raw) {
+            let s = stripMathDelims(raw);
+            if(!s) return '';
+            return s.replace(/√\(([^)]+)\)/g, '\\sqrt{$1}')
+                    .replace(/sqrt\(([^)]+)\)/gi, '\\sqrt{$1}')
+                    .replace(/π/g, '\\pi ')
+                    .replace(/ω/g, '\\omega ')
+                    .replace(/Δ/g, '\\Delta ')
+                    .replace(/α/g, '\\alpha ')
+                    .replace(/±|\+-/g, '\\pm ')
+                    .replace(/\*/g, ' \\cdot ');
+        }
+        function setFormulaBuilderMode(mode) {
+            fmState.bldMode = (mode === 'tokens') ? 'tokens' : 'type';
+            document.querySelectorAll('#fm-bld-mode-bar .fm-chip').forEach(b => b.classList.toggle('is-active', b.dataset.fmBmode === fmState.bldMode));
+            startFormulaBuilder();
+        }
         function startFormulaBuilder() {
             let idxs = getFilteredFormulaIndices().filter(i => stripMathDelims(fmState.items[i].eq).includes('='));
             for(let i = idxs.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [idxs[i], idxs[j]] = [idxs[j], idxs[i]]; }
@@ -8155,8 +8263,9 @@ function hexToRgba(hex, alpha) {
             if(fmState.bldIdx >= fmState.bldOrder.length) {
                 if(pEl) pEl.textContent = 'Hoàn thành';
                 body.innerHTML = `<div style="text-align:center; padding:18px 8px;">
-                    <div style="font-size:1.45rem; font-weight:800; margin-bottom:10px;">Hoàn thành ghép: ${fmState.bldScore} / ${fmState.bldOrder.length} công thức</div>
-                    <button type="button" class="btn" onclick="startFormulaBuilder()">Luyện lại (trộn mới)</button>
+                    <div style="font-size:1.45rem; font-weight:800; margin-bottom:10px;">Kết quả: ${fmState.bldScore} / ${fmState.bldOrder.length} công thức</div>
+                    <div class="fm-meta" style="margin-bottom:14px;">Các công thức chưa đúng đã được chuyển vào mục <b>Chưa thuộc</b>.</div>
+                    <button type="button" class="btn" onclick="startFormulaBuilder()">Luyện tập lại</button>
                 </div>`;
                 return;
             }
@@ -8170,7 +8279,7 @@ function hexToRgba(hex, alpha) {
             let extras = makeTokenDistractors(expected);
             let bank = [...expected, ...extras].map((t, id) => ({ id, tex: t }));
             for(let i = bank.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1)); [bank[i], bank[j]] = [bank[j], bank[i]]; }
-            fmState.bldCur = { origIdx, it, lhs, expected, bank };
+            fmState.bldCur = { origIdx, it, lhs, rhs, expected, bank, userVal: '' };
             fmState.bldPicked = [];
             fmState.bldAnswered = false;
             if(pEl) pEl.textContent = `Câu ${fmState.bldIdx + 1} / ${fmState.bldOrder.length}`;
@@ -8180,22 +8289,101 @@ function hexToRgba(hex, alpha) {
             let body = document.getElementById('fm-bld-body');
             let cur = fmState.bldCur;
             if(!body || !cur) return;
+            if(fmState.bldMode === 'type') {
+                let rowCls = fmState.bldAnswered ? (cur.wasRight ? ' is-right' : ' is-wrong') : '';
+                body.innerHTML = `<div style="font-size:1.05rem; font-weight:800;">Viết công thức: <span style="color:var(--accent-color);">${escapeHtml(cur.it.title)}</span></div>
+                    ${cur.it.dv ? `<div class="fm-meta" style="margin-top:4px;">${escapeHtml(cur.it.dv)}</div>` : ''}
+                    <div class="fm-type-row${rowCls}">
+                        <span class="fm-type-lhs">$$${cur.lhs} =$$</span>
+                        <input type="text" id="fm-type-inp" class="fm-type-inp" value="${escapeHtml(cur.userVal || '')}" ${fmState.bldAnswered ? 'disabled' : ''} placeholder="Nhập vế phải (VD: 1/2 mv^2, 2pi sqrt(m/k), u1*q^(n-1))..." autocomplete="off" autocapitalize="off" spellcheck="false" oninput="updateFmTypePreview()" onkeydown="if(event.key==='Enter'){event.preventDefault(); if(fmState.bldAnswered){fmState.bldIdx++; setupFormulaBuilderQ();} else checkFmTypeAnswer();}">
+                    </div>
+                    ${!fmState.bldAnswered ? `<div class="fm-sym-bar">
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('/',1)">/</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('sqrt()',5)">√( )</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('^2',2)">x²</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('^()',2)">^( )</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('()',1)">( )</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('+',1)">+</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('-',1)">-</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('π',1)">π</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('ω',1)">ω</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('Δ',1)">Δ</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('α',1)">α</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('±',1)">±</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('cos',3)">cos</button>
+                        <button type="button" class="fm-sym-btn" onclick="insertFmTypeSym('sin',3)">sin</button>
+                    </div>
+                    <div class="fm-preview-box" id="fm-type-preview" style="min-height:42px; margin-bottom:10px;"><span style="font-size:12px; color:var(--text-muted);">Hiển thị xem trước biểu thức...</span></div>` : ''}
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                        ${!fmState.bldAnswered ? `<button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:13px;" onclick="let el=document.getElementById('fm-type-inp'); if(el){el.value=''; el.focus(); updateFmTypePreview();}">Xóa</button>
+                        <button type="button" class="btn btn-pass" style="padding:7px 16px; font-size:13px; margin-left:auto;" onclick="checkFmTypeAnswer()">Kiểm tra (Enter)</button>` : `<button type="button" id="fm-bld-next-btn" class="btn" style="padding:7px 16px; font-size:13px; margin-left:auto;" onclick="fmState.bldIdx++; setupFormulaBuilderQ();">${fmState.bldIdx + 1 >= fmState.bldOrder.length ? 'Xem kết quả' : 'Câu tiếp theo → (Enter)'}</button>`}
+                    </div>
+                    ${fmState.bldAnswered ? `<div class="fm-meta" style="margin-top:10px;"><b style="color:${cur.wasRight ? '#10b981' : '#ef4444'};">${cur.wasRight ? 'Chính xác.' : 'Chưa chính xác (đã chuyển vào mục Chưa thuộc).'}</b> Công thức chuẩn: ${cur.it.eq} ${cur.it.gt ? '· ' + escapeHtml(cur.it.gt) : ''}</div>` : ''}`;
+                typesetMath(body);
+                if(!fmState.bldAnswered) {
+                    let inp = document.getElementById('fm-type-inp');
+                    if(inp) { inp.focus(); updateFmTypePreview(); }
+                }
+                return;
+            }
             let pickedIds = new Set(fmState.bldPicked.map(x => x.id));
-            let zoneClass = fmState.bldAnswered ? (fmState.bldCur.wasRight ? ' is-right' : ' is-wrong') : '';
+            let zoneClass = fmState.bldAnswered ? (cur.wasRight ? ' is-right' : ' is-wrong') : '';
             let pickedHtml = fmState.bldPicked.length
                 ? fmState.bldPicked.map((p, idx) => `<span class="fm-token-picked" onclick="${fmState.bldAnswered ? '' : `removeFmBldToken(${idx})`}">$$${p.tex}$$</span>`).join('')
-                : `<span style="font-size:13px; color:var(--text-muted); font-weight:600;">Bấm các mảnh bên dưới theo đúng thứ tự...</span>`;
-            body.innerHTML = `<div style="font-size:1.05rem; font-weight:800;">Lắp ghép công thức: <span style="color:var(--accent-color);">${escapeHtml(cur.it.title)}</span></div>
+                : `<span style="font-size:13px; color:var(--text-muted); font-weight:600;">Chọn lần lượt các thành phần bên dưới...</span>`;
+            body.innerHTML = `<div style="font-size:1.05rem; font-weight:800;">Ghép thành phần công thức: <span style="color:var(--accent-color);">${escapeHtml(cur.it.title)}</span></div>
                 ${cur.it.dv ? `<div class="fm-meta" style="margin-top:4px;">${escapeHtml(cur.it.dv)}</div>` : ''}
                 <div class="fm-builder-zone${zoneClass}"><span>$$${cur.lhs} =$$</span>${pickedHtml}</div>
                 <div class="fm-token-bank">${cur.bank.map(b => `<button type="button" class="fm-token-btn" ${pickedIds.has(b.id) || fmState.bldAnswered ? 'disabled' : ''} onclick="pickFmBldToken(${b.id})">$$${b.tex}$$</button>`).join('')}</div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-                    ${!fmState.bldAnswered ? `<button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:13px;" onclick="undoFmBldToken()">⌫ Xóa mảnh cuối</button>
-                    <button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:13px;" onclick="fmState.bldPicked=[]; renderFormulaBuilderQ();">Xóa hết</button>
-                    <button type="button" class="btn btn-pass" style="padding:7px 16px; font-size:13px; margin-left:auto;" onclick="checkFmBuilder()">✓ Kiểm tra</button>` : `<button type="button" class="btn" style="padding:7px 16px; font-size:13px; margin-left:auto;" onclick="fmState.bldIdx++; setupFormulaBuilderQ();">${fmState.bldIdx + 1 >= fmState.bldOrder.length ? 'Xem kết quả' : 'Câu tiếp →'}</button>`}
+                    ${!fmState.bldAnswered ? `<button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:13px;" onclick="undoFmBldToken()">Xóa thành phần cuối</button>
+                    <button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:13px;" onclick="fmState.bldPicked=[]; renderFormulaBuilderQ();">Xóa toàn bộ</button>
+                    <button type="button" class="btn btn-pass" style="padding:7px 16px; font-size:13px; margin-left:auto;" onclick="checkFmBuilder()">Kiểm tra</button>` : `<button type="button" class="btn" style="padding:7px 16px; font-size:13px; margin-left:auto;" onclick="fmState.bldIdx++; setupFormulaBuilderQ();">${fmState.bldIdx + 1 >= fmState.bldOrder.length ? 'Xem kết quả' : 'Câu tiếp theo →'}</button>`}
                 </div>
-                ${fmState.bldAnswered ? `<div class="fm-meta" style="margin-top:10px;"><b style="color:${cur.wasRight ? '#10b981' : '#ef4444'};">${cur.wasRight ? 'Chính xác!' : 'Chưa đúng — đã đưa vào Cần ôn lại.'}</b> Công thức chuẩn: ${cur.it.eq} ${cur.it.gt ? '· ' + escapeHtml(cur.it.gt) : ''}</div>` : ''}`;
+                ${fmState.bldAnswered ? `<div class="fm-meta" style="margin-top:10px;"><b style="color:${cur.wasRight ? '#10b981' : '#ef4444'};">${cur.wasRight ? 'Chính xác.' : 'Chưa chính xác (đã chuyển vào mục Chưa thuộc).'}</b> Công thức chuẩn: ${cur.it.eq} ${cur.it.gt ? '· ' + escapeHtml(cur.it.gt) : ''}</div>` : ''}`;
             typesetMath(body);
+        }
+        function insertFmTypeSym(snippet, cursorPos) {
+            let inp = document.getElementById('fm-type-inp');
+            if(!inp || inp.disabled) return;
+            let s = inp.selectionStart || 0, e = inp.selectionEnd || 0;
+            inp.value = inp.value.slice(0, s) + snippet + inp.value.slice(e);
+            let pos = s + (typeof cursorPos === 'number' ? cursorPos : snippet.length);
+            inp.focus();
+            try { inp.setSelectionRange(pos, pos); } catch(err) {}
+            updateFmTypePreview();
+        }
+        function updateFmTypePreview() {
+            let inp = document.getElementById('fm-type-inp');
+            let prev = document.getElementById('fm-type-preview');
+            if(!inp || !prev || !fmState.bldCur) return;
+            fmState.bldCur.userVal = inp.value;
+            let tex = formatNaturalToPreviewTex(inp.value);
+            if(!tex) { prev.innerHTML = '<span style="font-size:12px; color:var(--text-muted);">Hiển thị xem trước biểu thức...</span>'; return; }
+            prev.textContent = '$$' + fmState.bldCur.lhs + ' = ' + tex + '$$';
+            typesetMath(prev);
+        }
+        function checkFmTypeAnswer() {
+            if(fmState.bldAnswered || !fmState.bldCur) return;
+            let inp = document.getElementById('fm-type-inp');
+            let val = inp ? inp.value.trim() : '';
+            if(!val) { if(typeof showToast === 'function') showToast('Vui lòng nhập biểu thức trước khi kiểm tra.'); return; }
+            let cur = fmState.bldCur;
+            cur.userVal = val;
+            let isOk = isFormulaRhsMatch(val, cur.rhs);
+            cur.wasRight = isOk;
+            fmState.bldAnswered = true;
+            if(isOk) {
+                fmState.bldScore++;
+                if(fmState.progress[cur.origIdx] === 'weak') { delete fmState.progress[cur.origIdx]; saveFmProgress(); renderFormulaChapterBar(); }
+            } else {
+                fmState.progress[cur.origIdx] = 'weak';
+                saveFmProgress();
+                renderFormulaChapterBar();
+            }
+            let sEl = document.getElementById('fm-bld-score');
+            if(sEl) sEl.textContent = `Đúng: ${fmState.bldScore}`;
+            renderFormulaBuilderQ();
         }
         function pickFmBldToken(id) {
             if(fmState.bldAnswered || !fmState.bldCur) return;
@@ -8349,6 +8537,9 @@ function hexToRgba(hex, alpha) {
                         let nb = document.getElementById('fm-quiz-next-btn');
                         if(nb) { e.preventDefault(); nb.click(); }
                     }
+                } else if(fmState.tab === 'builder' && fmState.bldMode === 'type' && fmState.bldAnswered && e.key === 'Enter') {
+                    let nb = document.getElementById('fm-bld-next-btn');
+                    if(nb) { e.preventDefault(); nb.click(); }
                 }
             });
         }
