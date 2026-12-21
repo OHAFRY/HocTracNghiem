@@ -2071,6 +2071,7 @@
             backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
             z-index: 9999999; display: flex; align-items: center; justify-content: center;
             padding: 16px; animation: modalFadeIn 0.25s ease;
+            overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
         }
         @keyframes modalFadeIn {
             from { opacity: 0; }
@@ -2517,12 +2518,21 @@
         .app-update-box {
             background: var(--panel-bg); border: 1.5px solid var(--panel-border);
             border-radius: 26px; box-shadow: 0 30px 70px -15px rgba(0,0,0,0.45);
-            max-width: 440px; width: 100%; padding: 32px 24px 26px; text-align: center;
+            max-width: 440px; width: 100%; padding: 22px 22px 18px; text-align: center;
             color: var(--text-color); animation: modalPopUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             position: relative;
+            display: flex; flex-direction: column;
+            max-height: 86vh; max-height: 86dvh; overflow: hidden;
+        }
+        .app-update-close-btn {
+            position: absolute; top: 12px; right: 12px; z-index: 2;
+            width: 34px; height: 34px; border-radius: 99px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(148, 163, 184, 0.16); border: 1px solid var(--panel-border);
+            color: var(--text-color); cursor: pointer; font-size: 16px; line-height: 1; padding: 0;
         }
         .app-update-icon-wrap {
-            margin: 0 auto 12px; display: flex; justify-content: center;
+            margin: 0 auto 10px; display: flex; justify-content: center; flex-shrink: 0;
         }
         .app-update-icon {
             width: 60px; height: 60px; border-radius: 20px;
@@ -2537,7 +2547,7 @@
             50% { transform: translateY(-5px); }
         }
         .app-update-badge {
-            display: inline-flex; align-items: center; gap: 6px;
+            display: inline-flex; align-items: center; gap: 6px; align-self: center; flex-shrink: 0;
             padding: 4px 12px; border-radius: 99px;
             background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(147, 51, 234, 0.12));
             border: 1px solid rgba(37, 99, 235, 0.25);
@@ -2546,14 +2556,16 @@
         }
         body.theme-dark .app-update-badge { color: #60a5fa; }
         .app-update-title {
-            font-size: 1.38rem; font-weight: 800; margin: 0 0 14px;
-            color: var(--text-color); letter-spacing: -0.02em;
+            font-size: 1.28rem; font-weight: 800; margin: 0 0 12px; flex-shrink: 0;
+            color: var(--text-color); letter-spacing: -0.02em; line-height: 1.28;
         }
         .app-update-content-box {
             background: rgba(150, 150, 150, 0.06);
             border: 1.5px solid var(--panel-border);
-            border-radius: 18px; padding: 16px; margin-bottom: 20px;
+            border-radius: 18px; padding: 14px 16px; margin-bottom: 14px;
             text-align: left;
+            flex: 1 1 auto; min-height: 0;
+            overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
         }
         .app-update-summary {
             font-size: 14.5px; font-weight: 700; color: var(--text-color);
@@ -2571,9 +2583,19 @@
             font-size: 13px; flex-shrink: 0; line-height: 1.4; color: var(--accent-color, #2563eb);
         }
         .app-update-confirm-btn {
-            width: 100%; padding: 13px 20px; font-size: 14.5px; font-weight: 700;
+            width: 100%; padding: 13px 20px; font-size: 14.5px; font-weight: 700; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center; gap: 8px;
             cursor: pointer; border-radius: var(--radius-btn, 14px);
+        }
+        @media (max-width: 600px) {
+            .app-update-box {
+                padding: 18px 16px 14px; border-radius: 22px;
+                max-height: 82vh; max-height: 82dvh;
+            }
+            .app-update-icon { width: 46px; height: 46px; border-radius: 14px; font-size: 22px; }
+            .app-update-title { font-size: 1.12rem; margin-bottom: 10px; }
+            .app-update-content-box { padding: 12px 13px; margin-bottom: 12px; }
+            .app-update-confirm-btn { padding: 12px 16px; font-size: 14px; }
         }
 
         /* === LUYEN TAP TUC THI, GHI CHU CO DINH & CHAN DOAN PHAN YEU === */
@@ -11848,7 +11870,7 @@ function hexToRgba(hex, alpha) {
     <!-- MODAL 4: CẬP NHẬT ỨNG DỤNG -->
     <div id="app-update-modal" class="custom-auth-modal-overlay" style="display:none;" onclick="handleUpdateOverlayClick(event)">
         <div class="app-update-box">
-            <button onclick="closeAppUpdateModal(true)" style="position:absolute; top:16px; right:16px; background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:20px; padding:4px;" title="Đóng">✕</button>
+            <button type="button" class="app-update-close-btn" onclick="closeAppUpdateModal(true)" aria-label="Đóng" title="Đóng">✕</button>
             <div class="app-update-icon-wrap">
                 <div class="app-update-icon">📌</div>
             </div>
