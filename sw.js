@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-21-wide-ui-all-sym';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-22-formula-ux-audit-fixes';
 const CORE_ASSETS = [
     './',
     './index.html',
@@ -26,13 +26,15 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) {
-        if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+        if (url.hostname === 'fonts.googleapis.com'
+            || url.hostname === 'fonts.gstatic.com'
+            || (url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('/npm/mathjax@3/') !== -1)) {
             event.respondWith(
                 caches.open(CACHE_NAME).then((cache) =>
                     cache.match(req).then((cached) => {
                         if (cached) return cached;
                         return fetch(req).then((res) => {
-                            if (res && res.ok) cache.put(req, res.clone());
+                            if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
                             return res;
                         });
                     })
