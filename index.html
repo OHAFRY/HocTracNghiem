@@ -2869,12 +2869,14 @@
 
         /* ================= UI/UX SUITE (13 UPGRADES) ================= */
         /* #1 Card overflow menu (...) */
+        .deck-card.has-menu-open { position: relative; z-index: 60 !important; }
         .deck-overflow-wrap { position: relative; display: inline-flex; }
         .deck-overflow-menu {
             display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 120;
-            min-width: 175px; padding: 6px; border-radius: 12px;
+            min-width: 198px; padding: 6px; border-radius: 12px;
             background: var(--panel-bg); border: 1px solid var(--panel-border);
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.32);
             flex-direction: column; gap: 2px;
         }
         .deck-overflow-menu.is-open { display: flex; }
@@ -2882,6 +2884,7 @@
             display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
             background: transparent; border: none; border-radius: 8px; padding: 8px 10px;
             font-size: 12.5px; font-weight: 600; color: var(--text-color); cursor: pointer; font-family: inherit;
+            white-space: nowrap;
         }
         .deck-overflow-item:hover { background: var(--accent-light); color: var(--accent-color); }
         .deck-overflow-item.is-danger { color: #ef4444; }
@@ -6637,12 +6640,18 @@ function hexToRgba(hex, alpha) {
             let target = document.getElementById('deck_menu_' + id);
             let willOpen = target && !target.classList.contains('is-open');
             document.querySelectorAll('.deck-overflow-menu.is-open').forEach(m => m.classList.remove('is-open'));
-            if(target && willOpen) target.classList.add('is-open');
+            document.querySelectorAll('.deck-card.has-menu-open').forEach(c => c.classList.remove('has-menu-open'));
+            if(target && willOpen) {
+                target.classList.add('is-open');
+                let card = target.closest('.deck-card');
+                if(card) card.classList.add('has-menu-open');
+            }
         }
         if(!window.__deckMenuCloseBound) {
             window.__deckMenuCloseBound = true;
             document.addEventListener('click', function() {
                 document.querySelectorAll('.deck-overflow-menu.is-open').forEach(m => m.classList.remove('is-open'));
+                document.querySelectorAll('.deck-card.has-menu-open').forEach(c => c.classList.remove('has-menu-open'));
             });
         }
 
