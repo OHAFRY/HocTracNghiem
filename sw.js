@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-21-deck-menu-zindex-fix';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-21-formula-demo-private';
 const CORE_ASSETS = [
     './',
     './index.html',
