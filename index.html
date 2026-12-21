@@ -8100,7 +8100,7 @@ function hexToRgba(hex, alpha) {
             function isValidCand(c) {
                 if(!c || !hasBalancedBraces(c)) return false;
                 if(/\\frac\{\\frac\{/.test(c) || /\\frac\{2\\pi\}\{1\}/.test(c) || /\\frac\{2\}\{1\}/.test(c)) return false;
-                if(/\}\^2\b/.test(c) && /\\frac\{[^}]+\}\{[^}]+\}\^2|\\sqrt\{[^}]+\}\^2/.test(c)) return false;
+                if(/\\frac\{[^{}]+\}\{[^{}]+\}\^2|\\sqrt\{[^{}]+\}\^2/.test(c)) return false;
                 return true;
             }
             function addCand(tex) {
