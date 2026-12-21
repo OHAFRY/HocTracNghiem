@@ -14416,10 +14416,6 @@ function hexToRgba(hex, alpha) {
             <div id="auth-switch-prompt" style="margin-top:14px; font-size:13px; opacity:0.9;">
                 Chưa có tài khoản? <a href="javascript:void(0)" onclick="switchAuthTab('register')" style="color:var(--accent-color); font-weight:700;">Đăng ký ngay</a>
             </div>
-            <div id="auth-guest-area" style="margin-top:12px;">
-                <button type="button" onclick="enterGuestMode()" style="width:100%; padding:10px 14px; border-radius:12px; border:1.5px solid var(--panel-border); background:var(--panel-bg); color:var(--text-color); font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;">Xem thử ngay (Chế độ Khách — không cần tài khoản 11A1)</button>
-                <div style="font-size:11.5px; color:var(--text-muted); margin-top:5px;">Học đầy đủ bộ công thức &amp; đề công khai, tiến độ lưu trên máy này.</div>
-            </div>
 
             <div id="auth-logout-area" style="display:none; margin-top:16px; border-top:1px dashed var(--panel-border); padding-top:14px;">
                 <button type="button" onclick="handleLogout()" style="background:none; border:none; color:#ef4444; font-size:13px; font-weight:700; cursor:pointer;">Đăng xuất khỏi tài khoản này</button>
@@ -14955,21 +14951,10 @@ function hexToRgba(hex, alpha) {
                 }
             });
 
-            if (!user && !isGuestMode()) {
-                openAuthModal(true, 'login');
+            try { localStorage.removeItem('azota_guest_mode'); } catch(e) {}
+            if (!user) {
+                openAuthModal(false, 'login');
             }
-        }
-
-        function isGuestMode() {
-            try { return localStorage.getItem('azota_guest_mode') === '1'; } catch(e) { return false; }
-        }
-        function enterGuestMode() {
-            try { localStorage.setItem('azota_guest_mode', '1'); } catch(e) {}
-            let modal = document.getElementById('auth-modal');
-            if(modal) modal.style.display = 'none';
-            updateUserInterface(null);
-            if(typeof showToast === 'function') showToast('Đang học ở Chế độ Khách — tiến độ được lưu trên thiết bị này.');
-            if(typeof checkAppUpdateNotification === 'function') checkAppUpdateNotification();
         }
 
         function updateUserInterface(user) {
@@ -14980,7 +14965,6 @@ function hexToRgba(hex, alpha) {
             let heroName = document.getElementById('hero-greeting-name');
             let heroAtt = document.getElementById('hero-greeting-att');
             let logoutArea = document.getElementById('auth-logout-area');
-            let guestArea = document.getElementById('auth-guest-area');
 
             if (user && user.username) {
                 if (topbarName) topbarName.textContent = user.username;
@@ -14990,14 +14974,12 @@ function hexToRgba(hex, alpha) {
                 if (heroName) heroName.textContent = user.username;
                 if (heroAtt) heroAtt.textContent = `• Đã làm: ${user.attempts || 0} lượt`;
                 if (logoutArea) logoutArea.style.display = 'block';
-                if (guestArea) guestArea.style.display = 'none';
             } else {
-                if (topbarName) topbarName.textContent = isGuestMode() ? 'Khách (Xem thử)' : 'Đăng nhập';
+                if (topbarName) topbarName.textContent = 'Đăng nhập';
                 if (topbarRegBtn) topbarRegBtn.style.display = 'inline-flex';
                 if (heroCreateBtn) heroCreateBtn.style.display = 'inline-flex';
                 if (heroWrap) heroWrap.style.display = 'none';
                 if (logoutArea) logoutArea.style.display = 'none';
-                if (guestArea) guestArea.style.display = 'block';
             }
             if (typeof renderSetsManager === 'function' && document.getElementById('sets-list-container') && typeof appData !== 'undefined' && appData && appData.sets) {
                 renderSetsManager();
@@ -15036,17 +15018,18 @@ function hexToRgba(hex, alpha) {
             }
         }
 
-        function requireAuth(opts) {
+        function requireAuth() {
             if (SITE_LOCKED && sessionStorage.getItem('admin_site_unlock') !== 'true') {
                 triggerSiteLockScreen();
                 return false;
             }
             let user = getCurrentUser();
-            if (user) return true;
-            if (!(opts && opts.requireMember) && isGuestMode()) return true;
-            openAuthModal(true, 'login');
-            if (typeof showToast === 'function') showToast("Đăng nhập tài khoản 11A1 hoặc chọn Chế độ Khách để học ngay.", 'warning');
-            return false;
+            if (!user) {
+                openAuthModal(false, 'login');
+                alert("Vui lòng đăng nhập tài khoản thành viên 11A1 để truy cập bài học.");
+                return false;
+            }
+            return true;
         }
 
         function openAuthModal(allowClose, initialMode) {
@@ -15055,7 +15038,7 @@ function hexToRgba(hex, alpha) {
             let closeBtn = document.getElementById('auth-modal-close-btn');
 
             if (closeBtn) {
-                closeBtn.style.display = 'block';
+                closeBtn.style.display = user ? 'block' : 'none';
             }
 
             if (user) {
@@ -15071,15 +15054,16 @@ function hexToRgba(hex, alpha) {
 
         function closeAuthModal() {
             let user = getCurrentUser();
-            if (!user && !isGuestMode()) {
-                enterGuestMode();
+            if (!user) {
+                alert("Vui lòng đăng nhập tài khoản thành viên 11A1 để tiếp tục.");
                 return;
             }
             document.getElementById('auth-modal').style.display = 'none';
-            if (typeof checkAppUpdateNotification === 'function') checkAppUpdateNotification();
         }
 
         function handleAuthOverlayClick(e) {
+            let user = getCurrentUser();
+            if (!user) return; // Bắt buộc đăng nhập, không cho bấm ra ngoài để đóng
             if (e.target && e.target.id === 'auth-modal') {
                 closeAuthModal();
             }
