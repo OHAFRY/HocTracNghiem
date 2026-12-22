@@ -8525,6 +8525,50 @@ function hexToRgba(hex, alpha) {
             return extras.slice(0, 3);
         }
 
+        function getLocalFormulaVisits() {
+            try { return JSON.parse(localStorage.getItem('azota_fm_visits') || '{}') || {}; } catch(e) { return {}; }
+        }
+        function recordFormulaClick(setId, setName, tab) {
+            let user = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+            let uName = (user && user.username) ? String(user.username).trim() : '';
+            if(!uName) return;
+            let visits = getLocalFormulaVisits();
+            let entry = visits[uName] || { total: 0, bySet: {}, lastAt: '' };
+            entry.total = (parseInt(entry.total, 10) || 0) + 1;
+            if(setId) {
+                entry.bySet = entry.bySet || {};
+                entry.bySet[setId] = (parseInt(entry.bySet[setId], 10) || 0) + 1;
+            }
+            entry.lastAt = new Date().toISOString();
+            visits[uName] = entry;
+            try { localStorage.setItem('azota_fm_visits', JSON.stringify(visits)); } catch(e) {}
+            if(typeof APPS_SCRIPT_URL === 'string' && APPS_SCRIPT_URL) {
+                fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'trackFormulaClick',
+                        username: uName,
+                        setId: setId || '',
+                        setName: setName || '',
+                        tab: tab || 'sheet',
+                        localTotal: entry.total,
+                        ip: (typeof clientIpCache === 'string' && clientIpCache) ? clientIpCache : 'Unknown'
+                    })
+                }).catch(() => {});
+            }
+        }
+        function getFormulaClickCountForUser(u) {
+            if(u && u.formulaClicks !== undefined && u.formulaClicks !== null && u.formulaClicks !== '') {
+                return { count: parseInt(u.formulaClicks, 10) || 0, source: 'server' };
+            }
+            let visits = getLocalFormulaVisits();
+            let uName = (u && u.username) ? String(u.username).trim() : '';
+            let localTotal = (uName && visits[uName]) ? (parseInt(visits[uName].total, 10) || 0) : 0;
+            return { count: localTotal, source: 'local' };
+        }
+
         function openFormulaDemo(id, tab) {
             if(!requireAuth()) return;
             let s = appData.sets[id];
@@ -8532,6 +8576,7 @@ function hexToRgba(hex, alpha) {
                 if(typeof showToast === 'function') showToast('Bạn không có quyền truy cập bộ đề này.');
                 return;
             }
+            recordFormulaClick(id, s.name || '', tab || 'sheet');
             fmState.setId = id;
             fmState.items = parseFormulaSet(s.rawText || '');
             fmState.chapterFilter = 'all';
@@ -16023,6 +16068,12 @@ function hexToRgba(hex, alpha) {
                 let isBanned = st.toLowerCase() === 'banned' || st.toLowerCase() === 'khoa';
                 let badgeClass = isBanned ? 'admin-badge-banned' : (isWarn ? 'admin-badge-warn' : 'admin-badge-active');
 
+                let fmInfo = (typeof getFormulaClickCountForUser === 'function') ? getFormulaClickCountForUser(u) : { count: parseInt(u.formulaClicks, 10) || 0, source: 'server' };
+                let fmBadgeTitle = fmInfo.source === 'server'
+                    ? 'Số lượt bấm vào học công thức (đồng bộ Google Sheet)'
+                    : 'Số lượt bấm vào học công thức ghi nhận trên máy này (chưa có cột formulaClicks trên Google Sheet)';
+                let fmSuffix = fmInfo.source === 'server' ? '' : ' <span style="opacity:0.65;">(máy này)</span>';
+
                 html += `
                     <div class="admin-user-row" id="admin-user-${idx}">
                         <div style="flex:1; min-width:240px;">
@@ -16034,6 +16085,7 @@ function hexToRgba(hex, alpha) {
                                 <span>🔑 MK: <code style="background:rgba(0,0,0,0.15); padding:2px 6px; border-radius:6px; font-weight:700; color:var(--accent-color);">${escapeHtml(u.password)}</code></span>
                                 <span>📱 Máy: <b>${u.deviceCount || 1}/3</b></span>
                                 <span>📝 Đã thi: <b>${u.attempts || 0} lượt</b></span>
+                                <span title="${escapeHtml(fmBadgeTitle)}">∑ Công thức: <b>${fmInfo.count} lượt</b>${fmSuffix}</span>
                             </div>
                             <div style="margin-top:4px; font-size:11.5px; opacity:0.65; word-break:break-all;">
                                 <span>IP: ${escapeHtml(u.ips || 'Chưa ghi nhận')}</span>
