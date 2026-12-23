@@ -9077,15 +9077,21 @@ function hexToRgba(hex, alpha) {
             renderFormulaChapterBar();
             updateFmPickVisibleBtn();
         }
+        function getVisibleFmPickCheckboxes() {
+            return Array.from(document.querySelectorAll('#fm-sheet-list .fm-pick-cb')).filter(c => {
+                let card = c.closest('.fm-card');
+                return !card || card.style.display !== 'none';
+            });
+        }
         function updateFmPickVisibleBtn() {
             let btn = document.getElementById('fm-pick-visible-btn');
             if(!btn) return;
-            let cbs = Array.from(document.querySelectorAll('#fm-sheet-list .fm-pick-cb'));
+            let cbs = getVisibleFmPickCheckboxes();
             let allPicked = cbs.length > 0 && cbs.every(c => c.checked);
             btn.textContent = allPicked ? 'Bỏ chọn đang hiện' : 'Chọn đang hiện';
         }
         function togglePickVisibleFormulas() {
-            let cbs = Array.from(document.querySelectorAll('#fm-sheet-list .fm-pick-cb'));
+            let cbs = getVisibleFmPickCheckboxes();
             if(!cbs.length) return;
             let allPicked = cbs.every(c => c.checked);
             cbs.forEach(c => {
@@ -9495,13 +9501,26 @@ function hexToRgba(hex, alpha) {
             triggerFmInputUpdate(inp, targetId, onUpdateName);
         }
 
+        let fmSearchTimer = null;
         function updateFmSearchQuery(val) {
             fmState.searchQuery = val || '';
             let inp = document.getElementById('fm-search-inp');
             if(inp && inp.value !== fmState.searchQuery) inp.value = fmState.searchQuery;
             let clr = document.getElementById('fm-search-clear-btn');
             if(clr) clr.style.display = fmState.searchQuery ? 'inline-flex' : 'none';
-            renderFormulaSheet();
+            if(fmSearchTimer) { clearTimeout(fmSearchTimer); fmSearchTimer = null; }
+            let runSearch = () => {
+                let list = document.getElementById('fm-sheet-list');
+                let hasCollapsed = Object.values(fmState.collapsedChaps || {}).some(Boolean) || Object.values(fmState.collapsedSubchaps || {}).some(Boolean);
+                let curSig = getFmSheetBaseSig();
+                if(list && list.dataset.fmBaseSig === curSig && list.querySelector('.fm-card[data-fm-card-idx]') && !(fmState.searchQuery.trim() && hasCollapsed)) {
+                    applyFmSearchFilterDom();
+                } else {
+                    renderFormulaSheet();
+                }
+            };
+            if(!fmState.searchQuery.trim()) runSearch();
+            else fmSearchTimer = setTimeout(runSearch, 45);
         }
         function normalizeFormulaForSearch(tex) {
             let s = stripMathDelims(tex || '');
@@ -9514,15 +9533,84 @@ function hexToRgba(hex, alpha) {
                           .replace(/\\Delta/g, 'Δ')
                           .replace(/\\alpha/g, 'α')
                           .replace(/\\varphi|\\phi/g, 'φ')
+                          .replace(/\\lambda/g, 'λ')
                           .replace(/\\pm/g, '±')
                           .replace(/\\(sin|cos|tan|cot|log|ln)/g, ' $1 ')
                           .replace(/[{}]/g, '')
                           .replace(/\(([a-zA-Z0-9_]+)\)\/\(([a-zA-Z0-9_]+)\)/g, '$1/$2')
                           .replace(/sqrt\(([^)]+)\)/g, '√($1)');
-            let asciiVer = symVer.replace(/π/g, 'pi').replace(/ω/g, 'omega').replace(/Δ/g, 'delta').replace(/α/g, 'alpha').replace(/φ/g, 'phi').replace(/√/g, 'sqrt');
+            let asciiVer = symVer.replace(/π/g, 'pi').replace(/ω/g, 'omega').replace(/Δ/g, 'delta').replace(/α/g, 'alpha').replace(/φ/g, 'phi').replace(/λ/g, 'lambda').replace(/√/g, 'sqrt');
             let compactSym = symVer.replace(/\^/g, '').replace(/\s+/g, '');
             let compactAscii = asciiVer.replace(/\^/g, '').replace(/\s+/g, '');
             return symVer + ' ' + asciiVer + ' ' + compactSym + ' ' + compactAscii;
+        }
+        function getFmSearchEntry(it) {
+            if(!it) return { hay: '', compact: '' };
+            let srcSig = (it.title || '') + '|' + (it.eq || '') + '|' + (it.dv || '') + '|' + (it.gt || '');
+            if(it._searchSig === srcSig && it._searchEntry) return it._searchEntry;
+            let eqSearch = normalizeFormulaForSearch(it.eq);
+            let srSearch = (it.sr || []).map(normalizeFormulaForSearch).join(' ');
+            let hay = normalizeViText(it.title + ' ' + it.chapter + ' ' + (it.subchapter || '') + ' ' + (it.group || '') + ' ' + it.dv + ' ' + it.gt + ' ' + eqSearch + ' ' + srSearch);
+            it._searchSig = srcSig;
+            it._searchEntry = { hay, compact: hay.replace(/\s+/g, '') };
+            return it._searchEntry;
+        }
+        function matchesFmSearch(it, qNorm, qCompact) {
+            if(!qNorm) return true;
+            let entry = getFmSearchEntry(it);
+            if(entry.hay.includes(qNorm)) return true;
+            return qCompact ? entry.compact.includes(qCompact) : false;
+        }
+        function getFmSheetBaseSig() {
+            return (fmState.setId || '') + '|' + fmState.chapterFilter + '|' + fmState.subchapterFilter + '|' + fmState.groupFilter
+                + '|' + (fmState.onlyWeak ? '1' : '0') + '|' + (fmState.onlyNeedReview ? '1' : '0') + '|' + getFmSelectedSig()
+                + '|' + (fmState.hideAll ? '1' : '0') + '|' + (fmState.hideUnits ? '1' : '0') + '|' + (fmState.showDetails ? '1' : '0')
+                + '|' + fmState.items.length;
+        }
+        function applyFmSearchFilterDom() {
+            let list = document.getElementById('fm-sheet-list');
+            let cnt = document.getElementById('fm-sheet-count');
+            if(!list) return;
+            let qRaw = (fmState.searchQuery || '').trim();
+            let qNorm = normalizeViText(qRaw);
+            let qCompact = qNorm.replace(/\s+/g, '').replace(/²/g, '2').replace(/³/g, '3').replace(/\^/g, '');
+            let visCount = 0;
+            let chapCounts = {}, subCounts = {}, grpCounts = {};
+            list.querySelectorAll('.fm-card[data-fm-card-idx]').forEach(card => {
+                let idx = parseInt(card.dataset.fmCardIdx, 10);
+                let it = fmState.items[idx];
+                let ok = matchesFmSearch(it, qNorm, qCompact);
+                card.style.display = ok ? '' : 'none';
+                if(ok && it) {
+                    visCount++;
+                    let ch = card.dataset.fmCh || '';
+                    let sub = card.dataset.fmSub || '';
+                    let grp = card.dataset.fmGrp || '';
+                    chapCounts[ch] = (chapCounts[ch] || 0) + 1;
+                    if(sub) subCounts[sub] = (subCounts[sub] || 0) + 1;
+                    if(grp) grpCounts[grp] = (grpCounts[grp] || 0) + 1;
+                }
+            });
+            list.querySelectorAll('.fm-chap-heading[data-fm-ch]').forEach(h => {
+                let c = chapCounts[h.dataset.fmCh] || 0;
+                h.style.display = (!qNorm || c > 0) ? '' : 'none';
+                let lbl = h.querySelector('.fm-hd-cnt');
+                if(lbl) lbl.textContent = qNorm ? `(${c})` : `(${h.dataset.fmOrigCnt || c})`;
+            });
+            list.querySelectorAll('.fm-subchap-heading[data-fm-sub]').forEach(h => {
+                let c = subCounts[h.dataset.fmSub] || 0;
+                h.style.display = (!qNorm || c > 0) ? '' : 'none';
+                let lbl = h.querySelector('.fm-hd-cnt');
+                if(lbl) lbl.textContent = qNorm ? `(${c})` : `(${h.dataset.fmOrigCnt || c})`;
+            });
+            list.querySelectorAll('.fm-group-heading[data-fm-grp]').forEach(h => {
+                let c = grpCounts[h.dataset.fmGrp] || 0;
+                h.style.display = (!qNorm || c > 0) ? '' : 'none';
+            });
+            let emptyEl = document.getElementById('fm-search-empty-card');
+            if(emptyEl) emptyEl.style.display = (visCount === 0) ? '' : 'none';
+            if(cnt) cnt.textContent = visCount + ' công thức';
+            updateFmPickVisibleBtn();
         }
         function renderFormulaSheet() {
             let list = document.getElementById('fm-sheet-list');
@@ -9537,18 +9625,10 @@ function hexToRgba(hex, alpha) {
             let qRaw = (fmState.searchQuery || '').trim();
             let qNorm = normalizeViText(qRaw);
             let qCompact = qNorm.replace(/\s+/g, '').replace(/²/g, '2').replace(/³/g, '3').replace(/\^/g, '');
-            let idxs = getFilteredFormulaIndices().filter(idx => {
-                if(!qNorm) return true;
-                let it = fmState.items[idx];
-                let eqSearch = normalizeFormulaForSearch(it.eq);
-                let srSearch = (it.sr || []).map(normalizeFormulaForSearch).join(' ');
-                let hay = normalizeViText(it.title + ' ' + it.chapter + ' ' + (it.subchapter || '') + ' ' + (it.group || '') + ' ' + it.dv + ' ' + it.gt + ' ' + eqSearch + ' ' + srSearch);
-                if(hay.includes(qNorm)) return true;
-                let hayCompact = hay.replace(/\s+/g, '');
-                return qCompact ? hayCompact.includes(qCompact) : false;
-            });
-            if(cnt) cnt.textContent = idxs.length + ' công thức';
-            if(!idxs.length) {
+            let baseIdxs = getFilteredFormulaIndices();
+            if(!baseIdxs.length) {
+                list.dataset.fmBaseSig = '';
+                if(cnt) cnt.textContent = '0 công thức';
                 let clearBtnHtml = (fmState.onlyWeak || fmState.onlyNeedReview || fmState.onlySelected || qRaw)
                     ? `<div style="margin-top:10px;"><button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:12.5px;" onclick="fmState.onlyWeak=false; fmState.onlyNeedReview=false; fmState.onlySelected=false; updateFmSearchQuery(''); renderFormulaChapterBar();">Hiện tất cả công thức</button></div>`
                     : '';
@@ -9557,13 +9637,13 @@ function hexToRgba(hex, alpha) {
             }
             let lastChap = null, lastSubKey = null, lastGrpKey = null, html = '';
             let searching = !!qNorm;
-            idxs.forEach(idx => {
+            baseIdxs.forEach(idx => {
                 let it = fmState.items[idx];
                 let chKey = it.chapter || 'Chung';
                 let isCollapsed = !searching && !!fmState.collapsedChaps[chKey];
                 if(chKey !== lastChap) {
-                    let chCount = idxs.filter(i => (fmState.items[i].chapter || 'Chung') === chKey).length;
-                    html += `<div class="fm-chap-heading" onclick="toggleFmChapterCollapse('${escapeHtml(chKey).replace(/'/g, "\\'")}')"><span>${escapeHtml(chKey)} (${chCount})</span><span style="font-size:11.5px; opacity:0.75;">${isCollapsed ? 'Mở rộng ▸' : 'Thu gọn ▾'}</span></div>`;
+                    let chCount = baseIdxs.filter(i => (fmState.items[i].chapter || 'Chung') === chKey).length;
+                    html += `<div class="fm-chap-heading" data-fm-ch="${escapeHtml(chKey)}" data-fm-orig-cnt="${chCount}" onclick="toggleFmChapterCollapse('${escapeHtml(chKey).replace(/'/g, "\\'")}')"><span>${escapeHtml(chKey)} <span class="fm-hd-cnt">(${chCount})</span></span><span style="font-size:11.5px; opacity:0.75;">${isCollapsed ? 'Mở rộng ▸' : 'Thu gọn ▾'}</span></div>`;
                     lastChap = chKey;
                     lastSubKey = null;
                     lastGrpKey = null;
@@ -9573,8 +9653,8 @@ function hexToRgba(hex, alpha) {
                 let subKey = chKey + '::' + subName;
                 let isSubCollapsed = !searching && subName && !!fmState.collapsedSubchaps[subKey];
                 if(subName && subKey !== lastSubKey) {
-                    let subCount = idxs.filter(i => (fmState.items[i].chapter || 'Chung') === chKey && (fmState.items[i].subchapter || '').trim() === subName).length;
-                    html += `<div class="fm-subchap-heading" onclick="toggleFmSubchapterCollapse('${escapeHtml(subKey).replace(/'/g, "\\'")}')"><span>↳ ${escapeHtml(subName)} (${subCount})</span><span style="font-size:11px; opacity:0.75;">${isSubCollapsed ? 'Mở ▸' : 'Thu gọn ▾'}</span></div>`;
+                    let subCount = baseIdxs.filter(i => (fmState.items[i].chapter || 'Chung') === chKey && (fmState.items[i].subchapter || '').trim() === subName).length;
+                    html += `<div class="fm-subchap-heading" data-fm-sub="${escapeHtml(subKey)}" data-fm-orig-cnt="${subCount}" onclick="toggleFmSubchapterCollapse('${escapeHtml(subKey).replace(/'/g, "\\'")}')"><span>↳ ${escapeHtml(subName)} <span class="fm-hd-cnt">(${subCount})</span></span><span style="font-size:11px; opacity:0.75;">${isSubCollapsed ? 'Mở ▸' : 'Thu gọn ▾'}</span></div>`;
                     lastSubKey = subKey;
                     lastGrpKey = null;
                 }
@@ -9582,7 +9662,7 @@ function hexToRgba(hex, alpha) {
                 let grpName = (it.group || '').trim();
                 let grpKey = subKey + '::' + grpName;
                 if(grpName && grpKey !== lastGrpKey) {
-                    html += `<div class="fm-group-heading"><span>${escapeHtml(grpName)}</span></div>`;
+                    html += `<div class="fm-group-heading" data-fm-grp="${escapeHtml(grpKey)}"><span>${escapeHtml(grpName)}</span></div>`;
                     lastGrpKey = grpKey;
                 }
                 let isHid = fmState.hiddenMap[idx] !== undefined ? fmState.hiddenMap[idx] : fmState.hideAll;
@@ -9594,7 +9674,7 @@ function hexToRgba(hex, alpha) {
                 let isMastered = st === 'mastered';
                 let isPicked = isFmItemSelected(idx);
                 let mastBtn = `<button type="button" class="fm-card-action-btn${isMastered ? ' is-mastered' : ''}" onclick="toggleFmSheetMastered(${idx})" title="Đánh dấu Đã thuộc / Chưa thuộc">${isMastered ? '✓ Đã thuộc' : 'Đánh dấu thuộc'}</button>`;
-                html += `<div class="fm-card${st === 'weak' ? ' is-weak' : ''}${isPicked ? ' is-picked' : ''}">
+                html += `<div class="fm-card${st === 'weak' ? ' is-weak' : ''}${isMastered ? ' is-mastered' : ''}${isPicked ? ' is-picked' : ''}" data-fm-card-idx="${idx}" data-fm-ch="${escapeHtml(chKey)}" data-fm-sub="${escapeHtml(subName ? subKey : '')}" data-fm-grp="${escapeHtml(grpName ? grpKey : '')}">
                     <div class="fm-card-title">
                         <label class="fm-pick-label" onclick="event.stopPropagation()" title="Tích chọn để ôn và kiểm tra riêng công thức này">
                             <input type="checkbox" class="fm-pick-cb" data-fm-pick-idx="${idx}" ${isPicked ? 'checked' : ''} onchange="toggleFmSelectItem(${idx}, this.checked, this)">
@@ -9606,8 +9686,14 @@ function hexToRgba(hex, alpha) {
                     ${detHtml}
                 </div>`;
             });
+            html += `<div id="fm-search-empty-card" class="fm-card" style="display:none; grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Không tìm thấy công thức phù hợp.<div style="margin-top:10px;"><button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:12.5px;" onclick="updateFmSearchQuery('');">Xóa từ khóa tìm kiếm</button></div></div>`;
             list.innerHTML = html;
-            updateFmPickVisibleBtn();
+            list.dataset.fmBaseSig = getFmSheetBaseSig();
+            if(searching) applyFmSearchFilterDom();
+            else {
+                if(cnt) cnt.textContent = baseIdxs.length + ' công thức';
+                updateFmPickVisibleBtn();
+            }
             typesetMath(list);
             if(window.XboxGamepad && typeof window.XboxGamepad.restoreFormulaFocus === 'function') window.XboxGamepad.restoreFormulaFocus();
         }
