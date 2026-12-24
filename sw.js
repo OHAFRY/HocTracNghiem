@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-22-phys11-pendulum-energy';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-25-audit-fixes';
 const CORE_ASSETS = [
     './',
     './index.html',

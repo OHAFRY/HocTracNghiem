@@ -321,7 +321,8 @@
             background: rgba(15, 23, 42, 0.6); 
             border-color: rgba(255,255,255,0.12);
         }
-        textarea { height: 320px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13.5px; line-height: 1.6; }
+        textarea { height: auto; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13.5px; line-height: 1.6; }
+        #raw-questions-input { height: 320px; }
 
         /* Thanh Công Cụ Soạn Thảo (Có thể cuộn trượt) */
         .stem-toolbar-container {
@@ -2100,6 +2101,7 @@
         }
 
         .auth-modal-box {
+            margin: auto; max-height: 90dvh; overflow-y: auto;
             background: var(--panel-bg); border: 1.5px solid var(--panel-border);
             border-radius: 26px; box-shadow: 0 30px 70px -15px rgba(0,0,0,0.45);
             max-width: 420px; width: 100%; padding: 32px 26px; text-align: center;
@@ -2337,7 +2339,7 @@
         /* ================= GOOGLE TRANSLATE STYLES ================= */
         /* Quick Popover khi bôi đen chữ */
         .translate-quick-popover {
-            position: absolute; z-index: 999995;
+            position: absolute; z-index: 10000003;
             background: #ffffff; color: #0f172a;
             border-radius: 14px; padding: 10px 14px;
             box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.06);
@@ -2494,6 +2496,7 @@
         .trans-swap-btn:hover { color: #2563eb; border-color: #2563eb; transform: rotate(180deg); }
         .trans-input-box { position: relative; width: 100%; }
         .trans-textarea {
+            height: 84px;
             width: 100%; min-height: 80px; max-height: 160px;
             padding: 10px 12px; border-radius: 12px;
             border: 1.5px solid rgba(203, 213, 225, 0.8);
@@ -3183,6 +3186,7 @@
             line-height: 1.6 !important;
             overflow-y: auto;
             overflow-wrap: anywhere;
+            justify-content: flex-start !important;
         }
 
         /* ================= XBOX 10-FOOT UI CHUYÊN BIỆT CHO HỌC CÔNG THỨC (body.gp-fm-10ft) ================= */
@@ -3852,9 +3856,12 @@
             border-color: rgba(148, 163, 184, 0.38);
         }
         .fm-card-action-btn.is-mastered {
-            color: #34d399;
+            color: #059669;
             background: rgba(16, 185, 129, 0.14);
             border-color: rgba(16, 185, 129, 0.42);
+        }
+        body.theme-dark .fm-card-action-btn.is-mastered {
+            color: #34d399;
         }
         .fm-card-action-btn.is-mastered:hover {
             background: rgba(16, 185, 129, 0.22);
@@ -3895,6 +3902,11 @@
             border-color: rgba(148, 163, 184, 0.28);
         }
         .fm-groupfilter-bar .fm-chip.is-active {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: #0284c7;
+            color: #0284c7;
+        }
+        body.theme-dark .fm-groupfilter-bar .fm-chip.is-active {
             background: rgba(56, 189, 248, 0.18);
             border-color: #38bdf8;
             color: #7dd3fc;
@@ -3904,8 +3916,9 @@
             display: flex; align-items: center; gap: 8px;
             margin: 6px 0 0; padding: 2px 4px;
             font-size: 12px; font-weight: 700; letter-spacing: 0.2px;
-            color: #7dd3fc;
+            color: #0284c7;
         }
+        body.theme-dark .fm-group-heading { color: #7dd3fc; }
         .fm-group-heading::before {
             content: ''; width: 6px; height: 6px; border-radius: 50%;
             background: #38bdf8; flex-shrink: 0;
@@ -9340,19 +9353,24 @@ function hexToRgba(hex, alpha) {
             if(!rows.length) return '';
             let core = stripMathDelims(item.eq || '');
             let lhsRaw = core.includes('=') ? core.slice(0, core.indexOf('=')).trim() : '';
+            if(!lhsRaw || /[+\-*\/^()]/.test(lhsRaw)) return '';
             let lhsNorm = canonicalizeFormulaRhs('=' + lhsRaw, /\\omega|ω/i.test(lhsRaw));
             let matched = rows.find(r => r.unit && r.sym !== '—' && canonicalizeFormulaRhs('=' + r.sym, /\\omega|ω/i.test(r.sym)) === lhsNorm);
             if(matched) return matched.unit;
-            return (rows[0].sym !== '—' && rows[0].unit) ? rows[0].unit : '';
+            return '';
         }
         function normalizeUnit(u) {
             let s = String(u || '').trim().toLowerCase();
             if(!s) return '';
             s = s.replace(/\s+/g, '')
+                 .replace(/⁻/g, '^-').replace(/¹/g, '1')
                  .replace(/²/g, '^2').replace(/³/g, '^3')
                  .replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2').replace(/ₙ/g, 'n')
+                 .replace(/μ/g, 'u')
                  .replace(/÷/g, '/')
                  .replace(/[·*]/g, '.')
+                 .replace(/\^-\^/g, '^-')
+                 .replace(/\/\(([^()]+)\)/g, '/$1')
                  .replace(/m\.?s\^-?2|m\/s\^?2/g, 'm/s^2')
                  .replace(/cm\.?s\^-?2|cm\/s\^?2/g, 'cm/s^2')
                  .replace(/m\.?s\^-?1/g, 'm/s')
@@ -10261,19 +10279,25 @@ function hexToRgba(hex, alpha) {
                 if(tk.t === 'id') { pos++; return tk.v === 'pi' ? Math.PI : (env[tk.v] ?? NaN); }
                 if(tk.t === 'fn') {
                     pos++;
+                    let fnExp = null;
+                    if(peek() && peek().t === 'op' && peek().v === '^') {
+                        pos++;
+                        fnExp = parseUnary();
+                    }
                     let arg = (peek() && peek().t === 'op' && peek().v === '(') ? parsePrimary() : parsePow();
-                    if(tk.v === 'sqrt') return Math.sqrt(arg);
-                    if(tk.v === 'cbrt') return Math.cbrt(arg);
-                    if(tk.v === 'sin') return Math.sin(arg);
-                    if(tk.v === 'cos') return Math.cos(arg);
-                    if(tk.v === 'tan') return Math.tan(arg);
-                    if(tk.v === 'cot') return 1 / Math.tan(arg);
-                    if(tk.v === 'log') return Math.log10(arg);
-                    if(tk.v === 'ln') return Math.log(arg);
-                    if(tk.v === 'abs') return Math.abs(arg);
-                    if(tk.v === 'floor') return Math.floor(arg);
-                    if(tk.v === 'ceil') return Math.ceil(arg);
-                    return NaN;
+                    let val = NaN;
+                    if(tk.v === 'sqrt') val = Math.sqrt(arg);
+                    else if(tk.v === 'cbrt') val = Math.cbrt(arg);
+                    else if(tk.v === 'sin') val = Math.sin(arg);
+                    else if(tk.v === 'cos') val = Math.cos(arg);
+                    else if(tk.v === 'tan') val = Math.tan(arg);
+                    else if(tk.v === 'cot') val = 1 / Math.tan(arg);
+                    else if(tk.v === 'log') val = Math.log10(arg);
+                    else if(tk.v === 'ln') val = Math.log(arg);
+                    else if(tk.v === 'abs') val = Math.abs(arg);
+                    else if(tk.v === 'floor') val = Math.floor(arg);
+                    else if(tk.v === 'ceil') val = Math.ceil(arg);
+                    return fnExp !== null ? Math.pow(val, fnExp) : val;
                 }
                 if(tk.t === 'op' && tk.v === '(') {
                     pos++;
@@ -10326,9 +10350,10 @@ function hexToRgba(hex, alpha) {
             if(expectedLhsTex && rawStr.includes('=')) {
                 let uLhs = rawStr.slice(0, rawStr.indexOf('=')).trim();
                 let lhsHasOmega = /\\omega|ω/i.test(expectedLhsTex);
-                let ul = canonicalizeFormulaRhs('=' + uLhs, lhsHasOmega).replace(/\*/g, '');
-                let el = canonicalizeFormulaRhs('=' + expectedLhsTex, lhsHasOmega).replace(/\*/g, '');
-                if(ul && el && ul !== el) return false;
+                let ulCanon = canonicalizeFormulaRhs('=' + uLhs, lhsHasOmega);
+                let elCanon = canonicalizeFormulaRhs('=' + expectedLhsTex, lhsHasOmega);
+                let ul = ulCanon.replace(/\*/g, ''), el = elCanon.replace(/\*/g, '');
+                if(ul && el && ul !== el && !isFormulaNumericEquiv(ulCanon, elCanon)) return false;
             }
             let hasOmega = /\\omega|ω/i.test(expectedRhsTex);
             let u = canonicalizeFormulaRhs(userRaw, hasOmega);
@@ -14192,7 +14217,8 @@ function hexToRgba(hex, alpha) {
             typesetMath(fb);
         }
 
-        function checkInstantShortAnswer(qIndex) {
+        function checkInstantShortAnswer(qIndex, opts) {
+            let silent = !!(opts && opts.silent);
             let q = activeQuizQuestions[qIndex];
             let inp = document.getElementById(`sa_${qIndex}`);
             let btn = document.getElementById(`sa_check_btn_${qIndex}`);
@@ -14200,8 +14226,10 @@ function hexToRgba(hex, alpha) {
             if(!q || !inp || !fb) return;
             let val = inp.value.trim();
             if(!val) {
-                showToast('Vui lòng nhập đáp án trước khi kiểm tra.');
-                inp.focus();
+                if(!silent) {
+                    showToast('Vui lòng nhập đáp án trước khi kiểm tra.');
+                    inp.focus();
+                }
                 return;
             }
             let isRight = checkShortAnswer(val, q.answers);
@@ -14212,14 +14240,16 @@ function hexToRgba(hex, alpha) {
             fb.style.display = 'block';
             instantCheckedMap[qIndex] = { checked: true, isFull: isRight };
             typesetMath(fb);
-            saveDraftAndCheckProgress(qIndex, null, true);
-            if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) {
-                let autoCb = document.getElementById('focus-auto-next-cb');
-                if(autoCb && autoCb.checked) {
-                    clearFocusAdvanceTimer();
-                    window.__focusAdvanceTimer = setTimeout(() => {
-                        if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1);
-                    }, isRight ? 250 : 600);
+            if(!silent) {
+                saveDraftAndCheckProgress(qIndex, null, true);
+                if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) {
+                    let autoCb = document.getElementById('focus-auto-next-cb');
+                    if(autoCb && autoCb.checked) {
+                        clearFocusAdvanceTimer();
+                        window.__focusAdvanceTimer = setTimeout(() => {
+                            if(focusOneQuestionMode && activeQuizFocusIdx < activeQuizQuestions.length - 1) stepFocusOneQuestion(1);
+                        }, isRight ? 250 : 600);
+                    }
                 }
             }
         }
@@ -14233,7 +14263,7 @@ function hexToRgba(hex, alpha) {
                 }
                 if(q.isShortAnswer) {
                     let inp = document.getElementById(`sa_${idx}`);
-                    if(inp && inp.value.trim()) checkInstantShortAnswer(idx);
+                    if(inp && inp.value.trim()) checkInstantShortAnswer(idx, { silent: true });
                 } else {
                     evaluateInstantQuestion(idx);
                 }
@@ -14641,7 +14671,6 @@ function hexToRgba(hex, alpha) {
             let transPop = document.getElementById('translate-quick-popover');
             if(transPop) transPop.style.display = 'none';
 
-            if(timerInterval) clearInterval(timerInterval);
             clearSession();
 
             let setObj = appData.sets[currentActiveSetId] || {};
@@ -14840,7 +14869,7 @@ function hexToRgba(hex, alpha) {
             // Hiệu ứng số điểm chạy tăng dần + Huy hiệu danh dự (Chỉ hình ảnh, KHÔNG có âm thanh)
             animateScore(score10, fullCorrect, activeQuizQuestions.length, parts, secParts, rescale);
             renderResultDiagnosis({
-                isSingleFull: isSingleFull,
+                isSingleFull: canScoreAndRank,
                 setId: currentActiveSetId,
                 score10: score10,
                 prevRecord: histRes.prev,
@@ -15456,6 +15485,11 @@ function hexToRgba(hex, alpha) {
 
         // Bàn phím điều khiển Flashcard
         document.addEventListener('keydown', (e) => {
+            if(e.ctrlKey || e.metaKey || e.altKey) return;
+            let ae = document.activeElement;
+            if(ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) return;
+            let modalOpen = Array.from(document.querySelectorAll('.custom-auth-modal-overlay, .gp-sa-keypad')).some(m => m.style.display && m.style.display !== 'none');
+            if(modalOpen) return;
             let fcScreen = document.getElementById('flashcard-screen');
             if(fcScreen && fcScreen.style.display !== 'none') {
                 if(e.code === 'Space') {
@@ -15732,7 +15766,7 @@ function hexToRgba(hex, alpha) {
                 </div>
             </div>
 
-            <button type="button" class="btn-primary app-update-confirm-btn" onclick="closeAppUpdateModal(true)">
+            <button type="button" class="btn app-update-confirm-btn" onclick="closeAppUpdateModal(true)">
                 <span>Đã hiểu & Khám phá ngay</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
             </button>
@@ -16190,7 +16224,7 @@ function hexToRgba(hex, alpha) {
                 if (pInput.length < 3) {
                     return alert("Mật khẩu cần tối thiểu 3 ký tự.");
                 }
-                if (pConfirm && pInput !== pConfirm) {
+                if (pInput !== pConfirm) {
                     return alert("Mật khẩu xác nhận không trùng khớp. Vui lòng kiểm tra lại.");
                 }
             }
@@ -16737,7 +16771,7 @@ function hexToRgba(hex, alpha) {
         }
 
         async function adminToggleBan(username, currentStatus) {
-            let isBanned = (currentStatus || '').toLowerCase() === 'banned';
+            let isBanned = ['banned', 'khoa', 'ban'].includes((currentStatus || '').trim().toLowerCase());
             let newStatus = isBanned ? 'Active' : 'Banned';
             let promptMsg = isBanned ? `Mở khóa truy cập cho tài khoản "${username}"?` : `Tạm dừng quyền truy cập của tài khoản "${username}"?`;
             if (!confirm(promptMsg)) return;
@@ -17199,6 +17233,7 @@ function hexToRgba(hex, alpha) {
             transDebounceTimer = setTimeout(triggerWidgetTranslate, 350);
         }
 
+        let transWidgetReqSeq = 0;
         async function triggerWidgetTranslate() {
             const inp = document.getElementById('trans-input-text');
             const out = document.getElementById('trans-output-text');
@@ -17207,11 +17242,14 @@ function hexToRgba(hex, alpha) {
             if (!inp || !out) return;
             let text = inp.value.trim();
             if (!text) {
+                transWidgetReqSeq++;
                 out.innerText = 'Bản dịch sẽ hiển thị tại đây...';
                 return;
             }
+            const reqId = ++transWidgetReqSeq;
             out.innerHTML = `<span class="trans-pop-loading"><span class="admin-spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;margin:0;"></span> Đang dịch...</span>`;
             let res = await fetchGoogleTranslate(text, sl, tl);
+            if (reqId !== transWidgetReqSeq) return;
             out.innerText = res;
         }
 
@@ -19286,6 +19324,8 @@ function hexToRgba(hex, alpha) {
                 let ltOn = ltVal >= 0.55, rtOn = rtVal >= 0.55;
                 // Hold LT + RT together (>= 350ms) toggles Virtual Mouse with 1000ms cooldown; zero A/B/section conflict
                 if (ltOn && rtOn) {
+                    trigState.lt = true;
+                    trigState.rt = true;
                     trigState.ltComboUsed = true;
                     trigState.rtComboUsed = true;
                     if (!ltRtDownAt) { ltRtDownAt = ts; ltRtFired = false; }
