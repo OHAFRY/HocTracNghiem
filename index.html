@@ -894,7 +894,7 @@
         /* Media Ảnh trong đề */
         .q-img { display: block; max-width: 100%; max-height: 360px; margin: 12px 0; border-radius: 12px; border: 1px solid var(--panel-border); background: #fff; cursor: zoom-in; transition: transform 0.2s; }
         .q-img:hover { transform: scale(1.01); }
-        .img-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 99999; cursor: zoom-out; padding: 20px; }
+        .img-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 10000000; cursor: zoom-out; padding: 20px; }
         .img-lightbox img { max-width: 95vw; max-height: 95vh; background: #fff; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
         
         .section-heading { 
@@ -1811,7 +1811,10 @@
         }
         .container {
             position: relative;
-            z-index: 1;
+        }
+        body.mobile-passage-open #scroll-nav-stack,
+        body.mobile-passage-open .scroll-nav-stack {
+            display: none !important;
         }
 
         .bg-picker-bar {
@@ -3253,9 +3256,17 @@
             border-radius: 12px;
         }
         /* 10-foot Typography & MathJax Scale */
+        body.gp-fm-10ft #formula-screen {
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+            --panel-bg: rgba(17, 24, 39, 0.96);
+            --panel-border: rgba(148, 163, 184, 0.25);
+            color: #f1f5f9;
+        }
         body.gp-fm-10ft #formula-screen .fm-card {
             padding: 18px 22px; gap: 12px; border-radius: 20px;
             background: rgba(17, 24, 39, 0.94);
+            color: #f1f5f9;
         }
         body.gp-fm-10ft #formula-screen .fm-card-title {
             font-size: calc(17px * var(--gp-fm-scale, 1.35)); line-height: 1.35;
@@ -5358,7 +5369,7 @@
                 : (kind === 'warning'
                     ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
                     : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`);
-            t.innerHTML = `${icon} <span>${text}</span>`;
+            t.innerHTML = `${icon} <span>${escapeHtml(text)}</span>`;
             t.classList.add('show');
             clearTimeout(window.__toastTimer);
             window.__toastTimer = setTimeout(() => t.classList.remove('show'), 3800);
@@ -5379,7 +5390,22 @@
         }
 
         function escapeHtml(str) {
-            return String(str).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            return String(str).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+        }
+        function getScopedStorageKey(baseKey) {
+            try {
+                let raw = localStorage.getItem('azota_user_profile');
+                let u = raw ? JSON.parse(raw) : null;
+                let name = (u && u.username) ? String(u.username).trim().toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\u1e00-\u1eff]+/gi, '_') : '';
+                return name ? `${baseKey}__u_${name}` : baseKey;
+            } catch(e) { return baseKey; }
+        }
+        function readScopedStorage(baseKey) {
+            let scoped = getScopedStorageKey(baseKey);
+            let val = localStorage.getItem(scoped);
+            if (val !== null) return val;
+            if (scoped !== baseKey) return null;
+            return localStorage.getItem(baseKey);
         }
         function fmtNum(x) {
             return (Math.round(x * 100) / 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
@@ -5450,16 +5476,24 @@
             }
             nodes.forEach(n => {
                 let raw = n.nodeValue;
-                let replaced = raw
-                    .replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => `<span class="fm-offline-math">${latexToReadableHtml(tex)}</span>`)
-                    .replace(/\$([^$\n]+?)\$/g, (_, tex) => `<span class="fm-offline-math">${latexToReadableHtml(tex)}</span>`);
-                if(replaced !== raw) {
+                let out = '', lastIdx = 0;
+                const mathRe = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
+                let mt;
+                while((mt = mathRe.exec(raw)) !== null) {
+                    if(mt.index > lastIdx) out += escapeHtml(raw.slice(lastIdx, mt.index));
+                    let tex = mt[1] !== undefined ? mt[1] : mt[2];
+                    out += `<span class="fm-offline-math">${latexToReadableHtml(tex)}</span>`;
+                    lastIdx = mt.index + mt[0].length;
+                }
+                if(lastIdx > 0) {
+                    out += escapeHtml(raw.slice(lastIdx));
                     let span = document.createElement('span');
-                    span.innerHTML = replaced;
+                    span.innerHTML = out;
                     n.parentNode.replaceChild(span, n);
                 }
             });
         }
+        let pendingMathScopes = [];
         function typesetMath(scopeEl) {
             try {
                 let sample = '';
@@ -5472,20 +5506,20 @@
                         if(el && el.textContent) sample += '\n' + el.textContent;
                     });
                 }
-                if(!hasMathFormulaInText(sample, isFmScope)) return;
+                if(!hasMathFormulaInText(sample, isFmScope)) return Promise.resolve();
 
                 if(window.MathJax && typeof MathJax.typesetPromise === 'function') {
                     mathJaxScriptState = 'ready';
                     let banner = document.getElementById('fm-offline-math-banner');
                     if(banner) banner.style.display = 'none';
-                    MathJax.typesetPromise(scopeEl ? [scopeEl] : undefined).catch(() => {});
-                    return;
+                    return MathJax.typesetPromise(scopeEl ? [scopeEl] : undefined).catch(() => {});
                 }
                 if(mathJaxScriptState === 'failed' || (typeof navigator !== 'undefined' && navigator.onLine === false && mathJaxScriptState !== 'ready')) {
                     applyOfflineMathFallback(scopeEl);
-                    return;
+                    return Promise.resolve();
                 }
-                if(mathJaxScriptState === 'loading') return;
+                if(scopeEl && !pendingMathScopes.includes(scopeEl)) pendingMathScopes.push(scopeEl);
+                if(mathJaxScriptState === 'loading') return Promise.resolve();
                 mathJaxScriptState = 'loading';
                 let sc = document.createElement('script');
                 sc.id = 'MathJax-script';
@@ -5498,17 +5532,21 @@
                     if(window.MathJax && MathJax.startup && MathJax.startup.promise) {
                         MathJax.startup.promise.then(() => {
                             if(typeof MathJax.typesetPromise === 'function') {
-                                MathJax.typesetPromise().catch(() => {});
+                                let scopes = pendingMathScopes.length ? pendingMathScopes.splice(0, pendingMathScopes.length) : undefined;
+                                MathJax.typesetPromise(scopes).catch(() => {});
                             }
                         }).catch(() => {});
                     }
                 };
                 sc.onerror = function() {
                     mathJaxScriptState = 'failed';
-                    applyOfflineMathFallback(scopeEl);
+                    let scopes = pendingMathScopes.splice(0, pendingMathScopes.length);
+                    if(scopes.length) scopes.forEach(s => applyOfflineMathFallback(s));
+                    else applyOfflineMathFallback(scopeEl);
                 };
                 document.head.appendChild(sc);
-            } catch(e) {}
+                return Promise.resolve();
+            } catch(e) { return Promise.resolve(); }
         }
 
         function changeFontSize(delta) {
@@ -5533,10 +5571,16 @@
         function richText(str, customImages = null) {
             if(str === null || str === undefined) return '';
             let images = customImages || getCurrentImages();
-            return String(str).replace(/\[img:\s*([^\]]+?)\s*\]/gi, (m, name) => {
-                let src = /^(https?:\/\/|data:image\/)/i.test(name) ? name : images[name];
-                if(!src) return `<span style="color:#ef4444; font-size:12px; font-weight:700;">Thiếu ảnh "${escapeHtml(name)}"</span>`;
-                return `<img class="q-img" src="${String(src).replace(/"/g, '%22')}" alt="${escapeHtml(/^data:/i.test(name) ? 'hình' : name)}">`;
+            let safe = escapeHtml(String(str));
+            safe = safe.replace(/&lt;(\/?(?:b|i|u|sup|sub))&gt;/gi, '<$1>');
+            return safe.replace(/\[img:\s*([^\]]+?)\s*\]/gi, (m, nameRaw) => {
+                let name = String(nameRaw || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+                let isAllowedDirect = /^(https?:\/\/|data:image\/(?:png|jpeg|jpg|webp|gif);base64,)/i.test(name);
+                let src = isAllowedDirect ? name : images[name];
+                if(!src || !/^(https?:\/\/|data:image\/(?:png|jpeg|jpg|webp|gif);base64,)/i.test(String(src))) {
+                    return `<span style="color:#ef4444; font-size:12px; font-weight:700;">Thiếu ảnh "${escapeHtml(name)}"</span>`;
+                }
+                return `<img class="q-img" src="${escapeHtml(String(src))}" alt="${escapeHtml(/^data:/i.test(name) ? 'hình' : name)}">`;
             }).replace(/\n/g, '<br>');
         }
         function setupImageInputs() {
@@ -7100,7 +7144,7 @@ function hexToRgba(hex, alpha) {
             }
             let html = "";
             questions.forEach((q, qIndex) => {
-                if(isNewSection(questions, qIndex)) html += sectionHeadingHtml(q);
+                if(hasNewSectionOrPassage(questions, qIndex)) html += sectionHeadingHtml(q);
                 let badge = q.isTrueFalse ? '(Đúng/Sai)' : (q.isShortAnswer ? '(Trả lời ngắn)' : '');
                 html += `<div class="question-box">
                     <div class="question-title">Câu ${getQuestionDisplayNum(questions, qIndex)}. ${richText(q.title)} ${badge ? `<span style="color:var(--accent-color); font-size:12px;">${badge}</span>` : ''}</div>`;
@@ -8546,10 +8590,10 @@ function hexToRgba(hex, alpha) {
             else startFormulaBuilder();
         }
         function saveFmProgress() {
-            try { localStorage.setItem('azota_fm_progress_' + fmState.setId, JSON.stringify(fmState.progress)); } catch(e) {}
+            try { localStorage.setItem(getScopedStorageKey('azota_fm_progress_' + fmState.setId), JSON.stringify(fmState.progress)); } catch(e) {}
         }
         function saveFmSelected() {
-            try { localStorage.setItem('azota_fm_selected_' + fmState.setId, JSON.stringify(Array.from(fmState.selectedKeys || []))); } catch(e) {}
+            try { localStorage.setItem(getScopedStorageKey('azota_fm_selected_' + fmState.setId), JSON.stringify(Array.from(fmState.selectedKeys || []))); } catch(e) {}
         }
         function isFmItemSelected(idx) {
             let it = fmState.items[idx];
@@ -8705,14 +8749,14 @@ function hexToRgba(hex, alpha) {
         }
 
         function splitRhsTokens(rhs) {
-            let s = rhs.trim();
+            let s = rhs.trim().replace(/\\left|\\right/g, '');
             if(s.startsWith('\\frac{')) {
                 let g1 = readBraceGroup(s, 5);
                 let g2 = g1 ? readBraceGroup(s, g1.end) : null;
                 if(g1 && g2 && g2.end === s.length) {
                     let n = g1.content.trim(), d = g2.content.trim();
-                    let nComplex = /[+\-]|\\pm|\\sqrt/.test(n);
-                    let dComplex = /[+\-]|\\pm|\\sqrt/.test(d);
+                    let nComplex = /[+\-]|\\pm|\\sqrt|\\cdot|\\times/.test(n);
+                    let dComplex = /[+\-]|\\pm|\\sqrt|\\cdot|\\times/.test(d);
                     if(!nComplex && !dComplex) return [n, '\\div', d];
                     let nToks = nComplex ? ['(', ...splitRhsTokens(n), ')'] : [n];
                     let dToks = dComplex ? ['(', ...splitRhsTokens(d), ')'] : [d];
@@ -8750,8 +8794,20 @@ function hexToRgba(hex, alpha) {
                         let g1 = readBraceGroup(s, j);
                         if(g1) j = g1.end;
                     } else if(['\\cos', '\\sin', '\\tan', '\\cot', '\\log', '\\ln'].includes(cmd)) {
-                        let mArg = s.slice(j).match(/^\s*(\([^)]+\)|\\[a-zA-Z]+|[a-zA-Z])/);
-                        if(mArg) j += mArg[0].length;
+                        let rest = s.slice(j);
+                        let ws = rest.match(/^\s*/)[0].length;
+                        if(rest.slice(ws).startsWith('\\frac{')) {
+                            let g1 = readBraceGroup(s, j + ws + 5);
+                            let g2 = g1 ? readBraceGroup(s, g1.end) : null;
+                            if(g2) j = g2.end;
+                        } else {
+                            let mArg = rest.match(/^\s*(\([^)]+\)|\\[a-zA-Z]+|[a-zA-Z])/);
+                            if(mArg) j += mArg[0].length;
+                        }
+                    } else if(cmd === '\\lfloor' || cmd === '\\lceil') {
+                        let closeCmd = cmd === '\\lfloor' ? '\\rfloor' : '\\rceil';
+                        let eIdx = s.indexOf(closeCmd, j);
+                        if(eIdx > j) j = eIdx + closeCmd.length;
                     }
                     while(j < s.length && (s[j] === '^' || s[j] === '_')) {
                         j++;
@@ -8863,7 +8919,7 @@ function hexToRgba(hex, alpha) {
             fmState.onlySelected = false;
             fmState.selectedKeys = new Set();
             try {
-                let savedSel = JSON.parse(localStorage.getItem('azota_fm_selected_' + id) || '[]');
+                let savedSel = JSON.parse(readScopedStorage('azota_fm_selected_' + id) || '[]');
                 if(Array.isArray(savedSel)) savedSel.forEach(k => fmState.selectedKeys.add(k));
             } catch(e) {}
             fmState.searchQuery = '';
@@ -8893,7 +8949,7 @@ function hexToRgba(hex, alpha) {
             if(bl) bl.value = String(fmState.sessionLimit || 0);
             fmState.progress = {};
             try {
-                let saved = localStorage.getItem('azota_fm_progress_' + id);
+                let saved = readScopedStorage('azota_fm_progress_' + id);
                 let rawProg = saved ? (JSON.parse(saved) || {}) : {};
                 if(!saved) {
                     let oldM = JSON.parse(localStorage.getItem('azota_fm_mastered_' + id) || '{}');
@@ -9340,7 +9396,7 @@ function hexToRgba(hex, alpha) {
                         unitCell += `<div style="font-size:11px; color:#10b981; margin-top:2px;">Chuẩn: ${escapeHtml(r.unit)}</div>`;
                     }
                 }
-                return `<tr><td>${r.sym === '—' ? '—' : formatSymToTex(r.sym)}</td><td>${escapeHtml(r.name)}</td><td>${unitCell}</td></tr>`;
+                return `<tr><td>${r.sym === '—' ? '—' : escapeHtml(formatSymToTex(r.sym))}</td><td>${escapeHtml(r.name)}</td><td>${unitCell}</td></tr>`;
             }).join('');
             return `<div class="fm-sym-table-wrap" style="overflow-x:auto; width:100%;"><table class="fm-sym-table"><thead><tr><th>Ký hiệu</th><th>Ý nghĩa / Tên đại lượng</th><th>Đơn vị chuẩn</th></tr></thead><tbody>${bodyRows}</tbody></table></div>`;
         }
@@ -10361,6 +10417,14 @@ function hexToRgba(hex, alpha) {
                 if(depth > 6) return str;
                 let out = '', i = 0;
                 while(i < str.length) {
+                    if(str[i] === '⌊') {
+                        let eIdx = str.indexOf('⌋', i + 1);
+                        if(eIdx > i) { let inner = convertGroups(str.slice(i + 1, eIdx).trim(), depth + 1); out += '\\left\\lfloor ' + (inner || '\\square') + ' \\right\\rfloor'; i = eIdx + 1; continue; }
+                    }
+                    if(str[i] === '⌈') {
+                        let eIdx = str.indexOf('⌉', i + 1);
+                        if(eIdx > i) { let inner = convertGroups(str.slice(i + 1, eIdx).trim(), depth + 1); out += '\\left\\lceil ' + (inner || '\\square') + ' \\right\\rceil'; i = eIdx + 1; continue; }
+                    }
                     if(/^floor\(/i.test(str.slice(i))) {
                         let g = readParenGroup(str, i + 5);
                         if(g) { let inner = convertGroups(g.content.trim(), depth + 1); out += '\\left\\lfloor ' + (inner || '\\square') + ' \\right\\rfloor'; i = g.end; continue; }
@@ -10549,7 +10613,7 @@ function hexToRgba(hex, alpha) {
             }
             return `<div class="fm-unit-box${boxCls}">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <label for="fm-unit-inp" style="font-size:13px; font-weight:800; color:var(--text-color);">Bắt buộc — Đơn vị chuẩn của $${cur.lhs}$:</label>
+                    <label for="fm-unit-inp" style="font-size:13px; font-weight:800; color:var(--text-color);">Bắt buộc — Đơn vị chuẩn của $${escapeHtml(cur.lhs)}$:</label>
                     <input type="text" id="fm-unit-inp" class="fm-unit-inp" value="${escapeHtml(cur.userUnit || '')}" ${fmState.bldAnswered ? 'disabled' : ''} placeholder="VD: J, N, s, rad/s..." autocomplete="off" oninput="if(fmState.bldCur) fmState.bldCur.userUnit = this.value;" onkeydown="if(event.key==='Enter'){event.preventDefault(); if(fmState.bldAnswered){fmState.bldIdx++; setupFormulaBuilderQ();} else if(fmState.bldMode==='type') checkFmTypeAnswer(); else checkFmBuilder();}">
                 </div>
                 ${quickBtns}
@@ -10611,7 +10675,7 @@ function hexToRgba(hex, alpha) {
             let tblHtml = (!fmState.checkAllVarUnits && cur.symRows && cur.symRows.length) ? renderSymbolTableHtml(cur.symRows) : '';
             return `<div class="fm-meta" style="margin-top:10px;">
                 <div>${overall} (${eqLine}${unitLine})</div>
-                <div style="margin-top:4px;"><b>Công thức chuẩn:</b> ${cur.it.eq}</div>
+                <div style="margin-top:4px;"><b>Công thức chuẩn:</b> ${escapeHtml(cur.it.eq)}</div>
                 ${cur.it.gt ? renderFormulaNoteHtml(cur.it.gt) : ''}
                 ${tblHtml}
             </div>`;
@@ -10768,7 +10832,11 @@ function hexToRgba(hex, alpha) {
         function latexToNaturalEditable(tex) {
             let s = stripMathDelims(tex || '');
             if(!s) return '';
-            s = s.replace(/\\left|\\right/g, '');
+            s = s.replace(/\\left|\\right/g, '')
+                 .replace(/\\lfloor/g, '⌊').replace(/\\rfloor/g, '⌋')
+                 .replace(/\\lceil/g, '⌈').replace(/\\rceil/g, '⌉')
+                 .replace(/\\cdot\b/g, '·').replace(/\\times\b/g, '×').replace(/\\div\b/g, '÷')
+                 .replace(/\\pm\b/g, '±');
             let guard = 0;
             while(s.includes('\\frac{') && guard++ < 10) {
                 let idx = s.indexOf('\\frac{');
@@ -11063,13 +11131,13 @@ function hexToRgba(hex, alpha) {
         }
 
         function openSet(id) {
-            if (!requireAuth()) return;
+            if (!requireAuth()) return false;
             let s = appData.sets[id];
             if (!s || !canCurrentUserViewSet(s)) {
                 if (typeof showToast === 'function') showToast('Bạn không có quyền truy cập bộ đề này.');
-                return;
+                return false;
             }
-            if (s.type === 'formula') { openFormulaDemo(id, 'sheet'); return; }
+            if (s.type === 'formula') { openFormulaDemo(id, 'sheet'); return false; }
             currentActiveSetId = id;
             document.getElementById('current-set-title').innerHTML = `
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -11103,6 +11171,7 @@ function hexToRgba(hex, alpha) {
             loadScoringInputs(s);
             renderImagePanel();
             updateLivePreview();
+            return true;
         }
 
         function smoothShowScreen(showId) {
@@ -11494,6 +11563,9 @@ function hexToRgba(hex, alpha) {
         function isNewSection(list, i) {
             return !!(list[i] && list[i].sectionTitle && (i === 0 || list[i - 1].section !== list[i].section));
         }
+        function hasNewSectionOrPassage(list, i) {
+            return !!(list[i] && (list[i].sectionTitle || list[i].sectionPassage) && (i === 0 || list[i - 1].section !== list[i].section));
+        }
         function sectionPassageHtml(q, allowStickyPin = false, extraOpts = null) {
             if (!q || !q.sectionPassage) return '';
             let pinCls = allowStickyPin ? ' pinned-top' : '';
@@ -11539,7 +11611,7 @@ function hexToRgba(hex, alpha) {
             </div>`;
         }
         function sectionHeadingHtml(q, allowStickyPin = false, extraOpts = null) {
-            let h = `<div class="section-heading">${richText(formatSectionDisplayTitle(q.sectionTitle))}</div>`;
+            let h = q && q.sectionTitle ? `<div class="section-heading">${richText(formatSectionDisplayTitle(q.sectionTitle))}</div>` : '';
             h += sectionPassageHtml(q, allowStickyPin, extraOpts);
             return h;
         }
@@ -13161,6 +13233,7 @@ function hexToRgba(hex, alpha) {
                 if(typeof toggleMobileMarkerBar === 'function') toggleMobileMarkerBar(false);
             }
             sheet.classList.toggle('is-open', next);
+            document.body.classList.toggle('mobile-passage-open', next);
         }
         function jumpToNextUnanswered() {
             if(!activeQuizQuestions || !activeQuizQuestions.length) return;
@@ -13990,7 +14063,10 @@ function hexToRgba(hex, alpha) {
             let total = activeQuizQuestions.length;
             let answered = document.querySelectorAll('#question-nav-grid .nav-btn.answered').length;
             let missing = Math.max(0, total - answered);
-            if(missing > 0 && !confirm(`Bạn còn ${missing}/${total} câu chưa trả lời. Xác nhận nộp bài thi?`)) return;
+            if(missing > 0) {
+                askAppConfirm(`Bạn còn ${missing}/${total} câu chưa trả lời. Xác nhận nộp bài thi?`, () => submitQuiz());
+                return;
+            }
             submitQuiz();
         }
 
@@ -14221,7 +14297,7 @@ function hexToRgba(hex, alpha) {
             if(!quizActive) return;
             try {
                 let hdr = document.getElementById('quiz-header-title');
-                localStorage.setItem(SESSION_KEY, JSON.stringify({
+                localStorage.setItem(getScopedStorageKey(SESSION_KEY), JSON.stringify({
                     setId: currentActiveSetId,
                     isMixed: (lastQuizOrigin === 'mixed'),
                     quizOrigin: lastQuizOrigin,
@@ -14239,12 +14315,12 @@ function hexToRgba(hex, alpha) {
         }
         function clearSession() {
             quizActive = false;
-            localStorage.removeItem(SESSION_KEY);
+            localStorage.removeItem(getScopedStorageKey(SESSION_KEY));
             try { sessionStorage.removeItem('azota_quiz_was_active'); } catch(e) {}
         }
         function getSavedSession() {
             try {
-                let sess = JSON.parse(localStorage.getItem(SESSION_KEY));
+                let sess = JSON.parse(readScopedStorage(SESSION_KEY));
                 let originOk = sess && (sess.isMixed || sess.quizOrigin === 'weak' || (sess.setId && appData.sets[sess.setId]));
                 if(sess && Array.isArray(sess.questions) && sess.questions.length && originOk) return sess;
             } catch(e) {}
@@ -14281,6 +14357,7 @@ function hexToRgba(hex, alpha) {
             box.style.display = 'block';
         }
         function resumeQuiz() {
+            if (typeof requireAuth === 'function' && !requireAuth()) return;
             let sess = getSavedSession();
             if(!sess) { renderResumeBanner(); return; }
             let origin = sess.quizOrigin || (sess.isMixed ? 'mixed' : 'single');
@@ -14292,7 +14369,7 @@ function hexToRgba(hex, alpha) {
                 let hdr = document.getElementById('quiz-header-title');
                 if(hdr) hdr.innerText = sess.mixedTitle || 'Bài ôn tập';
             } else {
-                openSet(sess.setId);
+                if (!openSet(sess.setId)) return;
                 lastQuizOrigin = origin;
                 lastWeakConfig = sess.weakConfig || null;
                 let hdr = document.getElementById('quiz-header-title');
@@ -14307,7 +14384,13 @@ function hexToRgba(hex, alpha) {
             renderQuizUI();
             restoreAnswers(sess.answers, sess.bookmarks);
             restoreInstantCheckedStates();
-            restoreAnnotationsInQuizDOM(sess.annotations);
+            let qCont = document.getElementById('quiz-container');
+            let mjPromise = (typeof typesetMath === 'function') ? typesetMath(qCont) : null;
+            if(mjPromise && typeof mjPromise.then === 'function') {
+                mjPromise.then(() => { restoreAnnotationsInQuizDOM(sess.annotations); }).catch(() => { restoreAnnotationsInQuizDOM(sess.annotations); });
+            } else {
+                restoreAnnotationsInQuizDOM(sess.annotations);
+            }
             updateNavGridProgress();
             if(sess.endTime) startTimer(0, sess.endTime); else startTimer(0);
             saveSession();
@@ -14454,7 +14537,7 @@ function hexToRgba(hex, alpha) {
                     timerInterval = null;
                     if(!quizActive) return;
                     if(typeof closeSmartSubmitModal === 'function') closeSmartSubmitModal();
-                    alert("Đã hết thời gian làm bài. Bài thi sẽ được tự động nộp.");
+                    if(typeof showToast === 'function') showToast("Đã hết thời gian làm bài. Bài thi sẽ được tự động nộp.", "warning");
                     submitQuiz();
                 }
             };
@@ -14583,7 +14666,7 @@ function hexToRgba(hex, alpha) {
                 let qTitle = `Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. ${srcBadge}${markedTitleHtml}`;
                 let isFull = false;
                 let earnedBefore = earned, maxBefore = maxTotal;
-                if(isNewSection(activeQuizQuestions, qIndex)) {
+                if(hasNewSectionOrPassage(activeQuizQuestions, qIndex)) {
                     let sKey = q.section !== undefined ? q.section : 0;
                     reviewHTML += sectionHeadingHtml(q, false, {
                         reviewId: `rev_sec_${sKey}`,
@@ -14949,7 +15032,7 @@ function hexToRgba(hex, alpha) {
             `;
 
             questions.forEach((q, idx) => {
-                if (isNewSection(questions, idx)) {
+                if (hasNewSectionOrPassage(questions, idx)) {
                     bodyContent += `
                         <div style="font-size:13pt; font-weight:bold; color:#1e40af; background-color:#eff6ff; border-left:4pt solid #2563eb; padding:6pt 10pt; margin:16pt 0 10pt; text-transform:uppercase;">
                             ${escapeHtml(q.sectionTitle)}
@@ -15731,12 +15814,14 @@ function hexToRgba(hex, alpha) {
                 let user = getCurrentUser();
 
                 let ipBanned = false;
+                let verifiedByServer = false;
                 if (ip && ip !== 'Unknown') {
                     let controller = new AbortController();
                     let timer = setTimeout(() => controller.abort(), 3500);
                     let res = await fetch(`${APPS_SCRIPT_URL}?action=checkIp&ip=${encodeURIComponent(ip)}`, { signal: controller.signal });
                     clearTimeout(timer);
                     let d = await res.json();
+                    verifiedByServer = true;
                     if (d && d.scoreResetVersion && d.scoreResetVersion !== BEST_SCORE_RESET_EPOCH && typeof applyLocalScoreResetKeepAttempts === 'function') {
                         if (applyLocalScoreResetKeepAttempts(String(d.scoreResetVersion), SERVER_SCORE_RESET_KEY)) {
                             renderSetsManager();
@@ -15752,6 +15837,7 @@ function hexToRgba(hex, alpha) {
                     let res = await fetch(`${APPS_SCRIPT_URL}?action=login&username=${encodeURIComponent(user.username)}&password=${encodeURIComponent(user.password)}&ip=${encodeURIComponent(ip)}&deviceId=${encodeURIComponent(devUid)}&device=${encodeURIComponent(navigator.userAgent)}`, { signal: controller.signal });
                     clearTimeout(timer);
                     let d = await res.json();
+                    verifiedByServer = true;
                     if (d && d.scoreResetVersion && d.scoreResetVersion !== BEST_SCORE_RESET_EPOCH && typeof applyLocalScoreResetKeepAttempts === 'function') {
                         if (applyLocalScoreResetKeepAttempts(String(d.scoreResetVersion), SERVER_SCORE_RESET_KEY)) {
                             renderSetsManager();
@@ -15766,6 +15852,7 @@ function hexToRgba(hex, alpha) {
                     triggerIpBanScreen();
                     return false;
                 } else {
+                    if (!verifiedByServer) return false;
                     let wasBanned = localStorage.getItem('azota_device_lock') === 'banned_11a1' || !!document.getElementById('ip-ban-screen');
                     if (wasBanned) {
                         removeIpBanScreen();
@@ -16047,7 +16134,7 @@ function hexToRgba(hex, alpha) {
             let user = getCurrentUser();
             if (!user) {
                 openAuthModal(false, 'login');
-                alert("Vui lòng đăng nhập tài khoản thành viên 11A1 để truy cập bài học.");
+                if (typeof showToast === 'function') showToast("Vui lòng đăng nhập tài khoản thành viên 11A1 để truy cập bài học.", "error");
                 return false;
             }
             return true;
@@ -16076,7 +16163,7 @@ function hexToRgba(hex, alpha) {
         function closeAuthModal() {
             let user = getCurrentUser();
             if (!user) {
-                alert("Vui lòng đăng nhập tài khoản thành viên 11A1 để tiếp tục.");
+                if (typeof showToast === 'function') showToast("Vui lòng đăng nhập tài khoản thành viên 11A1 để tiếp tục.", "error");
                 return;
             }
             document.getElementById('auth-modal').style.display = 'none';
@@ -16360,7 +16447,7 @@ function hexToRgba(hex, alpha) {
                         </div>
                         <div class="lb-time-text">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                            <span>${timeStr}</span>
+                            <span>${escapeHtml(timeStr)}</span>
                         </div>
                         <div class="lb-score-pill">
                             ${fmtNum(Number(item.score) || 0)} đ</div>
@@ -16515,7 +16602,7 @@ function hexToRgba(hex, alpha) {
                     renderAdminUsersList(cachedAdminUsers);
                     updateAdminKpis(cachedAdminUsers);
                 } else {
-                    container.innerHTML = `<div style="text-align:center; padding:30px; color:#ef4444;">${data.message || 'Lỗi lấy dữ liệu từ Google Sheet!'}</div>`;
+                    container.innerHTML = `<div style="text-align:center; padding:30px; color:#ef4444;">${escapeHtml(data.message || 'Lỗi lấy dữ liệu từ Google Sheet!')}</div>`;
                 }
             } catch(err) {
                 container.innerHTML = `<div style="text-align:center; padding:30px; color:#ef4444;">Không thể kết nối Google Apps Script! Kiểm tra mạng.</div>`;
@@ -17516,12 +17603,12 @@ function hexToRgba(hex, alpha) {
                     pane = `<div class="gp-fm-unit-grid">${units.map(u => `<button type="button" class="gp-fm-unit-btn" onclick="window.XboxGamepad.pickFormulaUnit('${u.replace(/'/g, "\\'")}', true)">${escapeHtml(u)}</button>`).join('')}</div>`;
                 } else if (fmUnitTab === 'custom') {
                     let cKeys = ['cm', 'mm', 'km', 'g', 'ms', 'cm/s', 'cm/s²', 'rad', '°', 'μm', 'kW', 'mJ', 'c', 'm', 's', 'k', 'g', 'r', 'a', 'd', '/', '²', '³'];
-                    pane = `<div style="padding:8px 12px; border-radius:10px; background:rgba(15,23,42,0.7); border:1px solid var(--panel-border); font-size:18px; font-weight:800; margin-bottom:8px;">${escapeHtml(curVal) || '<span style="opacity:0.45;">Chọn ký tự đơn vị...</span>'}</div>
+                    pane = `<div style="padding:8px 12px; border-radius:10px; background:rgba(15,23,42,0.7); color:#f8fafc; border:1px solid var(--panel-border); font-size:18px; font-weight:800; margin-bottom:8px;">${escapeHtml(curVal) || '<span style="opacity:0.45;">Chọn ký tự đơn vị...</span>'}</div>
                         <div class="gp-fm-unit-grid">${cKeys.map(k => `<button type="button" class="gp-fm-unit-btn" onclick="window.XboxGamepad.appendFormulaUnitChar('${k.replace(/'/g, "\\'")}')">${escapeHtml(k)}</button>`).join('')}</div>`;
                 } else {
                     let chars = 'abcdefghijklmnopqrstuvwxyz'.split('').map(c => fmUnitAbcShift ? c.toUpperCase() : c);
                     let extras = ['/', '²', '³', 'Ω', 'μ', '°', '%'];
-                    pane = `<div style="padding:8px 12px; border-radius:10px; background:rgba(15,23,42,0.7); border:1px solid var(--panel-border); font-size:18px; font-weight:800; margin-bottom:8px;">${escapeHtml(curVal) || '<span style="opacity:0.45;">Nhập đơn vị bất kỳ...</span>'}</div>
+                    pane = `<div style="padding:8px 12px; border-radius:10px; background:rgba(15,23,42,0.7); color:#f8fafc; border:1px solid var(--panel-border); font-size:18px; font-weight:800; margin-bottom:8px;">${escapeHtml(curVal) || '<span style="opacity:0.45;">Nhập đơn vị bất kỳ...</span>'}</div>
                         <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
                             <button type="button" class="gp-fm-unit-btn" style="min-width:74px;" onclick="window.XboxGamepad.toggleFormulaUnitShift()">⇧ ${fmUnitAbcShift ? 'HOA' : 'thường'}</button>
                             ${[...chars, ...extras].map(k => `<button type="button" class="gp-fm-unit-btn" style="min-width:46px; min-height:44px; padding:6px;" onclick="window.XboxGamepad.appendFormulaUnitChar('${k.replace(/'/g, "\\'")}')">${escapeHtml(k)}</button>`).join('')}
@@ -18058,6 +18145,8 @@ function hexToRgba(hex, alpha) {
             }
 
             function getActiveLayer() {
+                let lb = document.querySelector('.img-lightbox');
+                if (lb && lb.style.display !== 'none') return { type: 'lightbox', root: lb };
                 let cm = document.getElementById('gp-confirm-modal');
                 if (cm && cm.style.display && cm.style.display !== 'none') return { type: 'confirm', root: cm };
                 let up = document.getElementById('gp-fm-unit-picker');
@@ -18074,6 +18163,12 @@ function hexToRgba(hex, alpha) {
                     let m = document.getElementById(MODAL_IDS[i]);
                     if (m && m.style.display && m.style.display !== 'none') return { type: 'modal', id: MODAL_IDS[i], root: m };
                 }
+                let hlPop = document.getElementById('hl-note-popover');
+                if (hlPop && hlPop.style.display && hlPop.style.display !== 'none') return { type: 'hl-popover', root: hlPop };
+                let trPop = document.getElementById('translate-quick-popover');
+                if (trPop && trPop.style.display && trPop.style.display !== 'none') return { type: 'trans-popover', root: trPop };
+                let trW = document.getElementById('trans-floating-widget');
+                if (trW && trW.style.display && trW.style.display !== 'none' && trW.classList.contains('is-open')) return { type: 'trans-widget', root: trW };
                 let lt = document.getElementById('layout-tune-popover');
                 if (lt && lt.classList.contains('is-open')) return { type: 'popover', id: 'layout-tune-popover', root: lt };
                 let ps = document.getElementById('mobile-passage-sheet');
@@ -18791,12 +18886,16 @@ function hexToRgba(hex, alpha) {
 
             function handlePressB() {
                 let layer = getActiveLayer();
+                if (layer.type === 'lightbox') { layer.root.remove(); return; }
                 if (layer.type === 'confirm') { closeConfirm(false); return; }
                 if (layer.type === 'fm-unit-picker') { closeFormulaUnitPicker(); return; }
                 if (layer.type === 'fm-filter-drawer') { closeFormulaFilterDrawer(); return; }
                 if (layer.type === 'fm-quick-menu') { closeFormulaQuickMenu(); return; }
                 if (layer.type === 'help') { closeHelp(); return; }
                 if (layer.type === 'keypad') { closeSaKeypad(false); return; }
+                if (layer.type === 'hl-popover') { if (typeof closeHlNotePopover === 'function') closeHlNotePopover(); else layer.root.style.display = 'none'; return; }
+                if (layer.type === 'trans-popover') { layer.root.style.display = 'none'; return; }
+                if (layer.type === 'trans-widget') { layer.root.classList.remove('is-open'); layer.root.style.display = 'none'; return; }
                 if (layer.type === 'nav-grid') { exitNavGridMode(); return; }
                 if (layer.type === 'modal') {
                     if (layer.id === 'fm-editor-modal' && typeof closeFormulaEditor === 'function') closeFormulaEditor();
