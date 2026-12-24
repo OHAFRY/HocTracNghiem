@@ -17245,7 +17245,7 @@ function hexToRgba(hex, alpha) {
             let focusedEl = null;
             let rsScrollPassage = true;
             let saTargetInput = null;
-            let saLayout = 'num', saShift = false;
+            let saLayout = 'num', saShift = false, saViMode = true;
             let confirmCb = null;
             let lastMouseX = 0, lastMouseY = 0;
             let jumpToastTimer = null;
@@ -17937,7 +17937,7 @@ function hexToRgba(hex, alpha) {
                 else if (layer.type === 'keypad') {
                     let qs = document.getElementById('quiz-screen');
                     let inQuiz = !!(qs && qs.style.display !== 'none');
-                    txt = `Bàn phím ${saLayout === 'abc' ? 'ABC' : '123'}: D-Pad/${gl.a} nhập · ${gl.lb}/${gl.rb} đổi 123/ABC${inQuiz ? ` · ${gl.lt}/${gl.rt} đổi phần` : ''} · ${gl.x} xóa · ${gl.y} cách · ${gl.menu} xong · ${gl.b} đóng`;
+                    txt = `Bàn phím ${saLayout === 'abc' ? (saViMode ? 'ABC (VI)' : 'ABC (EN)') : '123'}: D-Pad/${gl.a} nhập · ${gl.lb}/${gl.rb} đổi 123/ABC${inQuiz ? ` · ${gl.lt}/${gl.rt} đổi phần` : ''} · ${gl.x} xóa · ${gl.y} cách · ${gl.menu} xong · ${gl.b} đóng`;
                 }
                 else if (layer.type === 'confirm' || layer.type === 'modal' || layer.type === 'help') txt = `Hộp thoại: D-Pad di chuyển · ${gl.a} đồng ý · ${gl.b} đóng`;
                 else if (layer.type === 'flashcard') txt = `Flashcard: ${gl.a} Lật thẻ · ${gl.lb}/${gl.rb} Đổi thẻ · ${gl.x} Đã thuộc · ${gl.y} Trộn · ${gl.b} Trang chủ`;
@@ -18243,6 +18243,25 @@ function hexToRgba(hex, alpha) {
                 if (shBtn) shBtn.classList.toggle('is-shift-on', saShift);
             }
 
+            function setSaViMode(on) {
+                saViMode = !!on;
+                let tVi = document.getElementById('gp-sa-tab-vi');
+                let kVi = document.getElementById('gp-sa-key-vi');
+                if (tVi) {
+                    tVi.textContent = saViMode ? 'VI' : 'EN';
+                    tVi.classList.toggle('is-active', saViMode);
+                }
+                if (kVi) {
+                    kVi.textContent = saViMode ? 'VI' : 'EN';
+                    kVi.classList.toggle('is-shift-on', saViMode);
+                }
+                updateContextBar();
+            }
+
+            function toggleSaVi() {
+                setSaViMode(!saViMode);
+            }
+
             function setSaLayout(mode) {
                 saLayout = mode === 'abc' ? 'abc' : 'num';
                 let kp = document.getElementById('gp-sa-keypad');
@@ -18352,17 +18371,211 @@ function hexToRgba(hex, alpha) {
                 updateContextBar();
             }
 
+            function applyTelexChar(text, ch) {
+                const VOWEL_FAMILIES = {
+                    a: ['aáàảãạ', 'ăắằẳẵặ', 'âấầẩẫậ'],
+                    e: ['eéèẻẽẹ', 'êếềểễệ'],
+                    i: ['iíìỉĩị'],
+                    o: ['oóòỏõọ', 'ôốồổỗộ', 'ơớờởỡợ'],
+                    u: ['uúùủũụ', 'ưứừửữự'],
+                    y: ['yýỳỷỹỵ']
+                };
+                const TONE_MAP = { s: 1, f: 2, r: 3, x: 4, j: 5, z: 0 };
+                const CHAR_INFO = {};
+                Object.keys(VOWEL_FAMILIES).forEach(base => {
+                    VOWEL_FAMILIES[base].forEach((row, shapeIdx) => {
+                        for (let t = 0; t < row.length; t++) {
+                            const c = row[t];
+                            CHAR_INFO[c] = { base, shapeIdx, tone: t };
+                        }
+                    });
+                });
+                const isUpper = (c) => c === c.toUpperCase() && c !== c.toLowerCase();
+                const matchCase = (orig, rep) => isUpper(orig) ? rep.toUpperCase() : rep;
+                const getInfo = (c) => CHAR_INFO[c.toLowerCase()] || null;
+                const makeChar = (base, shapeIdx, tone, orig) => {
+                    const row = VOWEL_FAMILIES[base][shapeIdx];
+                    return matchCase(orig, row[tone]);
+                };
+
+                const m = String(text || '').match(/([a-zA-Zà-ỹÀ-ỸđĐ]+)$/);
+                if (!m) return String(text || '') + ch;
+                const prefix = text.slice(0, m.index);
+                const word = m[1];
+                const chars = Array.from(word);
+                const low = ch.toLowerCase();
+
+                // Case 1: d -> đ (with undo)
+                if (low === 'd') {
+                    for (let i = chars.length - 1; i >= 0; i--) {
+                        const cl = chars[i].toLowerCase();
+                        if (cl === 'd' || cl === 'đ') {
+                            if (cl === 'd') {
+                                chars[i] = matchCase(chars[i], 'đ');
+                                return prefix + chars.join('');
+                            } else {
+                                chars[i] = matchCase(chars[i], 'd');
+                                return prefix + chars.join('') + ch;
+                            }
+                        }
+                    }
+                    return text + ch;
+                }
+
+                // Case 2: aa -> â, ee -> ê, oo -> ô (with undo & tone preservation)
+                if (low === 'a' || low === 'e' || low === 'o') {
+                    const circShape = low === 'a' ? 2 : 1;
+                    for (let i = chars.length - 1; i >= 0; i--) {
+                        const info = getInfo(chars[i]);
+                        if (info && info.base === low) {
+                            if (info.shapeIdx === circShape) {
+                                chars[i] = makeChar(low, 0, info.tone, chars[i]);
+                                return prefix + chars.join('') + ch;
+                            } else {
+                                chars[i] = makeChar(low, circShape, info.tone, chars[i]);
+                                return prefix + chars.join('');
+                            }
+                        }
+                    }
+                    return text + ch;
+                }
+
+                // Case 3: w -> ă / ơ / ư / ươ (with undo & tone preservation)
+                if (low === 'w') {
+                    for (let i = chars.length - 2; i >= 0; i--) {
+                        const i1 = getInfo(chars[i]);
+                        const i2 = getInfo(chars[i + 1]);
+                        if (i1 && i1.base === 'u' && i2 && i2.base === 'o') {
+                            if (i1.shapeIdx === 1 && i2.shapeIdx === 2) {
+                                chars[i] = makeChar('u', 0, i1.tone, chars[i]);
+                                chars[i + 1] = makeChar('o', 0, i2.tone, chars[i + 1]);
+                                return prefix + chars.join('') + ch;
+                            } else {
+                                chars[i] = makeChar('u', 1, i1.tone, chars[i]);
+                                chars[i + 1] = makeChar('o', 2, i2.tone, chars[i + 1]);
+                                return prefix + chars.join('');
+                            }
+                        }
+                    }
+                    for (let i = chars.length - 1; i >= 0; i--) {
+                        const info = getInfo(chars[i]);
+                        if (!info) continue;
+                        if (info.base === 'a') {
+                            const targetShape = info.shapeIdx === 1 ? 0 : 1;
+                            chars[i] = makeChar('a', targetShape, info.tone, chars[i]);
+                            return prefix + chars.join('') + (targetShape === 0 ? ch : '');
+                        }
+                        if (info.base === 'o') {
+                            const targetShape = info.shapeIdx === 2 ? 0 : 2;
+                            chars[i] = makeChar('o', targetShape, info.tone, chars[i]);
+                            return prefix + chars.join('') + (targetShape === 0 ? ch : '');
+                        }
+                        if (info.base === 'u') {
+                            const targetShape = info.shapeIdx === 1 ? 0 : 1;
+                            chars[i] = makeChar('u', targetShape, info.tone, chars[i]);
+                            return prefix + chars.join('') + (targetShape === 0 ? ch : '');
+                        }
+                    }
+                    return text + ch;
+                }
+
+                // Case 4: Tone marks (s, f, r, x, j, z)
+                if (Object.prototype.hasOwnProperty.call(TONE_MAP, low)) {
+                    const targetTone = TONE_MAP[low];
+                    let vIdxs = [];
+                    for (let i = 0; i < chars.length; i++) {
+                        if (getInfo(chars[i])) vIdxs.push(i);
+                    }
+                    if (!vIdxs.length) return text + ch;
+
+                    // Skip leading u in qu+vowel and i in gi+vowel
+                    if (vIdxs.length >= 2) {
+                        const firstV = vIdxs[0];
+                        const firstC = chars[firstV].toLowerCase();
+                        const prevC = firstV > 0 ? chars[firstV - 1].toLowerCase() : '';
+                        if ((prevC === 'q' && getInfo(firstC) && getInfo(firstC).base === 'u') ||
+                            (prevC === 'g' && getInfo(firstC) && getInfo(firstC).base === 'i')) {
+                            vIdxs = vIdxs.slice(1);
+                        }
+                    }
+
+                    if (targetTone === 0) {
+                        let changed = false;
+                        for (let i = 0; i < chars.length; i++) {
+                            const info = getInfo(chars[i]);
+                            if (info && info.tone > 0) {
+                                chars[i] = makeChar(info.base, info.shapeIdx, 0, chars[i]);
+                                changed = true;
+                            }
+                        }
+                        return changed ? prefix + chars.join('') : text + ch;
+                    }
+
+                    // If any vowel already has targetTone, undo it and append ch
+                    const existingIdx = vIdxs.find(i => {
+                        const info = getInfo(chars[i]);
+                        return info && info.tone === targetTone;
+                    });
+                    if (existingIdx !== undefined) {
+                        const info = getInfo(chars[existingIdx]);
+                        chars[existingIdx] = makeChar(info.base, info.shapeIdx, 0, chars[existingIdx]);
+                        return prefix + chars.join('') + ch;
+                    }
+
+                    // Pick target vowel index for tone placement
+                    let pickIdx = vIdxs[0];
+                    const shaped = vIdxs.filter(i => {
+                        const info = getInfo(chars[i]);
+                        return info && info.shapeIdx > 0;
+                    });
+                    if (shaped.length) {
+                        pickIdx = shaped[shaped.length - 1];
+                    } else if (vIdxs.length === 1) {
+                        pickIdx = vIdxs[0];
+                    } else if (vIdxs.length === 2) {
+                        const lastV = vIdxs[1];
+                        const hasTrailingConsonant = lastV < chars.length - 1;
+                        const pair = getInfo(chars[vIdxs[0]]).base + getInfo(chars[vIdxs[1]]).base;
+                        if (hasTrailingConsonant || pair === 'oa' || pair === 'oe' || pair === 'uy') {
+                            pickIdx = vIdxs[1];
+                        } else {
+                            pickIdx = vIdxs[0];
+                        }
+                    } else {
+                        pickIdx = vIdxs[1];
+                    }
+
+                    // Clear existing tone on all vowels in cluster, then apply new tone
+                    for (let i = 0; i < vIdxs.length; i++) {
+                        const info = getInfo(chars[vIdxs[i]]);
+                        if (info && info.tone > 0) {
+                            chars[vIdxs[i]] = makeChar(info.base, info.shapeIdx, 0, chars[vIdxs[i]]);
+                        }
+                    }
+                    const pInfo = getInfo(chars[pickIdx]);
+                    chars[pickIdx] = makeChar(pInfo.base, pInfo.shapeIdx, targetTone, chars[pickIdx]);
+                    return prefix + chars.join('');
+                }
+
+                return text + ch;
+            }
+
             function applySaKey(k) {
                 if (k === 'MODE_ABC') { setSaLayout('abc'); vibrate(15, 0.2, 0.05); return; }
                 if (k === 'MODE_NUM') { setSaLayout('num'); vibrate(15, 0.2, 0.05); return; }
                 if (k === 'SHIFT') { setSaShift(!saShift); vibrate(15, 0.2, 0.05); return; }
+                if (k === 'TOGGLE_VI') { toggleSaVi(); vibrate(15, 0.2, 0.05); return; }
                 if (!saTargetInput || saTargetInput.disabled) return;
                 if (k === 'BACK') saTargetInput.value = saTargetInput.value.slice(0, -1);
                 else if (k === 'CLEAR') saTargetInput.value = '';
                 else if (k === 'DONE') { closeSaKeypad(true); return; }
                 else {
                     let ch = (saLayout === 'abc' && saShift && /^[a-z]$/.test(k)) ? k.toUpperCase() : k;
-                    saTargetInput.value += ch;
+                    if (saLayout === 'abc' && saViMode && /^[a-zA-Z]$/.test(ch)) {
+                        saTargetInput.value = applyTelexChar(saTargetInput.value, ch);
+                    } else {
+                        saTargetInput.value += ch;
+                    }
                 }
                 saTargetInput.dispatchEvent(new Event('input', { bubbles: true }));
                 let prev = document.getElementById('gp-sa-preview-text');
@@ -19271,7 +19484,7 @@ function hexToRgba(hex, alpha) {
                 getPreferredPadIndex: () => preferredPadIndex,
                 getFocusedEl: () => focusedEl,
                 setFocus,
-                toggleHelp, closeHelp, openConfirm, closeConfirm, openSaKeypad, closeSaKeypad, setSaLayout, focusQuestion: focusQuizQuestionFirst, tickOnce,
+                toggleHelp, closeHelp, openConfirm, closeConfirm, openSaKeypad, closeSaKeypad, setSaLayout, toggleSaVi, focusQuestion: focusQuizQuestionFirst, tickOnce,
                 vibrateWarning,
                 isXboxGamepad,
                 onFormulaScreenOpen: () => syncFormula10ftMode({ silent: true }),
@@ -19468,6 +19681,7 @@ function hexToRgba(hex, alpha) {
             <div class="gp-sa-tabs">
                 <button type="button" id="gp-sa-tab-num" class="gp-sa-tab is-active" onclick="window.XboxGamepad && window.XboxGamepad.setSaLayout('num')">123</button>
                 <button type="button" id="gp-sa-tab-abc" class="gp-sa-tab" onclick="window.XboxGamepad && window.XboxGamepad.setSaLayout('abc')">ABC</button>
+                <button type="button" id="gp-sa-tab-vi" class="gp-sa-tab is-active" title="Gõ tiếng Việt Telex" onclick="window.XboxGamepad && window.XboxGamepad.toggleSaVi()">VI</button>
             </div>
             <span id="gp-sa-keypad-title"><span class="gp-btn-glyph gp-g-s">LB/RB</span> đổi · <span class="gp-btn-glyph gp-g-x">X</span> xóa · <span class="gp-btn-glyph gp-g-y">Y</span> cách · <span class="gp-btn-glyph gp-g-s">☰</span> xong</span>
             <button type="button" id="gp-sa-keypad-close" class="pop-pen-mini-btn" onclick="window.XboxGamepad && window.XboxGamepad.closeSaKeypad(false)">Đóng (B)</button>
@@ -19539,7 +19753,8 @@ function hexToRgba(hex, alpha) {
                 <button type="button" class="gp-sa-key" data-gp-key="-">-</button>
                 <button type="button" class="gp-sa-key" data-gp-key=",">,</button>
                 <button type="button" class="gp-sa-key is-fn span-2" data-gp-key="MODE_NUM">123</button>
-                <button type="button" class="gp-sa-key is-fn span-4" data-gp-key=" ">␣ Cách</button>
+                <button type="button" id="gp-sa-key-vi" class="gp-sa-key is-fn is-shift-on" data-gp-key="TOGGLE_VI">VI</button>
+                <button type="button" class="gp-sa-key is-fn span-3" data-gp-key=" ">␣ Cách</button>
                 <button type="button" class="gp-sa-key" data-gp-key=".">.</button>
                 <button type="button" class="gp-sa-key is-warn" data-gp-key="CLEAR">C</button>
                 <button type="button" class="gp-sa-key is-ok span-2" data-gp-key="DONE">✓ Xong</button>
