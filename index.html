@@ -13213,6 +13213,10 @@ function hexToRgba(hex, alpha) {
         function focusAndScrollQuizQuestion(idx) {
             clearFocusAdvanceTimer();
             hideSelectionPopovers();
+            let gpKp = document.getElementById('gp-sa-keypad');
+            if(gpKp && gpKp.style.display !== 'none' && window.XboxGamepad && typeof window.XboxGamepad.closeSaKeypad === 'function') {
+                window.XboxGamepad.closeSaKeypad(false, { skipFocusTarget: true });
+            }
             if(!activeQuizQuestions || !activeQuizQuestions.length) return;
             idx = Math.max(0, Math.min(activeQuizQuestions.length - 1, idx));
             let q = activeQuizQuestions[idx];
@@ -13562,6 +13566,10 @@ function hexToRgba(hex, alpha) {
 
         function switchQuizSectionTab(secTarget, shouldScroll = true) {
             hideSelectionPopovers();
+            let gpKp = document.getElementById('gp-sa-keypad');
+            if(gpKp && gpKp.style.display !== 'none' && window.XboxGamepad && typeof window.XboxGamepad.closeSaKeypad === 'function') {
+                window.XboxGamepad.closeSaKeypad(false, { skipFocusTarget: true });
+            }
             activeQuizSectionTab = (secTarget === 'all') ? 'all' : String(secTarget);
             let groups = document.querySelectorAll('#quiz-container .quiz-section-group');
             let firstVisibleQIdx = null;
@@ -17926,7 +17934,11 @@ function hexToRgba(hex, alpha) {
                     }
                 }
                 else if (layer.type === 'nav-grid') txt = `Lưới câu: D-Pad chọn · ${gl.lb}/${gl.rb} lọc · ${gl.a} nhảy tới câu · ${gl.b} đóng`;
-                else if (layer.type === 'keypad') txt = `Bàn phím ${saLayout === 'abc' ? 'ABC' : '123'}: D-Pad/${gl.a} nhập · ${gl.lb}/${gl.rb} đổi 123/ABC · ${gl.x} xóa · ${gl.y} cách · ${gl.menu} xong · ${gl.b} đóng`;
+                else if (layer.type === 'keypad') {
+                    let qs = document.getElementById('quiz-screen');
+                    let inQuiz = !!(qs && qs.style.display !== 'none');
+                    txt = `Bàn phím ${saLayout === 'abc' ? 'ABC' : '123'}: D-Pad/${gl.a} nhập · ${gl.lb}/${gl.rb} đổi 123/ABC${inQuiz ? ` · ${gl.lt}/${gl.rt} đổi phần` : ''} · ${gl.x} xóa · ${gl.y} cách · ${gl.menu} xong · ${gl.b} đóng`;
+                }
                 else if (layer.type === 'confirm' || layer.type === 'modal' || layer.type === 'help') txt = `Hộp thoại: D-Pad di chuyển · ${gl.a} đồng ý · ${gl.b} đóng`;
                 else if (layer.type === 'flashcard') txt = `Flashcard: ${gl.a} Lật thẻ · ${gl.lb}/${gl.rb} Đổi thẻ · ${gl.x} Đã thuộc · ${gl.y} Trộn · ${gl.b} Trang chủ`;
                 else if (layer.type === 'setup') txt = `Cài đặt: D-Pad/${gl.a} tùy chỉnh · ${gl.menu} Bắt đầu thi · ${gl.y} Flashcard · ${gl.b} Quay lại`;
@@ -18094,14 +18106,7 @@ function hexToRgba(hex, alpha) {
                 if (!targets.length) return;
                 let first = targets[0];
                 let skipScroll = !!(typeof focusOneQuestionMode !== 'undefined' && focusOneQuestionMode);
-                if (first.classList.contains('tf-item-row')) {
-                    setFocus(first, skipScroll);
-                    return;
-                }
                 setFocus(first, skipScroll);
-                if (first.classList.contains('sa-input') && connected && navActive && !mouseMode && !navGridMode && !(opts && opts.skipAutoKeypad) && !first.disabled) {
-                    openSaKeypad(first);
-                }
             }
 
             function handleQuizDirection(dir) {
@@ -18316,13 +18321,20 @@ function hexToRgba(hex, alpha) {
                 setSaLayout(autoLayout);
             }
 
-            function closeSaKeypad(commitAndCheck) {
+            function closeSaKeypad(commitAndCheck, opts) {
                 let kp = document.getElementById('gp-sa-keypad');
                 if (kp) kp.style.display = 'none';
                 let target = saTargetInput;
                 saTargetInput = null;
                 if (target) {
-                    setFocus(target);
+                    // Always persist current typed value when closing or switching away
+                    if (!target.disabled) {
+                        try { target.dispatchEvent(new Event('input', { bubbles: true })); } catch(e) {}
+                        try { target.dispatchEvent(new Event('change', { bubbles: true })); } catch(e) {}
+                    }
+                    if (!(opts && opts.skipFocusTarget)) {
+                        setFocus(target);
+                    }
                     if (commitAndCheck) {
                         let m = String(target.id || '').match(/^sa_(\d+)$/);
                         if (m) {
@@ -18748,6 +18760,19 @@ function hexToRgba(hex, alpha) {
 
             function handleTrigger(delta) {
                 let layer = getActiveLayer();
+                if (layer.type === 'keypad') {
+                    let quizScreen = document.getElementById('quiz-screen');
+                    if (quizScreen && quizScreen.style.display !== 'none' && typeof stepQuizSectionTab === 'function') {
+                        closeSaKeypad(false, { skipFocusTarget: true });
+                        if (stepQuizSectionTab(delta, true)) {
+                            focusQuizQuestionFirst(activeQuizFocusIdx);
+                            vibrate(18, 0.25, 0.08);
+                        } else {
+                            focusQuizQuestionFirst(activeQuizFocusIdx);
+                        }
+                    }
+                    return;
+                }
                 if (layer.type === 'formula' && typeof fmState !== 'undefined') {
                     if (fmState.tab === 'sheet') {
                         let chaps = ['all'];
