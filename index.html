@@ -5674,6 +5674,7 @@
             }
             if(added.length === 0) return;
             if(!saveAppData()) { added.forEach(n => delete st.images[n]); renderImagePanel(); return; }
+            markBaseSetEdited(currentActiveSetId);
             insertStemLine(added.map(n => `[img:${n}]`).join('\n'));
             renderImagePanel();
         }
@@ -5694,6 +5695,7 @@
             let used = document.getElementById('raw-questions-input').value.includes(`[img:${name}]`);
             if(!confirm(used ? `Ảnh "${name}" đang dùng trong đề. Vẫn muốn xóa?` : `Xóa ảnh "${name}"?`)) return;
             delete st.images[name];
+            markBaseSetEdited(currentActiveSetId);
             saveAppData();
             renderImagePanel();
             updateLivePreview();
@@ -10032,7 +10034,7 @@ function hexToRgba(hex, alpha) {
                 let g1 = readBraceGroup(res, idx + 5);
                 let g2 = g1 ? readBraceGroup(res, g1.end) : null;
                 if(!g2) break;
-                res = res.slice(0, idx) + '(' + g1.content + ')/(' + g2.content + ')' + res.slice(g2.end);
+                res = res.slice(0, idx) + '((' + g1.content + ')/(' + g2.content + '))' + res.slice(g2.end);
             }
             return res;
         }
@@ -10051,7 +10053,7 @@ function hexToRgba(hex, alpha) {
             while(i < s.length) {
                 if(s[i] === '_' && s[i + 1] === '(') {
                     let g = readParenGroup(s, i + 1);
-                    if(g) { out += g.content; i = g.end; continue; }
+                    if(g) { out += '_' + g.content; i = g.end; continue; }
                 }
                 out += s[i++];
             }
@@ -10074,34 +10076,34 @@ function hexToRgba(hex, alpha) {
                  .replace(/⌈/g, 'ceil(').replace(/⌉/g, ')')
                  .replace(/\^\\circ|°/g, '')
                  .replace(/\\cdot|\\times|[·×*]/g, '*')
-                 .replace(/\\pi|π/gi, 'pi')
-                 .replace(/\\omega|ω/gi, 'omega')
-                 .replace(/\\Delta|Δ/gi, 'delta')
-                 .replace(/\\alpha|α/gi, 'alpha')
-                 .replace(/\\varphi|\\phi|φ/gi, 'phi')
-                 .replace(/\\lambda|λ/gi, 'lambda')
-                 .replace(/\\theta|θ/gi, 'theta')
-                 .replace(/\\rho|ρ/gi, 'rho')
-                 .replace(/\\mu|μ/gi, 'mu')
-                 .replace(/\\eta|η/gi, 'eta')
-                 .replace(/\\varepsilon|\\epsilon|ε/gi, 'eps')
-                 .replace(/\\Phi|Φ/g, 'phi')
-                 .replace(/\\Omega|Ω/g, 'omega')
+                 .replace(/\\Phi|Φ|\bPhi\b/g, 'capphi')
+                 .replace(/\\Omega|Ω|\bOmega\b/g, 'capomega')
+                 .replace(/\\Delta|Δ/g, 'delta')
+                 .replace(/\\pi|π/g, 'pi')
+                 .replace(/\\omega|ω/g, 'omega')
+                 .replace(/\\alpha|α/g, 'alpha')
+                 .replace(/\\varphi|\\phi|φ/g, 'phi')
+                 .replace(/\\lambda|λ/g, 'lambda')
+                 .replace(/\\theta|θ/g, 'theta')
+                 .replace(/\\rho|ρ/g, 'rho')
+                 .replace(/\\mu|μ/g, 'mu')
+                 .replace(/\\eta|η/g, 'eta')
+                 .replace(/\\varepsilon|\\epsilon|ε/g, 'eps')
                  .replace(/\\pm|±|\+-/g, '±')
-                 .replace(/\\cos/gi, 'cos').replace(/\\sin/gi, 'sin').replace(/\\tan/gi, 'tan')
-                 .replace(/\\cot/gi, 'cot').replace(/\\log/gi, 'log').replace(/\\ln/gi, 'ln')
+                 .replace(/\\cos/g, 'cos').replace(/\\sin/g, 'sin').replace(/\\tan/g, 'tan')
+                 .replace(/\\cot/g, 'cot').replace(/\\log/g, 'log').replace(/\\ln/g, 'ln')
                  .replace(/∛\(([^)]+)\)/g, 'cbrt($1)')
                  .replace(/∛([a-zA-Z0-9_/]+)/g, 'cbrt($1)')
                  .replace(/√\(([^)]+)\)/g, 'sqrt($1)')
                  .replace(/√([a-zA-Z0-9_/]+)/g, 'sqrt($1)')
                  .replace(/\|([^|]+)\|/g, 'abs($1)')
                  .replace(/²/g, '^2').replace(/³/g, '^3')
-                 .replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2').replace(/ₙ/g, 'n')
+                 .replace(/₀/g, '_0').replace(/₁/g, '_1').replace(/₂/g, '_2').replace(/ₙ/g, '_n')
                  .replace(/÷/g, '/')
-                 .replace(/_\{([^}]+)\}/g, '$1')
-                 .replace(/_([a-zA-Z0-9]+)/g, '$1')
+                 .replace(/\\max/g, 'max').replace(/\\min/g, 'min')
+                 .replace(/_\{([^}]+)\}/g, '_$1')
+                 .replace(/_([a-zA-Z0-9]+)/g, '_$1')
                  .replace(/\^\{([^}]+)\}/g, '^($1)')
-                 .replace(/\\max/gi, 'max').replace(/\\min/gi, 'min')
                  .replace(/\s+/g, '');
             if(expectHasOmega && !/omega/i.test(s)) s = s.replace(/w/g, 'omega');
             s = s.replace(/\^\(([a-zA-Z0-9])\)/g, '^$1');
@@ -10109,7 +10111,7 @@ function hexToRgba(hex, alpha) {
         }
         function tokenizeMathCanon(expr) {
             const FUNCS = ['floor', 'ceil', 'sqrt', 'cbrt', 'cos', 'sin', 'tan', 'cot', 'log', 'ln', 'abs'];
-            const NAMED = ['omega', 'alpha', 'delta', 'lambda', 'theta', 'phi', 'rho', 'eps', 'eta', 'mu', 'pi'];
+            const NAMED = ['capomega', 'capphi', 'omega', 'alpha', 'delta', 'lambda', 'theta', 'phi', 'rho', 'eps', 'eta', 'mu', 'pi'];
             let toks = [], i = 0;
             while(i < expr.length) {
                 let ch = expr[i];
@@ -10126,12 +10128,25 @@ function hexToRgba(hex, alpha) {
                 }
                 if(matched) continue;
                 for(let n of NAMED) {
-                    if(expr.startsWith(n, i)) { toks.push({ t: 'id', v: n }); i += n.length; matched = true; break; }
+                    if(expr.startsWith(n, i)) {
+                        let end = i + n.length;
+                        if(expr[end] === '_') {
+                            let sm = expr.slice(end + 1).match(/^(?:[0-9]+|[a-z]+)/);
+                            if(sm) end += 1 + sm[0].length;
+                        }
+                        toks.push({ t: 'id', v: expr.slice(i, end) });
+                        i = end; matched = true; break;
+                    }
                 }
                 if(matched) continue;
                 if(/[a-z]/.test(ch)) {
                     let j = i + 1;
-                    while(j < expr.length && /[0-9]/.test(expr[j])) j++;
+                    if(expr[j] === '_') {
+                        let sm = expr.slice(j + 1).match(/^(?:[0-9]+|[a-z]+)/);
+                        if(sm) j += 1 + sm[0].length;
+                    } else {
+                        while(j < expr.length && /[0-9]/.test(expr[j])) j++;
+                    }
                     toks.push({ t: 'id', v: expr.slice(i, j) });
                     i = j; continue;
                 }
@@ -10222,24 +10237,30 @@ function hexToRgba(hex, alpha) {
                 ? [[uCanon.replace(/±/g, '+'), eCanon.replace(/±/g, '+')], [uCanon.replace(/±/g, '-'), eCanon.replace(/±/g, '-')]]
                 : [[uCanon, eCanon]];
             const seeds = [
-                { a:1.73, b:2.41, c:3.17, d:1.37, e:2.83, f:1.91, g:2.29, h:3.53, i:1.61, j:2.11, k:2.71, l:1.49, m:3.07, n:4.19, o:1.81, p:2.63, q:1.57, r:2.93, s:1.43, t:3.31, u:2.03, v:2.57, w:1.67, x:2.33, y:1.97, z:3.11, u1:2.19, v0:1.53, omega:2.47, alpha:0.61, delta:3.79, phi:0.83, lambda:1.79, theta:0.53, rho:2.23, mu:1.31, eta:0.71, eps:1.23 },
-                { a:2.91, b:1.53, c:1.87, d:3.23, e:1.63, f:2.77, g:1.41, h:2.09, i:3.13, j:1.73, k:1.93, l:2.67, m:1.83, n:2.89, o:3.41, p:1.51, q:2.39, r:1.77, s:2.81, t:1.69, u:3.19, v:1.47, w:2.53, x:1.89, y:2.61, z:1.39, u1:1.71, v0:2.87, omega:1.63, alpha:0.97, delta:2.17, phi:0.43, lambda:2.59, theta:0.89, rho:1.47, mu:2.13, eta:0.47, eps:2.37 },
-                { a:1.31, b:3.29, c:2.51, d:2.13, e:3.47, f:1.43, g:2.97, h:1.77, i:2.27, j:3.03, k:3.43, l:1.99, m:2.21, n:5.03, o:2.17, p:3.13, q:1.93, r:3.37, s:2.49, t:2.07, u:1.69, v:3.23, w:2.11, x:3.41, y:1.59, z:2.73, u1:3.09, v0:1.91, omega:3.11, alpha:0.37, delta:4.61, phi:1.13, lambda:3.27, theta:0.67, rho:3.01, mu:1.89, eta:0.83, eps:1.73 }
+                { a:3.73, b:2.41, c:3.17, d:1.37, e:2.83, f:1.91, g:2.29, h:3.53, i:1.61, j:2.11, k:2.71, l:1.49, m:3.07, n:4.19, o:1.81, p:2.63, q:1.57, r:2.93, s:1.43, t:3.31, u:2.03, v:2.57, w:1.67, x:1.33, y:1.97, z:3.11, u_1:2.19, v_0:1.53, omega:2.47, alpha:0.61, alpha_0:0.93, delta:3.79, phi:0.83, lambda:1.79, theta:0.53, rho:2.23, mu:1.31, eta:0.71, eps:1.23 },
+                { a:2.91, b:1.53, c:1.87, d:3.23, e:1.63, f:2.77, g:1.41, h:2.09, i:3.13, j:1.73, k:1.93, l:2.67, m:1.83, n:2.89, o:3.41, p:1.51, q:2.39, r:1.77, s:2.81, t:1.69, u:3.19, v:1.47, w:2.53, x:1.19, y:2.61, z:1.39, u_1:1.71, v_0:2.87, omega:1.63, alpha:0.47, alpha_0:0.97, delta:2.17, phi:0.43, lambda:2.59, theta:0.89, rho:1.47, mu:2.13, eta:0.47, eps:2.37 },
+                { a:4.31, b:3.29, c:2.51, d:2.13, e:3.47, f:1.43, g:2.97, h:1.77, i:2.27, j:3.03, k:3.43, l:1.99, m:2.21, n:5.03, o:2.17, p:3.13, q:1.93, r:3.37, s:2.49, t:2.07, u:1.69, v:3.23, w:2.11, x:2.41, y:1.59, z:2.73, u_1:3.09, v_0:1.91, omega:3.11, alpha:0.37, alpha_0:0.79, delta:4.61, phi:1.13, lambda:3.27, theta:0.67, rho:3.01, mu:1.89, eta:0.83, eps:1.73 },
+                { a:5.17, b:2.07, c:3.89, d:1.61, e:2.19, f:3.11, g:1.83, h:2.67, i:1.29, j:2.97, k:1.57, l:3.13, m:2.59, n:3.71, o:1.49, p:2.27, q:3.01, r:1.73, s:2.41, t:1.93, u:2.79, v:1.83, w:1.41, x:1.91, y:2.23, z:1.67, u_1:2.43, v_0:1.31, omega:2.03, alpha:0.51, alpha_0:1.07, delta:2.83, phi:0.61, lambda:1.53, theta:0.41, rho:1.79, mu:2.63, eta:0.59, eps:1.97 },
+                { a:1.73, b:2.41, c:3.17, d:1.37, e:2.83, f:1.91, g:2.29, h:3.53, i:1.61, j:2.11, k:2.71, l:1.49, m:3.07, n:4.19, o:1.81, p:2.63, q:1.57, r:2.93, s:1.43, t:3.31, u:2.03, v:2.57, w:1.67, x:2.33, y:1.97, z:3.11, u_1:2.19, v_0:1.53, omega:2.47, alpha:0.61, alpha_0:0.89, delta:3.79, phi:0.83, lambda:1.79, theta:0.53, rho:2.23, mu:1.31, eta:0.71, eps:1.23 }
             ];
             for(let [ux, ex] of pairs) {
                 let uToks = tokenizeMathCanon(ux), eToks = tokenizeMathCanon(ex);
                 if(!uToks || !eToks) return false;
                 let extraIds = new Set([...uToks, ...eToks].filter(t => t.t === 'id' && t.v !== 'pi').map(t => t.v));
+                let matchedFinite = 0;
                 for(let si = 0; si < seeds.length; si++) {
                     let env = Object.assign({}, seeds[si]);
                     let extraIdx = 1;
                     extraIds.forEach(id => { if(env[id] === undefined) env[id] = 1.37 + (extraIdx++ * 0.43) + si * 0.71; });
                     let uv = evalMathCanon(ux, env), ev = evalMathCanon(ex, env);
+                    if(!isFinite(uv) && !isFinite(ev)) continue;
                     if(!isFinite(uv) || !isFinite(ev)) return false;
                     let diff = Math.abs(uv - ev);
                     let tol = Math.max(1e-5, Math.abs(ev) * 1e-5);
                     if(diff > tol) return false;
+                    matchedFinite++;
                 }
+                if(matchedFinite < 3) return false;
             }
             return true;
         }
@@ -10257,8 +10278,8 @@ function hexToRgba(hex, alpha) {
             let u = canonicalizeFormulaRhs(userRaw, hasOmega);
             let e = canonicalizeFormulaRhs(expectedRhsTex, hasOmega);
             if(!u) return false;
-            let uNoMul = u.replace(/\*/g, ''), eNoMul = e.replace(/\*/g, '');
-            if(uNoMul === eNoMul) return true;
+            let uToks = tokenizeMathCanon(u), eToks = tokenizeMathCanon(e);
+            if(uToks && eToks && uToks.length === eToks.length && uToks.every((tk, idx) => tk.t === eToks[idx].t && tk.v === eToks[idx].v)) return true;
             if(isFormulaNumericEquiv(u, e)) return true;
             return false;
         }
@@ -11216,11 +11237,24 @@ function hexToRgba(hex, alpha) {
             return text ? String(text).replace(/^(\s*)\\{2,}\s+/gm, '$1\\ ') : '';
         }
 
+        function markBaseSetEdited(setId) {
+            if(!setId || typeof DEFAULT_SETS === 'undefined' || !DEFAULT_SETS[setId]) return;
+            try {
+                let edited = JSON.parse(localStorage.getItem('azota_edited_base_sets') || '[]');
+                if(!Array.isArray(edited)) edited = [];
+                if(!edited.includes(setId)) {
+                    edited.push(setId);
+                    localStorage.setItem('azota_edited_base_sets', JSON.stringify(edited));
+                }
+            } catch(e) {}
+        }
+
         function saveFromTextEditor() {
             let text = normalizeSectionSlashes(document.getElementById('raw-questions-input').value);
             document.getElementById('raw-questions-input').value = text;
             appData.sets[currentActiveSetId].rawText = text;
             saveScoringInputs();
+            markBaseSetEdited(currentActiveSetId);
             if(saveAppData()) alert("Đã lưu nội dung bộ đề thành công!");
         }
 
@@ -13475,6 +13509,9 @@ function hexToRgba(hex, alpha) {
                 currentSet.timeLimit = h * 3600 + m * 60 + sec;
             }
             saveScoringInputs();
+            if(DEFAULT_SETS[currentActiveSetId] && !areSetsEqual(currentSet, DEFAULT_SETS[currentActiveSetId])) {
+                markBaseSetEdited(currentActiveSetId);
+            }
             saveAppData();
 
             let rawQuestions = parseRawData(rawText);
@@ -14436,7 +14473,9 @@ function hexToRgba(hex, alpha) {
         }
 
         function parseNumberLoose(str) {
-            let t = String(str).trim().replace(/\s+/g, '').replace(/,/g, '.').replace(/[−–]/g, '-').replace(/^\$|\$$/g, '');
+            let t = String(str).trim().replace(/[−–]/g, '-').replace(/^\$|\$$/g, '');
+            if(/,\s|\s,/.test(t)) return NaN;
+            t = t.replace(/\s+/g, '').replace(/(\d),(\d)/g, '$1.$2');
             let m = t.match(/^(-?\d+(?:\.\d+)?)(?:\/(-?\d+(?:\.\d+)?))?$/);
             if(!m) return NaN;
             let a = parseFloat(m[1]);
@@ -14446,9 +14485,11 @@ function hexToRgba(hex, alpha) {
         function normText(str) { return normalizeViText(String(str || '')).replace(/\s+/g, '').replace(/,/g, '.'); }
         function normSeq(str) { return normalizeViText(String(str || '')).replace(/[^a-z0-9]/g, ''); }
         function normMultiNum(str) {
-            let parts = String(str || '').trim().split(/[\s,;\/\-–—|]+/).filter(Boolean);
-            return (parts.length > 1 && parts.every(p => /^-?\d+(?:[.,]\d+)?$/.test(p)))
-                ? parts.map(p => p.replace(',', '.')).join('-')
+            let s = String(str || '').trim().replace(/[−–—]/g, '-').replace(/(\d),(\d)/g, '$1.$2');
+            if(!s || /\/(?=\s*\d)/.test(s)) return '';
+            let parts = s.split(/(?:\s*[,;|]\s*|\s+-\s+|\s+)/).filter(Boolean);
+            return (parts.length > 1 && parts.every(p => /^-?\d+(?:\.\d+)?$/.test(p)))
+                ? parts.join('|')
                 : '';
         }
         function checkShortAnswer(userAns, answers) {
@@ -14465,14 +14506,15 @@ function hexToRgba(hex, alpha) {
                     if(!isNaN(uNum) && !isNaN(center) && !isNaN(tol) && Math.abs(uNum - center) <= tol + 1e-9) return true;
                     continue;
                 }
+                let aMulti = normMultiNum(a);
                 let aNum = parseNumberLoose(a);
                 if(!isNaN(aNum) && !isNaN(uNum)) {
                     if(Math.abs(uNum - aNum) <= 1e-9 * Math.max(1, Math.abs(aNum))) return true;
-                } else if(uMulti && normMultiNum(a) === uMulti) {
+                } else if(isNaN(aNum) && isNaN(uNum) && uMulti && aMulti === uMulti) {
                     return true;
-                } else if(normText(u) === normText(a)) {
+                } else if(!aMulti && !uMulti && normText(u) === normText(a)) {
                     return true;
-                } else if(uSeq && /[a-z]/i.test(uSeq)) {
+                } else if(!aMulti && !uMulti && uSeq && /[a-z]/i.test(uSeq)) {
                     let aSeq = normSeq(a);
                     if(aSeq && uSeq === aSeq) return true;
                 }
@@ -15068,7 +15110,10 @@ function hexToRgba(hex, alpha) {
                     let imported = JSON.parse(evt.target.result);
                     if(imported.sets) {
                         appData = imported;
-                        for(let id in imported.sets) deletedBaseSetIds.delete(id);
+                        for(let id in imported.sets) {
+                            deletedBaseSetIds.delete(id);
+                            if(DEFAULT_SETS[id] && !areSetsEqual(imported.sets[id], DEFAULT_SETS[id])) markBaseSetEdited(id);
+                        }
                         saveAppData();
                         renderSetsManager();
                         alert("Đã nhập thành công toàn bộ kho đề.");
@@ -15076,6 +15121,7 @@ function hexToRgba(hex, alpha) {
                         if(!imported.createdAt && !/\d{10,}/.test(String(imported.id || ''))) imported.createdAt = Date.now();
                         appData.sets[imported.id] = imported;
                         deletedBaseSetIds.delete(imported.id);
+                        if(DEFAULT_SETS[imported.id] && !areSetsEqual(imported, DEFAULT_SETS[imported.id])) markBaseSetEdited(imported.id);
                         saveAppData();
                         renderSetsManager();
                         alert(`Đã nhập thành công bộ đề: ${imported.name}.`);
@@ -17239,7 +17285,7 @@ function hexToRgba(hex, alpha) {
             };
             let viewDownAt = 0, viewLongFired = false;
             let l3DownAt = 0, l3LongFired = false;
-            let bDownAt = 0, bLongFired = false;
+            let bDownAt = 0, bLongFired = false, bPressContext = '';
             let navGridMode = false;
             let savedQuizPos = null;
             let focusedEl = null;
@@ -18583,8 +18629,13 @@ function hexToRgba(hex, alpha) {
                 vibrate(15, 0.2, 0.05);
             }
 
-            function openConfirm(msg, onYes) {
-                confirmCb = typeof onYes === 'function' ? onYes : null;
+            function openConfirm(titleOrMsg, msgOrCb, maybeCb) {
+                let msg = titleOrMsg, cb = msgOrCb;
+                if (typeof maybeCb === 'function') {
+                    msg = [titleOrMsg, msgOrCb].filter(Boolean).join('\n');
+                    cb = maybeCb;
+                }
+                confirmCb = typeof cb === 'function' ? cb : null;
                 let m = document.getElementById('gp-confirm-modal');
                 let msgEl = document.getElementById('gp-confirm-msg');
                 if (msgEl) msgEl.textContent = msg || 'Xác nhận thao tác?';
@@ -19268,34 +19319,38 @@ function hexToRgba(hex, alpha) {
                 let abxyNow = isAbxyQuizContext();
                 let fmAbxyNow = !abxyNow && isFormulaAbxyContext();
                 let tfNow = !abxyNow && !fmAbxyNow && isTfQuizContext();
+                if (!isDown(1)) {
+                    if (prevBtns[1] && !bLongFired) {
+                        if (abxyNow && bPressContext === 'abxy') selectAbxyOption(1);
+                        else if (tfNow && bPressContext === 'tf') selectTfAnswer(false);
+                    }
+                    bPressContext = '';
+                    bLongFired = false;
+                }
                 if (abxyNow) {
                     if (isDown(0) && !prevBtns[0]) selectAbxyOption(0);
                     if (isDown(2) && !prevBtns[2]) selectAbxyOption(2);
                     if (isDown(3) && !prevBtns[3]) selectAbxyOption(3);
                     if (isDown(1)) {
-                        if (!prevBtns[1]) { bDownAt = ts; bLongFired = false; }
-                        else if (!bLongFired && ts - bDownAt >= 600) { bLongFired = true; if (typeof exitQuiz === 'function') exitQuiz(); }
-                    } else if (prevBtns[1] && !bLongFired) {
-                        selectAbxyOption(1);
+                        if (!prevBtns[1]) { bPressContext = 'abxy'; bDownAt = ts; bLongFired = false; }
+                        else if (bPressContext === 'abxy' && !bLongFired && ts - bDownAt >= 600) { bLongFired = true; if (typeof exitQuiz === 'function') exitQuiz(); }
                     }
                 } else if (fmAbxyNow) {
                     if (isDown(0) && !prevBtns[0]) selectFormulaAbxyOption(0);
-                    if (isDown(1) && !prevBtns[1]) selectFormulaAbxyOption(1);
+                    if (isDown(1) && !prevBtns[1]) { bPressContext = 'fmabxy'; bDownAt = ts; bLongFired = false; selectFormulaAbxyOption(1); }
                     if (isDown(2) && !prevBtns[2]) selectFormulaAbxyOption(2);
                     if (isDown(3) && !prevBtns[3]) selectFormulaAbxyOption(3);
                 } else if (tfNow) {
                     if (isDown(0) && !prevBtns[0]) selectTfAnswer(true);
                     if (isDown(1)) {
-                        if (!prevBtns[1]) { bDownAt = ts; bLongFired = false; }
-                        else if (!bLongFired && ts - bDownAt >= 600) { bLongFired = true; handlePressB(); }
-                    } else if (prevBtns[1] && !bLongFired) {
-                        selectTfAnswer(false);
+                        if (!prevBtns[1]) { bPressContext = 'tf'; bDownAt = ts; bLongFired = false; }
+                        else if (bPressContext === 'tf' && !bLongFired && ts - bDownAt >= 600) { bLongFired = true; handlePressB(); }
                     }
                     if (isDown(2) && !prevBtns[2]) handlePressX();
                     if (isDown(3) && !prevBtns[3]) handlePressY();
                 } else {
                     if (isDown(0) && !prevBtns[0]) handlePressA();
-                    if (isDown(1) && !prevBtns[1]) handlePressB();
+                    if (isDown(1) && !prevBtns[1]) { bPressContext = 'other'; bDownAt = ts; bLongFired = false; handlePressB(); }
                     if (isDown(2) && !prevBtns[2]) handlePressX();
                     if (isDown(3) && !prevBtns[3]) handlePressY();
                 }
