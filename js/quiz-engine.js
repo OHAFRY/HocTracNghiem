@@ -1583,30 +1583,30 @@
             if(!q || !box || !fb || q.isShortAnswer) return;
 
             if(q.isTrueFalse) {
-                let checkedRows = 0, correctRows = 0;
-                q.options.forEach((opt, oIdx) => {
+                if(!Array.isArray(q.options) || q.options.length === 0) return;
+                let entries = q.options.map((opt, oIdx) => {
                     let radios = Array.from(box.querySelectorAll(`input[name="tf_${qIndex}_${oIdx}"]`));
                     let sel = radios.find(r => r.checked);
-                    if(sel) {
-                        checkedRows++;
-                        let isSubOk = (sel.value === (opt.correct ? 'true' : 'false'));
-                        if(isSubOk) correctRows++;
-                        let row = document.getElementById(`tf_row_${qIndex}_${oIdx}`);
-                        if(row) {
-                            row.classList.toggle('is-instant-correct', isSubOk);
-                            row.classList.toggle('is-instant-wrong', !isSubOk);
-                        }
-                        radios.forEach(r => r.disabled = true);
-                    }
+                    return { opt, oIdx, radios, sel };
                 });
-                if(checkedRows === q.options.length && q.options.length > 0) {
-                    let isAllOk = (correctRows === q.options.length);
-                    fb.className = 'q-instant-feedback ' + (isAllOk ? 'is-correct' : 'is-wrong');
-                    fb.innerHTML = `<div><b>${isAllOk ? 'Chính xác hoàn toàn' : 'Chưa đúng hoàn toàn'}</b> — Đúng <b>${correctRows}/${q.options.length}</b> ý.</div>${buildInstantExplainAndTipHtml(q, qIndex)}`;
-                    fb.style.display = 'block';
-                    instantCheckedMap[qIndex] = { checked: true, isFull: isAllOk };
-                    typesetMath(fb);
-                }
+                if(entries.some(e => !e.sel)) return;
+                let correctRows = 0;
+                entries.forEach(({ opt, oIdx, radios, sel }) => {
+                    let isSubOk = (sel.value === (opt.correct ? 'true' : 'false'));
+                    if(isSubOk) correctRows++;
+                    let row = document.getElementById(`tf_row_${qIndex}_${oIdx}`);
+                    if(row) {
+                        row.classList.toggle('is-instant-correct', isSubOk);
+                        row.classList.toggle('is-instant-wrong', !isSubOk);
+                    }
+                    radios.forEach(r => r.disabled = true);
+                });
+                let isAllOk = (correctRows === q.options.length);
+                fb.className = 'q-instant-feedback ' + (isAllOk ? 'is-correct' : 'is-wrong');
+                fb.innerHTML = `<div><b>${isAllOk ? 'Chính xác hoàn toàn' : 'Chưa đúng hoàn toàn'}</b> — Đúng <b>${correctRows}/${q.options.length}</b> ý.</div>${buildInstantExplainAndTipHtml(q, qIndex)}`;
+                fb.style.display = 'block';
+                instantCheckedMap[qIndex] = { checked: true, isFull: isAllOk };
+                typesetMath(fb);
                 return;
             }
 
