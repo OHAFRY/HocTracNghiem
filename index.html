@@ -9508,7 +9508,7 @@ function hexToRgba(hex, alpha) {
             }
             let inp = resolveFmTargetInput(targetId);
             if(inp && !isFormula10ftActive() && !(targetId === 'fm-type-inp' && fmState.hideSystemKbd)) inp.focus();
-            if(window.XboxGamepad && typeof window.XboxGamepad.restoreFormulaFocus === 'function') window.XboxGamepad.restoreFormulaFocus();
+            if(window.XboxGamepad && typeof window.XboxGamepad.restoreFormulaFocus === 'function') window.XboxGamepad.restoreFormulaFocus('kbd:' + tab + ':0');
         }
         function triggerFmInputUpdate(inp, targetId, onUpdateName) {
             if(inp && inp.id === 'fm-ed-sr' || (inp && inp.id === 'fm-ed-trap')) {
@@ -10848,7 +10848,18 @@ function hexToRgba(hex, alpha) {
             let tok = fmState.bldCur.bank.find(b => b.id === id);
             if(tok && !fmState.bldPicked.some(p => p.id === id)) {
                 fmState.bldPicked.push(tok);
+                let pickedIds = new Set(fmState.bldPicked.map(p => p.id));
+                let curIdx = fmState.bldCur.bank.findIndex(b => b.id === id);
+                let nextTok = null;
+                for(let step = 1; step <= fmState.bldCur.bank.length; step++) {
+                    let cand = fmState.bldCur.bank[(curIdx + step) % fmState.bldCur.bank.length];
+                    if(cand && !pickedIds.has(cand.id)) { nextTok = cand; break; }
+                }
+                let nextKey = nextTok ? ('bld:tok:' + nextTok.id) : 'bld:check';
                 renderFormulaBuilderQ();
+                if(window.XboxGamepad && typeof window.XboxGamepad.restoreFormulaFocus === 'function') {
+                    window.XboxGamepad.restoreFormulaFocus(nextKey);
+                }
             }
         }
         function removeFmBldToken(idx) {
@@ -18396,9 +18407,24 @@ function hexToRgba(hex, alpha) {
 
                 let targets = getQuizQuestionTargets(qIdx);
                 if (!targets.length) return;
+                let drawerEls = [];
+                ['q_tip_drawer_' + qIdx, 'q_note_drawer_' + qIdx].forEach(did => {
+                    let dr = document.getElementById(did);
+                    if (dr && dr.style.display !== 'none' && isVisibleEl(dr)) {
+                        drawerEls.push(...Array.from(dr.querySelectorAll('textarea, input:not([type="hidden"]), button')).filter(isVisibleEl));
+                    }
+                });
+                let dIdx = drawerEls.indexOf(focusedEl);
                 let idx = targets.indexOf(focusedEl);
                 if (dir === 'down') {
-                    if (focusedEl && focusedEl.classList.contains('q-tip-btn')) { setFocus(targets[0]); return; }
+                    if (dIdx >= 0) {
+                        setFocus(dIdx < drawerEls.length - 1 ? drawerEls[dIdx + 1] : targets[0]);
+                        return;
+                    }
+                    if (focusedEl && (focusedEl.classList.contains('q-tip-btn') || focusedEl.id === 'q_note_btn_' + qIdx)) {
+                        setFocus(drawerEls.length ? drawerEls[0] : targets[0]);
+                        return;
+                    }
                     if (idx < 0) { setFocus(targets[0]); return; }
                     if (idx < targets.length - 1) { setFocus(targets[idx + 1]); return; }
                     if (!focusOneQuestionMode && qIdx < activeQuizQuestions.length - 1) {
@@ -18406,8 +18432,17 @@ function hexToRgba(hex, alpha) {
                         focusQuizQuestionFirst(qIdx + 1);
                     }
                 } else if (dir === 'up') {
+                    if (dIdx >= 0) {
+                        if (dIdx > 0) setFocus(drawerEls[dIdx - 1]);
+                        else {
+                            let tipBtn = document.getElementById('q_tip_btn_' + qIdx);
+                            if (tipBtn && isVisibleEl(tipBtn)) setFocus(tipBtn);
+                        }
+                        return;
+                    }
                     if (idx < 0) { setFocus(targets[targets.length - 1]); return; }
                     if (idx > 0) { setFocus(targets[idx - 1]); return; }
+                    if (drawerEls.length) { setFocus(drawerEls[drawerEls.length - 1]); return; }
                     if (focusOneQuestionMode || qIdx === 0) {
                         let tipBtn = document.getElementById('q_tip_btn_' + qIdx);
                         if (tipBtn && isVisibleEl(tipBtn)) { setFocus(tipBtn); return; }
