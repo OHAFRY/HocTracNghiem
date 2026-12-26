@@ -3265,6 +3265,13 @@
             --text-muted: #94a3b8;
             --panel-bg: rgba(17, 24, 39, 0.96);
             --panel-border: rgba(148, 163, 184, 0.25);
+            --fm-surface-card: rgba(17, 24, 39, 0.94);
+            --fm-surface-sub: rgba(30, 41, 59, 0.72);
+            --fm-chip-bg: rgba(30, 41, 59, 0.85);
+            --fm-cb-bg: rgba(15, 23, 42, 0.9);
+            --fm-selected-bg: rgba(30, 58, 138, 0.35);
+            --fm-note-bg: rgba(56, 189, 248, 0.12);
+            --fm-note-text: #e0f2fe;
             color: #f1f5f9;
         }
         body.gp-fm-10ft #formula-screen .fm-card {
@@ -3403,7 +3410,7 @@
         body.gp-fm-10ft #gp-context-bar { font-size: 14px; padding: 9px 18px; }
         .gp-context-bar {
             position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%);
-            z-index: 999980; pointer-events: none;
+            z-index: 10000004; pointer-events: none;
             display: none; align-items: center; gap: 6px; flex-wrap: nowrap; white-space: nowrap;
             max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis;
             height: 30px; padding: 0 14px; border-radius: 99px;
@@ -3453,7 +3460,7 @@
             border-radius: 50%; background: var(--accent-color); pointer-events: none;
         }
         .gp-sa-keypad {
-            position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+            position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%);
             width: min(410px, calc(100vw - 20px)); z-index: 10000000;
             background: var(--card-bg); border: 1.5px solid var(--accent-color);
             border-radius: 18px; padding: 12px 14px; box-shadow: 0 20px 52px rgba(0,0,0,0.32);
@@ -9008,7 +9015,7 @@ function hexToRgba(hex, alpha) {
             if(fmState.tab === 'quiz') startFormulaQuiz();
             else if(fmState.tab === 'builder') startFormulaBuilder();
         }
-        function resetFormulaProgress() {
+        function resetFormulaProgress(onDone) {
             askAppConfirm('Đặt lại toàn bộ trạng thái Đã thuộc / Chưa thuộc của bộ công thức này?', () => {
                 fmState.progress = {};
                 saveFmProgress();
@@ -9019,6 +9026,7 @@ function hexToRgba(hex, alpha) {
                 else if(fmState.tab === 'flashcard') renderFormulaFlashcard();
                 else if(fmState.tab === 'quiz') startFormulaQuiz();
                 else startFormulaBuilder();
+                if(typeof onDone === 'function') onDone();
                 if(typeof showToast === 'function') showToast('Đã đặt lại tiến độ học.');
             });
         }
@@ -10643,6 +10651,14 @@ function hexToRgba(hex, alpha) {
                 </div>
                 ${quickBtns}
             </div>`;
+        }
+        function toggleFmCheckAllUnits(forceVal) {
+            if(typeof fmState === 'undefined') return;
+            fmState.checkAllVarUnits = (typeof forceVal === 'boolean') ? forceVal : !fmState.checkAllVarUnits;
+            let cb = document.getElementById('fm-check-all-units-cb');
+            if(cb) cb.checked = !!fmState.checkAllVarUnits;
+            if(typeof renderFormulaBuilderQ === 'function') renderFormulaBuilderQ();
+            if(typeof showToast === 'function') showToast(fmState.checkAllVarUnits ? 'Đã bật kiểm tra đơn vị từng đại lượng.' : 'Đã tắt kiểm tra đơn vị từng đại lượng.');
         }
         function setFmQuickUnit(u) {
             if(!fmState.bldCur || fmState.bldAnswered) return;
@@ -16218,14 +16234,16 @@ function hexToRgba(hex, alpha) {
             let pConfirmEl = document.getElementById('auth-confirm-input');
             let pConfirm = pConfirmEl ? pConfirmEl.value.trim() : '';
 
-            if (!uInput || !pInput) return alert("Vui lòng nhập đầy đủ Họ Tên và Mật khẩu.");
+            if (!uInput || !pInput) { showToast("Vui lòng nhập đầy đủ Họ Tên và Mật khẩu.", "error"); return; }
 
             if (currentAuthMode === 'register') {
                 if (pInput.length < 3) {
-                    return alert("Mật khẩu cần tối thiểu 3 ký tự.");
+                    showToast("Mật khẩu cần tối thiểu 3 ký tự.", "error");
+                    return;
                 }
                 if (pInput !== pConfirm) {
-                    return alert("Mật khẩu xác nhận không trùng khớp. Vui lòng kiểm tra lại.");
+                    showToast("Mật khẩu xác nhận không trùng khớp. Vui lòng kiểm tra lại.", "error");
+                    return;
                 }
             }
 
@@ -16274,26 +16292,26 @@ function hexToRgba(hex, alpha) {
                         showToast(welcomeMsg);
                         if (typeof checkAppUpdateNotification === 'function') checkAppUpdateNotification();
                     } else if (data.status === 'device_limit') {
-                        alert(data.message || "Tài khoản đã đạt giới hạn tối đa 3 thiết bị được phép sử dụng.");
+                        showToast(data.message || "Tài khoản đã đạt giới hạn tối đa 3 thiết bị được phép sử dụng.", "error");
                     } else if (data.status === 'limit_reached') {
-                        alert(data.message || "Danh sách học sinh lớp 11A1 đã đạt đủ số lượng quy định (47 tài khoản).");
+                        showToast(data.message || "Danh sách học sinh lớp 11A1 đã đạt đủ số lượng quy định (47 tài khoản).", "error");
                     } else if (data.status === 'not_found') {
-                        alert(data.message || "Tài khoản chưa tồn tại. Vui lòng đăng ký tài khoản trước.");
+                        showToast(data.message || "Tài khoản chưa tồn tại. Vui lòng đăng ký tài khoản trước.", "error");
                         switchAuthTab('register');
                         document.getElementById('auth-username-input').value = uInput;
                     } else if (data.status === 'wrong_password') {
-                        alert(data.message || "Mật khẩu không chính xác. Vui lòng thử lại.");
+                        showToast(data.message || "Mật khẩu không chính xác. Vui lòng thử lại.", "error");
                         document.getElementById('auth-password-input').value = '';
                         document.getElementById('auth-password-input').focus();
                     } else if (data.status === 'exists') {
-                        alert(data.message || "Tài khoản này đã tồn tại. Vui lòng chọn tên khác hoặc chuyển sang Đăng Nhập.");
+                        showToast(data.message || "Tài khoản này đã tồn tại. Vui lòng chọn tên khác hoặc chuyển sang Đăng Nhập.", "error");
                         switchAuthTab('login');
                         document.getElementById('auth-username-input').value = uInput;
                     } else if (data.status === 'banned') {
                         triggerIpBanScreen();
-                        alert('Truy c\u1eadp b\u1ecb t\u1eeb ch\u1ed1i');
+                        showToast('Truy cập bị từ chối', "error");
                     } else {
-                        alert(data.message || "Đã xảy ra lỗi trong quá trình xác thực. Vui lòng thử lại sau.");
+                        showToast(data.message || "Đã xảy ra lỗi trong quá trình xác thực. Vui lòng thử lại sau.", "error");
                     }
                 })
                 .catch(err => {
@@ -16306,7 +16324,7 @@ function hexToRgba(hex, alpha) {
                         showToast(`Đã vào bằng phiên lưu trên máy (Offline)`);
                         document.getElementById('auth-modal').style.display = 'none';
                     } else {
-                        alert("Không thể kết nối máy chủ xác thực. Vui lòng kiểm tra đường truyền mạng và thử lại.");
+                        showToast("Không thể kết nối máy chủ xác thực. Vui lòng kiểm tra đường truyền mạng và thử lại.", "error");
                     }
                 });
         }
@@ -17552,6 +17570,8 @@ function hexToRgba(hex, alpha) {
             function renderFormulaFilterDrawer() {
                 let body = document.getElementById('gp-fm-filter-drawer-body');
                 if (!body || typeof fmState === 'undefined') return;
+                let prevKey = (focusedEl && focusedEl.dataset && focusedEl.dataset.fmFilterKey) ? focusedEl.dataset.fmFilterKey : '';
+                let isDrawerActive = getActiveLayer().type === 'fm-filter-drawer';
                 let chaps = [];
                 fmState.items.forEach(it => { if (it.chapter && !chaps.includes(it.chapter)) chaps.push(it.chapter); });
                 let subs = [];
@@ -17562,26 +17582,26 @@ function hexToRgba(hex, alpha) {
                 if (fmState.chapterFilter !== 'all' && fmState.subchapterFilter !== 'all') {
                     fmState.items.forEach(it => { if (it.chapter === fmState.chapterFilter && it.subchapter === fmState.subchapterFilter && it.group && !grps.includes(it.group)) grps.push(it.group); });
                 }
-                let col1 = `<button type="button" class="gp-fm-drawer-item${!fmState.onlySelected && fmState.chapterFilter === 'all' ? ' is-active' : ''}" onclick="setFormulaChapter('all'); window.XboxGamepad.renderFormulaFilterDrawer();">Tất cả (${fmState.items.length})</button>`
+                let col1 = `<button type="button" class="gp-fm-drawer-item${!fmState.onlySelected && fmState.chapterFilter === 'all' ? ' is-active' : ''}" data-fm-filter-key="chap:all" onclick="setFormulaChapter('all'); window.XboxGamepad.renderFormulaFilterDrawer();">Tất cả (${fmState.items.length})</button>`
                     + chaps.map(ch => {
                         let cnt = fmState.items.filter(it => it.chapter === ch).length;
-                        return `<button type="button" class="gp-fm-drawer-item${!fmState.onlySelected && fmState.chapterFilter === ch ? ' is-active' : ''}" onclick="setFormulaChapter('${escapeHtml(ch).replace(/'/g, "\\'")}'); window.XboxGamepad.renderFormulaFilterDrawer();">${escapeHtml(ch)} (${cnt})</button>`;
+                        return `<button type="button" class="gp-fm-drawer-item${!fmState.onlySelected && fmState.chapterFilter === ch ? ' is-active' : ''}" data-fm-filter-key="${escapeHtml('chap:' + ch)}" onclick="setFormulaChapter('${escapeHtml(ch).replace(/'/g, "\\'")}'); window.XboxGamepad.renderFormulaFilterDrawer();">${escapeHtml(ch)} (${cnt})</button>`;
                     }).join('');
                 let col2 = fmState.chapterFilter === 'all'
                     ? `<div style="font-size:13.5px; color:var(--text-muted); padding:8px;">Chọn một Chương ở cột 1 để lọc Mục con.</div>`
-                    : (`<button type="button" class="gp-fm-drawer-item${fmState.subchapterFilter === 'all' ? ' is-active' : ''}" onclick="setFormulaSubchapter('all'); window.XboxGamepad.renderFormulaFilterDrawer();">Tất cả mục con</button>`
+                    : (`<button type="button" class="gp-fm-drawer-item${fmState.subchapterFilter === 'all' ? ' is-active' : ''}" data-fm-filter-key="sub:all" onclick="setFormulaSubchapter('all'); window.XboxGamepad.renderFormulaFilterDrawer();">Tất cả mục con</button>`
                         + subs.map(s => {
                             let cnt = fmState.items.filter(it => it.chapter === fmState.chapterFilter && it.subchapter === s).length;
-                            return `<button type="button" class="gp-fm-drawer-item${fmState.subchapterFilter === s ? ' is-active' : ''}" onclick="setFormulaSubchapter('${escapeHtml(s).replace(/'/g, "\\'")}'); window.XboxGamepad.renderFormulaFilterDrawer();">${escapeHtml(s)} (${cnt})</button>`;
+                            return `<button type="button" class="gp-fm-drawer-item${fmState.subchapterFilter === s ? ' is-active' : ''}" data-fm-filter-key="${escapeHtml('sub:' + s)}" onclick="setFormulaSubchapter('${escapeHtml(s).replace(/'/g, "\\'")}'); window.XboxGamepad.renderFormulaFilterDrawer();">${escapeHtml(s)} (${cnt})</button>`;
                         }).join(''));
                 let col3 = (fmState.chapterFilter === 'all' || fmState.subchapterFilter === 'all')
                     ? `<div style="font-size:13.5px; color:var(--text-muted); padding:8px;">Chọn Mục con ở cột 2 để lọc Trường hợp.</div>`
                     : (!grps.length
                         ? `<div style="font-size:13.5px; color:var(--text-muted); padding:8px;">Mục này không chia trường hợp nhỏ (${fmState.items.filter(it => it.chapter === fmState.chapterFilter && it.subchapter === fmState.subchapterFilter).length} công thức).</div>`
-                        : (`<button type="button" class="gp-fm-drawer-item${fmState.groupFilter === 'all' ? ' is-active' : ''}" onclick="setFormulaGroup('all'); window.XboxGamepad.renderFormulaFilterDrawer();">Tất cả trường hợp</button>`
+                        : (`<button type="button" class="gp-fm-drawer-item${fmState.groupFilter === 'all' ? ' is-active' : ''}" data-fm-filter-key="grp:all" onclick="setFormulaGroup('all'); window.XboxGamepad.renderFormulaFilterDrawer();">Tất cả trường hợp</button>`
                             + grps.map(gr => {
                                 let cnt = fmState.items.filter(it => it.chapter === fmState.chapterFilter && it.subchapter === fmState.subchapterFilter && it.group === gr).length;
-                                return `<button type="button" class="gp-fm-drawer-item${fmState.groupFilter === gr ? ' is-active' : ''}" onclick="setFormulaGroup('${escapeHtml(gr).replace(/'/g, "\\'")}'); window.XboxGamepad.renderFormulaFilterDrawer();">${escapeHtml(gr)} (${cnt})</button>`;
+                                return `<button type="button" class="gp-fm-drawer-item${fmState.groupFilter === gr ? ' is-active' : ''}" data-fm-filter-key="${escapeHtml('grp:' + gr)}" onclick="setFormulaGroup('${escapeHtml(gr).replace(/'/g, "\\'")}'); window.XboxGamepad.renderFormulaFilterDrawer();">${escapeHtml(gr)} (${cnt})</button>`;
                             }).join('')));
                 let selCnt = typeof getFmSelectedCount === 'function' ? getFmSelectedCount() : 0;
                 let revCnt = fmState.items.filter((_, i) => typeof getFmProgress === 'function' && getFmProgress(i) === 'weak').length;
@@ -17592,11 +17612,20 @@ function hexToRgba(hex, alpha) {
                     <div class="gp-fm-filter-col"><div class="gp-fm-filter-col-title">3. Trường hợp</div>${col3}</div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:8px; border-top:1px solid var(--panel-border);">
-                    ${selCnt > 0 ? `<button type="button" class="gp-fm-drawer-item${fmState.onlySelected ? ' is-active' : ''}" style="width:auto;" onclick="toggleFormulaSelectedFilter(); window.XboxGamepad.renderFormulaFilterDrawer();">★ Đã chọn (${selCnt})</button>` : ''}
-                    ${revCnt > 0 ? `<button type="button" class="gp-fm-drawer-item${!fmState.onlySelected && fmState.onlyNeedReview ? ' is-active' : ''}" style="width:auto;" onclick="toggleFormulaNeedReviewFilter(); window.XboxGamepad.renderFormulaFilterDrawer();">Cần ôn (${revCnt})</button>` : ''}
-                    <button type="button" class="gp-fm-drawer-item${!fmState.onlySelected && fmState.onlyWeak && !fmState.onlyNeedReview ? ' is-active' : ''}" style="width:auto;" onclick="toggleFormulaWeakFilter(); window.XboxGamepad.renderFormulaFilterDrawer();">Chưa thuộc (${unmCnt})</button>
-                    <button type="button" class="gp-fm-drawer-item" style="width:auto; color:#fca5a5;" onclick="resetFormulaProgress(); window.XboxGamepad.renderFormulaFilterDrawer();">Đặt lại tiến độ</button>
+                    ${selCnt > 0 ? `<button type="button" class="gp-fm-drawer-item${fmState.onlySelected ? ' is-active' : ''}" data-fm-filter-key="flag:selected" style="width:auto;" onclick="toggleFormulaSelectedFilter(); window.XboxGamepad.renderFormulaFilterDrawer();">★ Đã chọn (${selCnt})</button>` : ''}
+                    ${revCnt > 0 ? `<button type="button" class="gp-fm-drawer-item${!fmState.onlySelected && fmState.onlyNeedReview ? ' is-active' : ''}" data-fm-filter-key="flag:review" style="width:auto;" onclick="toggleFormulaNeedReviewFilter(); window.XboxGamepad.renderFormulaFilterDrawer();">Cần ôn (${revCnt})</button>` : ''}
+                    <button type="button" class="gp-fm-drawer-item${!fmState.onlySelected && fmState.onlyWeak && !fmState.onlyNeedReview ? ' is-active' : ''}" data-fm-filter-key="flag:weak" style="width:auto;" onclick="toggleFormulaWeakFilter(); window.XboxGamepad.renderFormulaFilterDrawer();">Chưa thuộc (${unmCnt})</button>
+                    <button type="button" class="gp-fm-drawer-item" data-fm-filter-key="act:reset" style="width:auto; color:#fca5a5;" onclick="resetFormulaProgress(() => window.XboxGamepad && window.XboxGamepad.renderFormulaFilterDrawer());">Đặt lại tiến độ</button>
                 </div>`;
+                if (isDrawerActive) {
+                    let target = null;
+                    if (prevKey) {
+                        let btns = Array.from(body.querySelectorAll('[data-fm-filter-key]'));
+                        target = btns.find(b => b.dataset.fmFilterKey === prevKey) || null;
+                    }
+                    if (!target) target = body.querySelector('.gp-fm-drawer-item.is-active') || getCandidates(body)[0];
+                    if (target) setFocus(target);
+                }
             }
 
             function openFormulaFilterDrawer() {
@@ -18088,27 +18117,29 @@ function hexToRgba(hex, alpha) {
                     return;
                 }
                 let layer = getActiveLayer();
-                if (layer.type === 'fm-unit-picker') txt = `Chọn Đơn vị (Xbox): D-Pad/A chọn · LB/RB đổi tab · X xóa lùi · ☰ xác nhận · B đóng`;
-                else if (layer.type === 'fm-filter-drawer') txt = `Bộ lọc 3 tầng (Xbox): D-Pad/A chọn · B Áp dụng & Đóng`;
-                else if (layer.type === 'fm-quick-menu') txt = `Tùy chọn nhanh (Xbox): D-Pad/A chọn · B đóng`;
+                if (layer.type === 'fm-unit-picker') txt = `Đơn vị: D-Pad/A chọn · LB/RB tab · X xóa · ☰ xong · B đóng`;
+                else if (layer.type === 'fm-filter-drawer') txt = `Lọc 3 tầng: D-Pad/A chọn · B áp dụng & đóng`;
+                else if (layer.type === 'fm-quick-menu') txt = `Tùy chọn nhanh: D-Pad/A chọn · B đóng`;
                 else if (layer.type === 'formula' && typeof fmState !== 'undefined') {
-                    if (fmState.tab === 'sheet') txt = `Tra cứu (Xbox): D-Pad di chuyển · A mở/che · X chọn ôn · Y tìm kiếm · LT/RT chương · ⧉ lọc · LB/RB đổi Tab · RS cuộn`;
-                    else if (fmState.tab === 'flashcard') txt = `Thẻ nhớ (Xbox): A lật thẻ · Y gợi ý · X Đã thuộc · L3 Cần ôn · LT/RT đổi thẻ · R3 trộn · ⧉ lọc · LB/RB đổi Tab`;
+                    if (fmState.tab === 'sheet') txt = `Tra cứu: A mở/che · X chọn · Y tìm · LT/RT chương · ⧉ lọc · LB/RB tab · RS cuộn`;
+                    else if (fmState.tab === 'flashcard') txt = `Thẻ nhớ: A lật · Y gợi ý · X thuộc · L3 ôn · LT/RT thẻ · R3 trộn · LB/RB tab`;
                     else if (fmState.tab === 'quiz') {
+                        let nextHint = fmState.quizAnswered ? ' · ☰ câu tiếp' : '';
                         txt = isFormulaAbxyContext()
-                            ? `Trắc nghiệm Nhanh (Xbox): A/B/X/Y chọn đáp án · LT/RT đổi chế độ · L3 tắt nhanh · LB/RB đổi Tab`
-                            : `Trắc nghiệm (Xbox): D-Pad/A chọn · LT/RT đổi chế độ · X thuộc · L3 nhanh ABXY · RS cuộn · LB/RB đổi Tab`;
+                            ? `TN Nhanh: A/B/X/Y chọn · Giữ B thoát · LT/RT chế độ${nextHint} · LB/RB tab`
+                            : `Trắc nghiệm: D-Pad/A chọn · LT/RT chế độ · X thuộc · L3 ABXY${nextHint} · LB/RB tab`;
                     } else {
                         txt = fmState.bldMode === 'type'
-                            ? `Tự điền (Xbox): D-Pad/A chèn phím · LT/RT đổi 4 nhóm · X xóa lùi · Y đổi Ghép · ☰ Kiểm tra · LB/RB đổi Tab`
-                            : `Ghép CT (Xbox): D-Pad/A chọn/xóa mảnh · X xóa cuối · Y đổi Tự nhập · ☰ Kiểm tra · LB/RB đổi Tab`;
+                            ? `Tự điền: A chèn · LT/RT nhóm · X xóa · Y ghép · R3 đơn vị · ☰ kiểm tra · LB/RB tab`
+                            : `Ghép CT: A chọn · X xóa · Y tự nhập · R3 đơn vị · ☰ kiểm tra · LB/RB tab`;
                     }
                 }
                 else if (layer.type === 'nav-grid') txt = `Lưới câu: D-Pad chọn · ${gl.lb}/${gl.rb} lọc · ${gl.a} nhảy tới câu · ${gl.b} đóng`;
                 else if (layer.type === 'keypad') {
                     let qs = document.getElementById('quiz-screen');
                     let inQuiz = !!(qs && qs.style.display !== 'none');
-                    txt = `Bàn phím ${saLayout === 'abc' ? (saViMode ? 'ABC (VI)' : 'ABC (EN)') : '123'}: D-Pad/${gl.a} nhập · ${gl.lb}/${gl.rb} đổi 123/ABC${inQuiz ? ` · ${gl.lt}/${gl.rt} đổi phần` : ''} · ${gl.x} xóa · ${gl.y} cách · ${gl.menu} xong · ${gl.b} đóng`;
+                    let shiftHint = saLayout === 'abc' ? ` · ${gl.l3} Shift` : '';
+                    txt = `Bàn phím ${saLayout === 'abc' ? (saViMode ? 'ABC (VI)' : 'ABC (EN)') : '123'}: D-Pad/${gl.a} nhập · ${gl.lb}/${gl.rb} đổi 123/ABC${shiftHint}${inQuiz ? ` · ${gl.lt}/${gl.rt} phần` : ''} · ${gl.x} xóa · ${gl.y} cách · ${gl.menu} xong · ${gl.b} đóng`;
                 }
                 else if (layer.type === 'confirm' || layer.type === 'modal' || layer.type === 'help') txt = `Hộp thoại: D-Pad di chuyển · ${gl.a} đồng ý · ${gl.b} đóng`;
                 else if (layer.type === 'flashcard') txt = `Flashcard: ${gl.a} Lật thẻ · ${gl.lb}/${gl.rb} Đổi thẻ · ${gl.x} Đã thuộc · ${gl.y} Trộn · ${gl.b} Trang chủ`;
@@ -18183,6 +18214,10 @@ function hexToRgba(hex, alpha) {
             }
 
             function getActiveLayer() {
+                let banEl = document.getElementById('ip-ban-screen');
+                if (banEl && banEl.style.display !== 'none') return { type: 'locked', root: banEl };
+                let lockEl = document.getElementById('site-lock-screen');
+                if (lockEl && lockEl.style.display !== 'none') return { type: 'locked', root: lockEl };
                 let lb = document.querySelector('.img-lightbox');
                 if (lb && lb.style.display !== 'none') return { type: 'lightbox', root: lb };
                 let cm = document.getElementById('gp-confirm-modal');
@@ -18228,7 +18263,12 @@ function hexToRgba(hex, alpha) {
             }
 
             function getCandidates(root) {
-                return Array.from((root || document.body).querySelectorAll(FOCUS_SEL)).filter(el => {
+                let list = Array.from((root || document.body).querySelectorAll(FOCUS_SEL));
+                if (root && root.id === 'manage-screen') {
+                    let tb = document.querySelector('.top-toolbar');
+                    if (tb) list = [...Array.from(tb.querySelectorAll(FOCUS_SEL)), ...list];
+                }
+                return list.filter(el => {
                     if (!isVisibleEl(el)) return false;
                     if (el.closest('label.option-item') && el !== el.closest('label.option-item')) return false;
                     if (el.closest('.tf-square-btn') && el !== el.closest('.tf-square-btn')) return false;
@@ -18461,10 +18501,22 @@ function hexToRgba(hex, alpha) {
                 updateContextBar();
             }
 
+            function isTextEntryInput(el) {
+                if (!el) return false;
+                if (el.tagName === 'TEXTAREA') return true;
+                if (el.tagName === 'INPUT') {
+                    return !/^(checkbox|radio|button|submit|reset|range|file|color|hidden)$/i.test(el.type || 'text');
+                }
+                return false;
+            }
+            let saPrevViMode = null;
+
             function handleKeypadDirection(dir) {
+                let kp = document.getElementById('gp-sa-keypad');
                 let pane = document.getElementById(saLayout === 'abc' ? 'gp-sa-pane-abc' : 'gp-sa-pane-num');
                 if (!pane) return;
-                let keys = Array.from(pane.querySelectorAll('.gp-sa-key')).filter(isVisibleEl);
+                let headBtns = kp ? Array.from(kp.querySelectorAll('.gp-sa-head button')).filter(isVisibleEl) : [];
+                let keys = [...headBtns, ...Array.from(pane.querySelectorAll('.gp-sa-key')).filter(isVisibleEl)];
                 if (!keys.length) return;
                 if (!focusedEl || !keys.includes(focusedEl)) { setFocus(keys[0]); return; }
                 let rows = [];
@@ -18504,15 +18556,28 @@ function hexToRgba(hex, alpha) {
                 saTargetInput = inp;
                 let kp = document.getElementById('gp-sa-keypad');
                 let prev = document.getElementById('gp-sa-preview-text');
-                if (prev) prev.textContent = inp.value || '';
-                let autoLayout = 'num';
-                let m = String(inp.id || '').match(/^sa_(\d+)$/);
-                if (m && typeof activeQuizQuestions !== 'undefined') {
-                    let q = activeQuizQuestions[parseInt(m[1], 10)];
+                let isPw = inp.type === 'password';
+                if (prev) prev.textContent = isPw ? '•'.repeat((inp.value || '').length) : (inp.value || '');
+                let isSa = /^sa_\d+$/.test(String(inp.id || ''));
+                let autoLayout = (inp.type === 'number' || isSa) ? 'num' : 'abc';
+                if (isSa && typeof activeQuizQuestions !== 'undefined') {
+                    let m = String(inp.id || '').match(/^sa_(\d+)$/);
+                    let q = m ? activeQuizQuestions[parseInt(m[1], 10)] : null;
                     if (q && Array.isArray(q.answers) && q.answers.length) {
                         let fitsNum = q.answers.some(a => /^[0-9a-eA-E\s,.\-\/%;:()]+$/.test(String(a || '').trim()));
                         if (!fitsNum) autoLayout = 'abc';
                     }
+                }
+                if (isPw) {
+                    if (saPrevViMode === null) saPrevViMode = saViMode;
+                    saViMode = false;
+                    let viBtn = document.getElementById('gp-sa-tab-vi');
+                    if (viBtn) { viBtn.classList.remove('is-active'); viBtn.textContent = 'EN'; }
+                } else if (saPrevViMode !== null) {
+                    saViMode = saPrevViMode;
+                    saPrevViMode = null;
+                    let viBtn = document.getElementById('gp-sa-tab-vi');
+                    if (viBtn) { viBtn.classList.toggle('is-active', !!saViMode); viBtn.textContent = saViMode ? 'VI' : 'EN'; }
                 }
                 setSaShift(false);
                 if (kp) kp.style.display = 'block';
@@ -18522,6 +18587,12 @@ function hexToRgba(hex, alpha) {
             function closeSaKeypad(commitAndCheck, opts) {
                 let kp = document.getElementById('gp-sa-keypad');
                 if (kp) kp.style.display = 'none';
+                if (saPrevViMode !== null) {
+                    saViMode = saPrevViMode;
+                    saPrevViMode = null;
+                    let viBtn = document.getElementById('gp-sa-tab-vi');
+                    if (viBtn) { viBtn.classList.toggle('is-active', !!saViMode); viBtn.textContent = saViMode ? 'VI' : 'EN'; }
+                }
                 let target = saTargetInput;
                 saTargetInput = null;
                 if (target) {
@@ -18758,16 +18829,18 @@ function hexToRgba(hex, alpha) {
                 }
                 saTargetInput.dispatchEvent(new Event('input', { bubbles: true }));
                 let prev = document.getElementById('gp-sa-preview-text');
-                if (prev) prev.textContent = saTargetInput.value;
+                if (prev) prev.textContent = saTargetInput.type === 'password' ? '•'.repeat((saTargetInput.value || '').length) : saTargetInput.value;
                 vibrate(15, 0.2, 0.05);
             }
 
+            let helpReturnFocusEl = null, confirmReturnFocusEl = null;
             function openConfirm(titleOrMsg, msgOrCb, maybeCb) {
                 let msg = titleOrMsg, cb = msgOrCb;
                 if (typeof maybeCb === 'function') {
                     msg = [titleOrMsg, msgOrCb].filter(Boolean).join('\n');
                     cb = maybeCb;
                 }
+                confirmReturnFocusEl = focusedEl;
                 confirmCb = typeof cb === 'function' ? cb : null;
                 let m = document.getElementById('gp-confirm-modal');
                 let msgEl = document.getElementById('gp-confirm-msg');
@@ -18781,19 +18854,26 @@ function hexToRgba(hex, alpha) {
                 let m = document.getElementById('gp-confirm-modal');
                 if (m) m.style.display = 'none';
                 let cb = confirmCb;
+                let retEl = confirmReturnFocusEl;
                 confirmCb = null;
+                confirmReturnFocusEl = null;
                 if (accepted && cb) cb();
+                else if (retEl && retEl.isConnected && isVisibleEl(retEl)) setFocus(retEl);
             }
 
             function toggleHelp(force) {
                 let hp = document.getElementById('gp-help-popover');
                 if (!hp) return;
                 let willOpen = typeof force === 'boolean' ? force : (hp.style.display === 'none' || !hp.style.display);
+                if (willOpen) helpReturnFocusEl = focusedEl;
                 hp.style.display = willOpen ? 'flex' : 'none';
                 syncPrefsUI();
                 if (willOpen) {
-                    let closeBtn = hp.querySelector('.btn');
+                    let closeBtn = document.getElementById('gp-help-close-btn') || hp.querySelector('select, input, button');
                     if (closeBtn) setFocus(closeBtn);
+                } else if (helpReturnFocusEl && helpReturnFocusEl.isConnected && isVisibleEl(helpReturnFocusEl)) {
+                    setFocus(helpReturnFocusEl);
+                    helpReturnFocusEl = null;
                 }
             }
 
@@ -18824,7 +18904,7 @@ function hexToRgba(hex, alpha) {
                         let first = getCandidates(layer.root)[0];
                         if (first) setFocus(first);
                     }
-                    if (focusedEl && layer.type === 'modal' && (layer.id === 'fm-editor-modal' || layer.id === 'fm-share-modal') && (focusedEl.tagName === 'INPUT' || focusedEl.tagName === 'TEXTAREA') && focusedEl.type !== 'checkbox') {
+                    if (focusedEl && isTextEntryInput(focusedEl) && !focusedEl.disabled && !focusedEl.readOnly) {
                         openSaKeypad(focusedEl);
                         vibrate(18, 0.25, 0.08);
                         return;
@@ -18856,21 +18936,32 @@ function hexToRgba(hex, alpha) {
                 }
                 if (layer.type === 'keypad') {
                     if (focusedEl && focusedEl.dataset && focusedEl.dataset.gpKey) applySaKey(focusedEl.dataset.gpKey);
+                    else if (focusedEl && typeof focusedEl.click === 'function') { focusedEl.click(); vibrate(18, 0.25, 0.08); }
                     return;
                 }
                 if (layer.type === 'flashcard') {
+                    if (focusedEl && focusedEl.closest && !focusedEl.closest('#fc-card') && typeof focusedEl.click === 'function') {
+                        focusedEl.click();
+                        vibrate(20, 0.3, 0.1);
+                        return;
+                    }
                     if (typeof flipFlashcard === 'function') flipFlashcard();
                     vibrate(20, 0.3, 0.1);
                     return;
                 }
                 if (layer.type === 'manage') {
-                    if (!focusedEl || !layer.root.contains(focusedEl)) {
+                    if (!focusedEl || (!layer.root.contains(focusedEl) && !(focusedEl.closest && focusedEl.closest('.top-toolbar')))) {
                         let firstCard = layer.root.querySelector('.deck-card');
                         if (firstCard && isVisibleEl(firstCard)) setFocus(firstCard);
                     }
                     if (focusedEl && focusedEl.classList.contains('deck-card')) {
                         let sid = focusedEl.getAttribute('data-set-id');
                         if (sid && typeof openSet === 'function') { openSet(sid); vibrate(22, 0.35, 0.12); }
+                        return;
+                    }
+                    if (focusedEl && isTextEntryInput(focusedEl) && !focusedEl.disabled && !focusedEl.readOnly) {
+                        openSaKeypad(focusedEl);
+                        vibrate(18, 0.25, 0.08);
                         return;
                     }
                     if (focusedEl) { focusedEl.click(); vibrate(20, 0.3, 0.1); }
@@ -18910,13 +19001,18 @@ function hexToRgba(hex, alpha) {
                         }
                         return;
                     }
-                    if (focusedEl.classList.contains('sa-input')) {
+                    if (isTextEntryInput(focusedEl) && !focusedEl.disabled && !focusedEl.readOnly) {
                         openSaKeypad(focusedEl);
                         vibrate(18, 0.25, 0.08);
                         return;
                     }
                     focusedEl.click();
                     vibrate(20, 0.3, 0.1);
+                    return;
+                }
+                if (focusedEl && isTextEntryInput(focusedEl) && !focusedEl.disabled && !focusedEl.readOnly) {
+                    openSaKeypad(focusedEl);
+                    vibrate(18, 0.25, 0.08);
                     return;
                 }
                 if (focusedEl) { focusedEl.click(); vibrate(20, 0.3, 0.1); }
@@ -18972,6 +19068,16 @@ function hexToRgba(hex, alpha) {
                 }
                 if (layer.type === 'setup' || layer.type === 'flashcard' || layer.type === 'result') {
                     if (typeof backToManager === 'function') backToManager();
+                    return;
+                }
+                if (layer.type === 'manage') {
+                    let openMenus = Array.from(document.querySelectorAll('.deck-overflow-menu.is-open'));
+                    if (openMenus.length) { openMenus.forEach(m => m.classList.remove('is-open')); return; }
+                    let formBox = document.getElementById('new-set-form-box');
+                    if (formBox && formBox.style.display && formBox.style.display !== 'none') {
+                        formBox.style.display = 'none';
+                        return;
+                    }
                 }
             }
 
@@ -19461,6 +19567,7 @@ function hexToRgba(hex, alpha) {
                 if (!isDown(1)) {
                     if (prevBtns[1] && !bLongFired) {
                         if (abxyNow && bPressContext === 'abxy') selectAbxyOption(1);
+                        else if (fmAbxyNow && bPressContext === 'fmabxy') selectFormulaAbxyOption(1);
                         else if (tfNow && bPressContext === 'tf') selectTfAnswer(false);
                     }
                     bPressContext = '';
@@ -19476,7 +19583,10 @@ function hexToRgba(hex, alpha) {
                     }
                 } else if (fmAbxyNow) {
                     if (isDown(0) && !prevBtns[0]) selectFormulaAbxyOption(0);
-                    if (isDown(1) && !prevBtns[1]) { bPressContext = 'fmabxy'; bDownAt = ts; bLongFired = false; selectFormulaAbxyOption(1); }
+                    if (isDown(1)) {
+                        if (!prevBtns[1]) { bPressContext = 'fmabxy'; bDownAt = ts; bLongFired = false; }
+                        else if (bPressContext === 'fmabxy' && !bLongFired && ts - bDownAt >= 600) { bLongFired = true; handlePressB(); }
+                    }
                     if (isDown(2) && !prevBtns[2]) selectFormulaAbxyOption(2);
                     if (isDown(3) && !prevBtns[3]) selectFormulaAbxyOption(3);
                 } else if (tfNow) {
@@ -19534,7 +19644,19 @@ function hexToRgba(hex, alpha) {
 
                 if (isDown(11) && !prevBtns[11]) {
                     let curL11 = getActiveLayer();
-                    if (curL11.type === 'formula' && typeof fmState !== 'undefined') {
+                    if (curL11.type === 'result') {
+                        let wrongCards = Array.from(document.querySelectorAll('#review-container .review-card[data-status="incorrect"]')).filter(isVisibleEl);
+                        if (wrongCards.length) {
+                            let ci = wrongCards.indexOf(focusedEl);
+                            let ni = (ci + 1) % wrongCards.length;
+                            setFocus(wrongCards[ni], true);
+                            try { wrongCards[ni].scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e) {}
+                            showJumpToast(`Câu sai ${ni + 1} / ${wrongCards.length}`);
+                            vibrate(18, 0.25, 0.08);
+                        } else {
+                            showJumpToast('Không có câu sai');
+                        }
+                    } else if (curL11.type === 'formula' && typeof fmState !== 'undefined') {
                         if (fmState.tab === 'sheet' && typeof toggleFormulaDetails === 'function') { toggleFormulaDetails(); vibrate(15, 0.2, 0.05); }
                         else if (fmState.tab === 'flashcard' && typeof shuffleFormulaFlashcards === 'function') { shuffleFormulaFlashcards(); vibrate(18, 0.25, 0.08); }
                         else if (fmState.tab === 'quiz') {
@@ -19607,6 +19729,19 @@ function hexToRgba(hex, alpha) {
                 startLoop();
             }
 
+            function resetTransientInputs() {
+                prevBtns.fill(false);
+                trigState.lt = false; trigState.rt = false; trigState.ltDownAt = 0; trigState.rtDownAt = 0; trigState.ltComboUsed = false; trigState.rtComboUsed = false;
+                ltRtDownAt = 0; ltRtFired = false;
+                bumperHold.lb.down = false; bumperHold.lb.fast = false; bumperHold.lb.nextAt = 0;
+                bumperHold.rb.down = false; bumperHold.rb.fast = false; bumperHold.rb.nextAt = 0;
+                stickDir = null;
+                ['up', 'down', 'left', 'right'].forEach(d => { dirState[d].active = false; dirState[d].count = 0; dirState[d].nextAt = 0; });
+                viewDownAt = 0; viewLongFired = false;
+                l3DownAt = 0; l3LongFired = false;
+                bDownAt = 0; bLongFired = false; bPressContext = '';
+            }
+
             function onDisconnected() {
                 if (getActivePad()) return;
                 if (quizActive) {
@@ -19623,8 +19758,7 @@ function hexToRgba(hex, alpha) {
                 navGridMode = false;
                 if (mouseMode) setMouseMode(false, true);
                 connected = false;
-                prefs.formulaForceStandardUI = false;
-                savePrefs();
+                resetTransientInputs();
                 cleanupFormula10ft();
                 document.body.classList.remove('gp-connected');
                 deactivateNavMode();
@@ -19636,8 +19770,9 @@ function hexToRgba(hex, alpha) {
                 if (typeof showToast === 'function') showToast(`Đã kết nối tay cầm ${g().label}! Bấm giữ nút ${g().view} để xem sơ đồ nút.`);
             });
             window.addEventListener('gamepaddisconnected', onDisconnected);
+            window.addEventListener('blur', resetTransientInputs);
             document.addEventListener('visibilitychange', () => {
-                if (document.hidden) stopLoop();
+                if (document.hidden) { resetTransientInputs(); stopLoop(); }
                 else if (connected && getActivePad()) startLoop();
             });
             document.addEventListener('mousemove', e => {
