@@ -1,8 +1,25 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-25-audit-fixes';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-26-modular-split';
+const SW_BASE_PATH = new URL('./', self.location.href).pathname;
 const CORE_ASSETS = [
     './',
     './index.html',
-    './de_thi.json'
+    './de_thi.json',
+    './css/base.css',
+    './css/quiz.css',
+    './css/features.css',
+    './css/xbox.css',
+    './css/formula.css',
+    './js/app-core.js',
+    './js/bg-fx.js',
+    './js/deck-manager.js',
+    './js/formula-engine.js',
+    './js/quiz-parser.js',
+    './js/highlighter.js',
+    './js/quiz-engine.js',
+    './js/flashcards.js',
+    './js/auth-admin.js',
+    './js/translate.js',
+    './js/xbox-gamepad.js'
 ];
 const MATHJAX_ENTRY_URL = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
 
@@ -10,7 +27,11 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) =>
             Promise.all([
-                ...CORE_ASSETS.map((url) => cache.add(url).catch(() => {})),
+                ...CORE_ASSETS.map((url) =>
+                    fetch(new Request(url, { cache: 'reload' }))
+                        .then((res) => { if (res && res.ok) return cache.put(url, res); })
+                        .catch(() => {})
+                ),
                 fetch(MATHJAX_ENTRY_URL, { mode: 'cors' })
                     .then((res) => { if (res && res.ok) return cache.put(MATHJAX_ENTRY_URL, res); })
                     .catch(() => {})
@@ -88,6 +109,25 @@ self.addEventListener('fetch', (event) => {
                 }
                 return caches.match(cacheKey).then((c) => c || res);
             }).catch(() => caches.match(cacheKey).then((c) => c || caches.match('./')))
+        );
+        return;
+    }
+
+    const isSplitStaticAsset = url.pathname.startsWith(SW_BASE_PATH)
+        && (url.pathname.endsWith('.css') || url.pathname.endsWith('.js'))
+        && !url.pathname.endsWith('/sw.js');
+
+    if (isSplitStaticAsset) {
+        const cacheKey = new Request(url.origin + url.pathname);
+        event.respondWith(
+            fetch(req).then((res) => {
+                if (res && res.ok) {
+                    const copy = res.clone();
+                    event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {}));
+                    return res;
+                }
+                return caches.match(cacheKey).then((c) => c || caches.match(req)).then((c) => c || res);
+            }).catch(() => caches.match(cacheKey).then((c) => c || caches.match(req)).then((c) => c || new Response('', { status: 503 })))
         );
     }
 });
