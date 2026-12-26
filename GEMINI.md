@@ -16,3 +16,9 @@
 - Khi nhận được yêu cầu chưa đủ thông tin, thông số, dữ liệu đầu vào hoặc thiếu tài nguyên để thực hiện:
   - TUYỆT ĐỐI KHÔNG tự tiện suy diễn, đoán mò hoặc thực hiện hành động dựa trên giả định mơ hồ.
   - Phải chủ động đặt câu hỏi làm rõ cụ thể, tập trung vào các điểm còn thiếu cho đến khi có đủ thông tin và tài nguyên cần thiết mới bắt đầu triển khai.
+
+## 5. Tự động Commit & Push sau khi sửa xong (Auto Git Push)
+- Sau khi hoàn tất chỉnh sửa mã nguồn/dữ liệu và **đã kiểm tra cú pháp/test đạt**:
+  - Stage đúng các tệp vừa chỉnh sửa (không dùng `git add -A` để tránh đẩy nhầm tệp tạm hoặc tệp chưa theo dõi).
+  - Commit với thông điệp ngắn gọn, rõ nghĩa rồi chạy `git push origin main`.
+- KHÔNG tự push khi kiểm thử còn lỗi, không dùng `--force`, và báo ngay nếu push thất bại do mạng hoặc xác thực Git.
