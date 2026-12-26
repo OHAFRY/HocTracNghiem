@@ -3011,6 +3011,10 @@
         }
 
         /* === XBOX GAMEPAD CONTROLLER UI === */
+        body.gp-hide-cursor,
+        body.gp-hide-cursor * {
+            cursor: none !important;
+        }
         body.gp-nav-active .gp-focus {
             outline: 3px solid var(--accent-color) !important;
             outline-offset: 2px;
@@ -18190,6 +18194,7 @@ function hexToRgba(hex, alpha) {
             }
 
             function activateNavMode() {
+                document.body.classList.add('gp-hide-cursor');
                 if (!navActive) {
                     navActive = true;
                     document.body.classList.add('gp-nav-active');
@@ -18197,6 +18202,7 @@ function hexToRgba(hex, alpha) {
             }
 
             function deactivateNavMode() {
+                document.body.classList.remove('gp-hide-cursor');
                 if (navActive) {
                     navActive = false;
                     document.body.classList.remove('gp-nav-active');
@@ -19723,6 +19729,7 @@ function hexToRgba(hex, alpha) {
             function onConnected() {
                 connected = true;
                 document.body.classList.add('gp-connected');
+                document.body.classList.add('gp-hide-cursor');
                 applyPrefsToDom();
                 syncFormula10ftMode({ silent: false });
                 updateContextBar();
