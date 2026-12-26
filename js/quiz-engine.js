@@ -534,6 +534,9 @@
         function clearFocusAdvanceTimer() {
             if(window.__focusAdvanceTimer) { clearTimeout(window.__focusAdvanceTimer); window.__focusAdvanceTimer = null; }
         }
+        function clearFocusScrollSettleTimer() {
+            if(window.__focusScrollSettleTimer) { clearTimeout(window.__focusScrollSettleTimer); window.__focusScrollSettleTimer = null; }
+        }
         function hideSelectionPopovers() {
             if(typeof closeHlNotePopover === 'function') closeHlNotePopover();
             let tp = document.getElementById('translate-quick-popover');
@@ -694,8 +697,73 @@
             syncMobilePassageFab();
         }
 
+        function getFocusOneUsableInsets() {
+            let isMobile = window.innerWidth < 900;
+            let topInset = isMobile ? 10 : 14;
+            let bottomInset = isMobile ? 14 : 18;
+            if(isMobile && document.body.classList.contains('quiz-screen-mobile')) bottomInset = 76;
+            let gpBar = document.getElementById('gp-context-bar');
+            if(gpBar && gpBar.offsetParent !== null && getComputedStyle(gpBar).display !== 'none') {
+                bottomInset = Math.max(bottomInset, Math.round(gpBar.getBoundingClientRect().height) + 10);
+            }
+            return { topInset, bottomInset };
+        }
+
+        function computeFocusOneScrollDest(targetBox) {
+            if(!targetBox) return null;
+            let scrollY = window.scrollY || window.pageYOffset || 0;
+            let boxRect = targetBox.getBoundingClientRect();
+            let navBar = document.getElementById('focus-one-q-nav');
+            let navRect = (navBar && navBar.offsetParent !== null) ? navBar.getBoundingClientRect() : null;
+            let boxTop = boxRect.top + scrollY;
+            let boxH = boxRect.height;
+            let fullBottom = (navRect ? Math.max(boxRect.bottom, navRect.bottom) : boxRect.bottom) + scrollY;
+            let fullH = fullBottom - boxTop;
+            let vh = window.innerHeight || 720;
+            let { topInset, bottomInset } = getFocusOneUsableInsets();
+            let usableH = Math.max(180, vh - topInset - bottomInset);
+            if(fullH <= usableH) {
+                return Math.max(0, Math.round(boxTop - (topInset + (usableH - fullH) / 2)));
+            }
+            if(boxH <= usableH) {
+                return Math.max(0, Math.round(boxTop - (topInset + (usableH - boxH) / 2)));
+            }
+            return Math.max(0, Math.round(boxTop - topInset));
+        }
+
+        function scrollQuizBoxIntoView(targetBox, behavior) {
+            if(!targetBox) return null;
+            let qCol = targetBox.closest('.quiz-sec-questions-col');
+            if(qCol && qCol.scrollHeight > qCol.clientHeight + 4 && getComputedStyle(qCol).overflowY !== 'visible') {
+                let cRect = qCol.getBoundingClientRect();
+                let tRect = targetBox.getBoundingClientRect();
+                let offset = (focusOneQuestionMode && tRect.height <= cRect.height - 24)
+                    ? Math.round((cRect.height - tRect.height) / 2)
+                    : 12;
+                let dest = Math.max(0, Math.round(qCol.scrollTop + (tRect.top - cRect.top) - offset));
+                qCol.scrollTo({ top: dest, behavior: behavior || 'smooth' });
+                return { mode: 'col', el: qCol, dest };
+            }
+            let destY;
+            if(focusOneQuestionMode) {
+                destY = computeFocusOneScrollDest(targetBox);
+            } else {
+                let scrollY = window.scrollY || window.pageYOffset || 0;
+                let boxRect = targetBox.getBoundingClientRect();
+                let topOffset = (window.innerWidth < 900) ? 18 : 28;
+                destY = Math.max(0, Math.round(boxRect.top + scrollY - topOffset));
+            }
+            try {
+                window.scrollTo({ top: destY, behavior: behavior || 'smooth' });
+            } catch(e) {
+                window.scrollTo(0, destY);
+            }
+            return { mode: 'win', dest: destY };
+        }
+
         function focusAndScrollQuizQuestion(idx) {
             clearFocusAdvanceTimer();
+            clearFocusScrollSettleTimer();
             hideSelectionPopovers();
             let gpKp = document.getElementById('gp-sa-keypad');
             if(gpKp && gpKp.style.display !== 'none' && window.XboxGamepad && typeof window.XboxGamepad.closeSaKeypad === 'function') {
@@ -714,37 +782,28 @@
             if(typeof toggleMobileNavDrawer === 'function' && window.innerWidth < 900) toggleMobileNavDrawer(false);
             let targetBox = document.getElementById(`q_box_${idx}`);
             if(targetBox) {
-                let qCol = targetBox.closest('.quiz-sec-questions-col');
-                if(qCol && qCol.scrollHeight > qCol.clientHeight + 4 && getComputedStyle(qCol).overflowY !== 'visible') {
-                    let cRect = qCol.getBoundingClientRect();
-                    let tRect = targetBox.getBoundingClientRect();
-                    let dest = Math.max(0, qCol.scrollTop + (tRect.top - cRect.top) - 12);
-                    qCol.scrollTo({ top: dest, behavior: 'smooth' });
-                } else {
-                    let scrollY = window.scrollY || window.pageYOffset || 0;
-                    let boxRect = targetBox.getBoundingClientRect();
-                    let destY;
-                    if(focusOneQuestionMode) {
-                        let navBar = document.getElementById('focus-one-q-nav');
-                        let navRect = (navBar && navBar.offsetParent !== null) ? navBar.getBoundingClientRect() : null;
-                        let blockTop = boxRect.top + scrollY;
-                        let blockBottom = (navRect ? Math.max(boxRect.bottom, navRect.bottom) : boxRect.bottom) + scrollY;
-                        let blockHeight = blockBottom - blockTop;
-                        let vh = window.innerHeight || 720;
-                        if(blockHeight <= vh - 28) {
-                            destY = Math.max(0, blockTop - Math.round((vh - blockHeight) / 2));
+                let firstScroll = scrollQuizBoxIntoView(targetBox, 'smooth');
+                if(focusOneQuestionMode && firstScroll) {
+                    window.__focusScrollSettleTimer = setTimeout(() => {
+                        window.__focusScrollSettleTimer = null;
+                        if(!focusOneQuestionMode || activeQuizFocusIdx !== idx) return;
+                        let boxNow = document.getElementById(`q_box_${idx}`);
+                        if(!boxNow) return;
+                        if(firstScroll.mode === 'col') {
+                            let cRect = firstScroll.el.getBoundingClientRect();
+                            let tRect = boxNow.getBoundingClientRect();
+                            let offset = (tRect.height <= cRect.height - 24) ? Math.round((cRect.height - tRect.height) / 2) : 12;
+                            let nextDest = Math.max(0, Math.round(firstScroll.el.scrollTop + (tRect.top - cRect.top) - offset));
+                            if(Math.abs(nextDest - firstScroll.dest) > 12) {
+                                firstScroll.el.scrollTo({ top: nextDest, behavior: 'smooth' });
+                            }
                         } else {
-                            destY = Math.max(0, blockTop - ((window.innerWidth < 900) ? 12 : 16));
+                            let nextDestY = computeFocusOneScrollDest(boxNow);
+                            if(nextDestY !== null && Math.abs(nextDestY - firstScroll.dest) > 12) {
+                                try { window.scrollTo({ top: nextDestY, behavior: 'smooth' }); } catch(e) { window.scrollTo(0, nextDestY); }
+                            }
                         }
-                    } else {
-                        let topOffset = (window.innerWidth < 900) ? 18 : 28;
-                        destY = Math.max(0, boxRect.top + scrollY - topOffset);
-                    }
-                    try {
-                        window.scrollTo({ top: destY, behavior: 'smooth' });
-                    } catch(e) {
-                        window.scrollTo(0, destY);
-                    }
+                    }, 180);
                 }
             }
         }
@@ -1079,8 +1138,12 @@
             });
             if(firstVisibleQIdx !== null) setCurrentFocusQuestion(firstVisibleQIdx);
             if(shouldScroll) {
-                let mainEl = document.getElementById('quiz-screen');
-                if(mainEl) mainEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if(focusOneQuestionMode && firstVisibleQIdx !== null) {
+                    requestAnimationFrame(() => focusAndScrollQuizQuestion(firstVisibleQIdx));
+                } else {
+                    let mainEl = document.getElementById('quiz-screen');
+                    if(mainEl) mainEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             }
             setTimeout(updateScrollNavButtons, 50);
         }
