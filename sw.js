@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-26-tf-instant-all';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-28-pin-formulas';
 const SW_BASE_PATH = new URL('./', self.location.href).pathname;
 const CORE_ASSETS = [
     './',
