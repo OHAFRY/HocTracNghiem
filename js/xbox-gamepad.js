@@ -56,7 +56,8 @@
             let saTargetInput = null;
             let saLayout = 'num', saShift = false, saViMode = true;
             let confirmCb = null;
-            let lastMouseX = 0, lastMouseY = 0;
+            let lastMouseX = null, lastMouseY = null;
+            let cursorHideGuardUntil = 0;
             let jumpToastTimer = null;
             let lastContextText = '';
             let mouseMode = false, cursorX = 0, cursorY = 0, lastHoverEl = null, isDispatchingVirtualClick = false;
@@ -809,8 +810,15 @@
                 }
             }
 
+            function setCursorHidden(hidden) {
+                document.documentElement.classList.toggle('gp-hide-cursor', !!hidden);
+                document.body.classList.toggle('gp-hide-cursor', !!hidden);
+            }
+
             function activateNavMode() {
-                document.body.classList.add('gp-hide-cursor');
+                let wasHidden = document.body.classList.contains('gp-hide-cursor');
+                setCursorHidden(true);
+                if (!wasHidden) cursorHideGuardUntil = performance.now() + 250;
                 if (!navActive) {
                     navActive = true;
                     document.body.classList.add('gp-nav-active');
@@ -818,7 +826,7 @@
             }
 
             function deactivateNavMode() {
-                document.body.classList.remove('gp-hide-cursor');
+                setCursorHidden(false);
                 if (navActive) {
                     navActive = false;
                     document.body.classList.remove('gp-nav-active');
@@ -2369,7 +2377,8 @@
             function onConnected() {
                 connected = true;
                 document.body.classList.add('gp-connected');
-                document.body.classList.add('gp-hide-cursor');
+                setCursorHidden(true);
+                cursorHideGuardUntil = performance.now() + 400;
                 applyPrefsToDom();
                 syncFormula10ftMode({ silent: false });
                 updateContextBar();
@@ -2423,6 +2432,14 @@
                 else if (connected && getActivePad()) startLoop();
             });
             document.addEventListener('mousemove', e => {
+                if (lastMouseX === null || lastMouseY === null) {
+                    lastMouseX = e.clientX; lastMouseY = e.clientY;
+                    return;
+                }
+                if (performance.now() < cursorHideGuardUntil) {
+                    lastMouseX = e.clientX; lastMouseY = e.clientY;
+                    return;
+                }
                 if (Math.hypot(e.clientX - lastMouseX, e.clientY - lastMouseY) > 6) {
                     lastMouseX = e.clientX; lastMouseY = e.clientY;
                     deactivateNavMode();

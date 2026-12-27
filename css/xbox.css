@@ -1,6 +1,15 @@
         /* === XBOX GAMEPAD CONTROLLER UI === */
+        html.gp-hide-cursor,
+        html.gp-hide-cursor *,
         body.gp-hide-cursor,
-        body.gp-hide-cursor * {
+        body.gp-hide-cursor *,
+        body.gp-hide-cursor button,
+        body.gp-hide-cursor a,
+        body.gp-hide-cursor input,
+        body.gp-hide-cursor label,
+        body.gp-hide-cursor select,
+        body.gp-hide-cursor textarea,
+        body.gp-hide-cursor #quiz-screen.eraser-mode-on mark.quiz-hl-mark {
             cursor: none !important;
         }
         body.gp-nav-active .gp-focus {
