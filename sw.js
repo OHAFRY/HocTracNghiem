@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-28-ta-ck1-gt';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-28-hdtn-ck1';
 const SW_BASE_PATH = new URL('./', self.location.href).pathname;
 const CORE_ASSETS = [
     './',
