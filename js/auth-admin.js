@@ -489,8 +489,6 @@
                             : `Đăng nhập thành công. Chúc ${uInput} ôn tập hiệu quả.`;
                         showToast(welcomeMsg);
                         if (typeof checkAppUpdateNotification === 'function') checkAppUpdateNotification();
-                    } else if (data.status === 'device_limit') {
-                        showToast(data.message || "Tài khoản đã đạt giới hạn tối đa 3 thiết bị được phép sử dụng.", "error");
                     } else if (data.status === 'limit_reached') {
                         showToast(data.message || "Danh sách học sinh lớp 11A1 đã đạt đủ số lượng quy định (47 tài khoản).", "error");
                     } else if (data.status === 'not_found') {
@@ -916,7 +914,7 @@
                             </div>
                             <div style="margin-top:6px; font-size:12.5px; opacity:0.85; display:flex; flex-wrap:wrap; gap:14px;">
                                 <span>🔑 MK: <code style="background:rgba(0,0,0,0.15); padding:2px 6px; border-radius:6px; font-weight:700; color:var(--accent-color);">${escapeHtml(u.password)}</code></span>
-                                <span>📱 Máy: <b>${u.deviceCount || 1}/3</b></span>
+                                <span>📱 Máy: <b>${u.deviceCount || 1}</b></span>
                                 <span>📝 Đã thi: <b>${u.attempts || 0} lượt</b></span>
                                 <span title="${escapeHtml(fmBadgeTitle)}">∑ Công thức: <b>${fmInfo.count} lượt</b>${fmSuffix}</span>
                             </div>
@@ -926,9 +924,6 @@
                         </div>
 
                         <div class="admin-user-actions" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                            <button type="button" class="admin-action-btn-sm" onclick="adminResetDevices('${escapeHtml(u.username)}')" title="Xóa danh sách thiết bị để học sinh đăng nhập thiết bị mới">
-                                Cấp lại thiết bị
-                            </button>
                             <button type="button" class="admin-action-btn-sm" onclick="adminResetPassword('${escapeHtml(u.username)}')" title="Đặt lại mật khẩu mới cho học sinh">
                                 Đổi mật khẩu
                             </button>
@@ -957,19 +952,6 @@
                        (u.ips || '').toLowerCase().indexOf(kw) !== -1;
             });
             renderAdminUsersList(filtered);
-        }
-
-        async function adminResetDevices(username) {
-            if (!confirm(`Cấp lại quyền thiết bị cho học sinh "${username}"?\nHọc sinh có thể đăng nhập trên thiết bị mới sau khi xác nhận.`)) return;
-            try {
-                let url = `${APPS_SCRIPT_URL}?action=adminResetDevices&username=${encodeURIComponent(username)}&key=${encodeURIComponent(ADMIN_SECRET_KEY)}`;
-                let res = await fetch(url);
-                let data = await res.json();
-                alert(data.message || 'Đã cấp lại thiết bị thành công.');
-                fetchAdminUsers(true);
-            } catch(e) {
-                alert('Không thể kết nối máy chủ xác thực.');
-            }
         }
 
         async function adminResetPassword(username) {
