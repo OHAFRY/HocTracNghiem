@@ -11,7 +11,7 @@
         // KHÓA LIÊN KẾT / TẠM DỪNG ĐỢT ÔN THI ĐẾN CK1
         // Đổi SITE_LOCKED = false khi đến đợt thi Cuối Kỳ 1 (CK1) để mở lại trang web!
         // ============================================================
-        const SITE_LOCKED = false;
+        const SITE_LOCKED = true;
         let cachedLeaderboard = [];
         let isFetchingLeaderboard = false;
         let currentAuthMode = 'login'; // 'login' or 'register'
@@ -188,7 +188,7 @@
                             🔒
                         </div>
                         <h2 style="font-size:1.35rem; font-weight:800; color:#f8fafc; margin:0; line-height:1.45;">
-                            Leak thì không có gì mà dùng đâu
+                            Hết tiền duy trì web r
                         </h2>
                     </div>
                 `;
