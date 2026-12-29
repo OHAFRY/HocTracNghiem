@@ -187,12 +187,9 @@
                         <div id="lock-icon-easteregg" style="width:68px; height:68px; margin:0 auto 16px auto; background:linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(37, 99, 235, 0.35)); border:1.5px solid rgba(56, 189, 248, 0.45); border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:32px; cursor:pointer; user-select:none; box-shadow:0 8px 20px rgba(37,99,235,0.3); transition:transform 0.15s;" title="Trần Đăng Huy - 11A1">
                             🔒
                         </div>
-                        <h2 style="font-size:1.35rem; font-weight:800; color:#f8fafc; margin:0 0 24px 0; line-height:1.45;">
+                        <h2 style="font-size:1.35rem; font-weight:800; color:#f8fafc; margin:0; line-height:1.45;">
                             Leak thì không có gì mà dùng đâu
                         </h2>
-                        <div style="font-size:11.8px; color:#64748b; border-top:1px solid rgba(255,255,255,0.08); padding-top:12px;">
-                            Ứng dụng lớp 11A1 • Phát triển bởi <b>Trần Đăng Huy</b>
-                        </div>
                     </div>
                 `;
                 document.body.appendChild(el);
