@@ -954,7 +954,7 @@
                 let targets = getQuizQuestionTargets(qIdx);
                 if (!targets.length) return;
                 let first = targets[0];
-                let skipScroll = !!(typeof focusOneQuestionMode !== 'undefined' && focusOneQuestionMode);
+                let skipScroll = !!((opts && opts.skipScroll) || (typeof focusOneQuestionMode !== 'undefined' && focusOneQuestionMode));
                 setFocus(first, skipScroll);
             }
 
@@ -972,8 +972,8 @@
                     if (dir === 'left' || dir === 'right') {
                         let nextQ = qIdx + (dir === 'right' ? 1 : -1);
                         if (nextQ >= 0 && nextQ < activeQuizQuestions.length) {
-                            focusAndScrollQuizQuestion(nextQ);
-                            focusQuizQuestionFirst(nextQ);
+                            focusAndScrollQuizQuestion(nextQ, { center: true });
+                            focusQuizQuestionFirst(nextQ, { skipScroll: true });
                         }
                         return;
                     }
@@ -981,8 +981,8 @@
                         if (rIdx < 0) { setFocus(rows[0]); return; }
                         if (rIdx < rows.length - 1) setFocus(rows[rIdx + 1]);
                         else if (!focusOneQuestionMode && qIdx < activeQuizQuestions.length - 1) {
-                            focusAndScrollQuizQuestion(qIdx + 1);
-                            focusQuizQuestionFirst(qIdx + 1);
+                            focusAndScrollQuizQuestion(qIdx + 1, { center: true });
+                            focusQuizQuestionFirst(qIdx + 1, { skipScroll: true });
                         }
                         return;
                     }
@@ -990,8 +990,8 @@
                         if (rIdx < 0) { setFocus(rows[rows.length - 1]); return; }
                         if (rIdx > 0) setFocus(rows[rIdx - 1]);
                         else if (!focusOneQuestionMode && qIdx > 0) {
-                            focusAndScrollQuizQuestion(qIdx - 1);
-                            focusQuizQuestionFirst(qIdx - 1);
+                            focusAndScrollQuizQuestion(qIdx - 1, { center: true });
+                            focusQuizQuestionFirst(qIdx - 1, { skipScroll: true });
                         }
                         return;
                     }
@@ -1904,8 +1904,8 @@
                     let step = stepSize || 1;
                     let total = activeQuizQuestions ? activeQuizQuestions.length : 1;
                     let nextQ = Math.max(0, Math.min(total - 1, activeQuizFocusIdx + delta * step));
-                    focusAndScrollQuizQuestion(nextQ);
-                    focusQuizQuestionFirst(nextQ, { skipAutoKeypad: step > 1 });
+                    focusAndScrollQuizQuestion(nextQ, { center: true });
+                    focusQuizQuestionFirst(nextQ, { skipAutoKeypad: step > 1, skipScroll: true });
                     if (step > 1) showJumpToast(`Câu ${nextQ + 1} / ${total}`);
                     vibrate(15, 0.2, 0.05);
                 } else if (layer.type === 'manage') {

@@ -731,13 +731,13 @@
             return Math.max(0, Math.round(boxTop - topInset));
         }
 
-        function scrollQuizBoxIntoView(targetBox, behavior) {
+        function scrollQuizBoxIntoView(targetBox, behavior, centerCard) {
             if(!targetBox) return null;
             let qCol = targetBox.closest('.quiz-sec-questions-col');
             if(qCol && qCol.scrollHeight > qCol.clientHeight + 4 && getComputedStyle(qCol).overflowY !== 'visible') {
                 let cRect = qCol.getBoundingClientRect();
                 let tRect = targetBox.getBoundingClientRect();
-                let offset = (focusOneQuestionMode && tRect.height <= cRect.height - 24)
+                let offset = ((focusOneQuestionMode || centerCard) && tRect.height <= cRect.height - 24)
                     ? Math.round((cRect.height - tRect.height) / 2)
                     : 12;
                 let dest = Math.max(0, Math.round(qCol.scrollTop + (tRect.top - cRect.top) - offset));
@@ -747,6 +747,13 @@
             let destY;
             if(focusOneQuestionMode) {
                 destY = computeFocusOneScrollDest(targetBox);
+            } else if(centerCard) {
+                let scrollY = window.scrollY || window.pageYOffset || 0;
+                let boxRect = targetBox.getBoundingClientRect();
+                let vh = window.innerHeight || 720;
+                let topOffset = (window.innerWidth < 900) ? 18 : 28;
+                let pad = (boxRect.height < vh - topOffset * 2) ? Math.round((vh - boxRect.height) / 2) : topOffset;
+                destY = Math.max(0, Math.round(boxRect.top + scrollY - pad));
             } else {
                 let scrollY = window.scrollY || window.pageYOffset || 0;
                 let boxRect = targetBox.getBoundingClientRect();
@@ -761,7 +768,7 @@
             return { mode: 'win', dest: destY };
         }
 
-        function focusAndScrollQuizQuestion(idx) {
+        function focusAndScrollQuizQuestion(idx, opts) {
             clearFocusAdvanceTimer();
             clearFocusScrollSettleTimer();
             hideSelectionPopovers();
@@ -782,7 +789,7 @@
             if(typeof toggleMobileNavDrawer === 'function' && window.innerWidth < 900) toggleMobileNavDrawer(false);
             let targetBox = document.getElementById(`q_box_${idx}`);
             if(targetBox) {
-                let firstScroll = scrollQuizBoxIntoView(targetBox, 'smooth');
+                let firstScroll = scrollQuizBoxIntoView(targetBox, 'smooth', !!(opts && opts.center));
                 if(focusOneQuestionMode && firstScroll) {
                     window.__focusScrollSettleTimer = setTimeout(() => {
                         window.__focusScrollSettleTimer = null;
