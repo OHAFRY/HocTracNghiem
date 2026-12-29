@@ -188,7 +188,7 @@
                             🔒
                         </div>
                         <h2 style="font-size:1.35rem; font-weight:800; color:#f8fafc; margin:0; line-height:1.45;">
-                            Hết tiền duy trì web r
+                            Hết tiền duy trì web rồi
                         </h2>
                     </div>
                 `;
