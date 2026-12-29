@@ -209,7 +209,7 @@
                     <div class="visual-ans-row">
                         ${tickInput}
                         <b>${letter}.</b>
-                        <input type="text" class="v-ans-text" placeholder="${isTrueFalse ? 'Ý' : 'Đáp án'} ${letter}..." value="${escapeHtml(cleanOpt)}">
+                        <input type="text" class="v-ans-text" data-trans="${escapeHtml(opt.trans || '')}" placeholder="${isTrueFalse ? 'Ý' : 'Đáp án'} ${letter}..." value="${escapeHtml(cleanOpt)}">
                     </div>
                 `;
             });
@@ -1295,10 +1295,11 @@
                         q.options.forEach((opt, oIndex) => {
                             let labelLetter = String.fromCharCode(65 + oIndex);
                             let cleanText = opt.text.replace(/^[A-Da-d][\.\)]\s*/, '');
+                            let optTransHtml = (opt.trans && opt.trans.trim()) ? `<span class="opt-trans"> — ${richText(opt.trans.trim(), qImgs)}</span>` : '';
 
                             html += `<label class="option-item">
                                 <input type="radio" name="question_${qIndex}" value="${oIndex}" onchange="saveDraftAndCheckProgress(${qIndex})">
-                                <b>${labelLetter}.</b>&nbsp;<span class="opt-hl-text" data-hl-zone="q:${qIndex}:opt:${oIndex}">${richText(cleanText, qImgs)}</span>
+                                <b>${labelLetter}.</b>&nbsp;<span class="opt-hl-text" data-hl-zone="q:${qIndex}:opt:${oIndex}">${richText(cleanText, qImgs)}</span>${optTransHtml}
                             </label>`;
                         });
                     }
@@ -1579,6 +1580,8 @@
         function buildInstantExplainAndTipHtml(q, qIndex) {
             let transEl = document.getElementById(`q_trans_${qIndex}`);
             if(transEl) transEl.style.display = 'block';
+            let qBoxEl = document.getElementById(`q_box_${qIndex}`);
+            if(qBoxEl) qBoxEl.classList.add('has-trans-revealed');
             let qImgs = getImagesForSet(q.srcSetId);
             let html = '';
             if(q.explanation && q.explanation.trim()) {
@@ -2197,17 +2200,26 @@
                     box.querySelectorAll('input').forEach(i => i.disabled = true);
                     let userText = 'Chưa trả lời', correctText = '';
                     let extraMarkedOptNotes = [];
+                    let optTransReviewRows = [];
                     q.options.forEach((opt, oIndex) => {
                         let cleanOpt = opt.text.replace(/^[A-Da-d][\.\)]\s*/, '');
                         let optZoneKey = `q:${qIndex}:opt:${oIndex}`;
                         let markedOptHtml = getZoneMarkedHtml(optZoneKey, richText(cleanOpt, qImgs), annSnapshot.zoneHtmlMap);
-                        let disp = `${String.fromCharCode(65 + oIndex)}. ${markedOptHtml}`;
+                        let optLetter = String.fromCharCode(65 + oIndex);
+                        let optTransSpan = (opt.trans && opt.trans.trim()) ? ` <span class="opt-trans is-review">(${richText(opt.trans.trim(), qImgs)})</span>` : '';
+                        let disp = `${optLetter}. ${markedOptHtml}${optTransSpan}`;
+                        if(opt.trans && opt.trans.trim()) {
+                            optTransReviewRows.push(`<span><b>${optLetter}.</b> ${richText(cleanOpt, qImgs)} → <i>${richText(opt.trans.trim(), qImgs)}</i></span>`);
+                        }
                         if(opt.correct) correctText = disp;
                         if(String(oIndex) === selectedVal) { userText = disp; if(opt.correct) isFull = true; }
                         else if(!opt.correct && annSnapshot.zoneHtmlMap && Object.prototype.hasOwnProperty.call(annSnapshot.zoneHtmlMap, optZoneKey)) {
                             extraMarkedOptNotes.push(disp);
                         }
                     });
+                    let optTransReviewBox = optTransReviewRows.length
+                        ? `<div class="review-opt-trans-list"><b>Nghĩa các phương án:</b> ${optTransReviewRows.join(' · ')}</div>`
+                        : '';
                     let extraOptCallout = extraMarkedOptNotes.length
                         ? `<div class="review-note-callout"><b>Đánh dấu trên phương án khác:</b><div style="margin-top:3px;">${extraMarkedOptNotes.join('<br>')}</div></div>`
                         : '';
@@ -2216,7 +2228,7 @@
                     let badge = isFull ? `<span style="color:#10b981; font-weight:bold;">Đúng (+${fmtNum(sc.mcq)}đ)</span>` : `<span style="color:#ef4444; font-weight:bold;">Sai (+0đ)</span>`;
                     reviewHTML += reviewCard(isFull ? '#10b981' : '#ef4444', qTitle, badge, `
                         <div style="font-size: 13.5px; opacity: 0.9; margin-bottom: 4px;">Bạn chọn: <b>${userText}</b></div>
-                        <div style="font-size: 13.5px; color: #10b981;">Đáp án chuẩn: <b>${correctText}</b></div>${extraOptCallout}${qExtraReviewHtml}`, `rev_q_${qIndex}`);
+                        <div style="font-size: 13.5px; color: #10b981;">Đáp án chuẩn: <b>${correctText}</b></div>${optTransReviewBox}${extraOptCallout}${qExtraReviewHtml}`, `rev_q_${qIndex}`);
                 }
 
                 let sk = q.section || 0;

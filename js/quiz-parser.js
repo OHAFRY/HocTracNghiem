@@ -242,6 +242,12 @@
             });
             return all;
         }
+        function splitOptionTrans(raw) {
+            let idx = raw.indexOf('||');
+            if(idx === -1) return { text: raw.trim(), trans: '' };
+            return { text: raw.slice(0, idx).trim(), trans: raw.slice(idx + 2).trim() };
+        }
+
         function parseQuestionBlocks(text) {
             text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\u00A0/g, ' ');
             let startRe = /(?:(?:\}\{|><|\[\])\s*)?Câu\s+\d+[\.:]/gi;
@@ -304,7 +310,8 @@
                         let isCorrect = line.startsWith('*');
                         let cleanLine = isCorrect ? line.substring(1).trim() : line;
                         if(/^[a-ea-e][\.\)]/i.test(cleanLine)) {
-                            options.push({ text: cleanLine, correct: isCorrect });
+                            let sp = splitOptionTrans(cleanLine);
+                            options.push({ text: sp.text, correct: isCorrect, trans: sp.trans });
                             activeMeta = null;
                         } else if(activeMeta === 'trans') {
                             translationLines.push(line);
@@ -333,14 +340,16 @@
                                 sub = sub.trim();
                                 let isCorrect = sub.startsWith('*');
                                 let cleanSub = isCorrect ? sub.substring(1).trim() : sub;
-                                options.push({ text: cleanSub, correct: isCorrect });
+                                let sp = splitOptionTrans(cleanSub);
+                                options.push({ text: sp.text, correct: isCorrect, trans: sp.trans });
                             });
                             activeMeta = null;
                         } else {
                             let isCorrect = line.startsWith('*');
                             let cleanLine = isCorrect ? line.substring(1).trim() : line;
                             if(singleOptRe.test(cleanLine)) {
-                                options.push({ text: cleanLine, correct: isCorrect });
+                                let sp = splitOptionTrans(cleanLine);
+                                options.push({ text: sp.text, correct: isCorrect, trans: sp.trans });
                                 activeMeta = null;
                             } else if(activeMeta === 'trans') {
                                 translationLines.push(line);
@@ -420,7 +429,8 @@
                     let letter = q.isTrueFalse ? String.fromCharCode(97 + oIdx) + ")" : String.fromCharCode(65 + oIdx) + ".";
                     let cleanOptText = opt.text.replace(/^[*][A-Da-d][\.\)]\s*/, '').replace(/^[A-Da-d][\.\)]\s*/, '').replace(/^[*][a-ea-e][\.\)]\s*/, '').replace(/^[a-ea-e][\.\)]\s*/, '');
                     let star = opt.correct ? "*" : "";
-                    text += `${star}${letter} ${cleanOptText}\n`;
+                    let transSuffix = (opt.trans && opt.trans.trim()) ? ` || ${opt.trans.trim()}` : "";
+                    text += `${star}${letter} ${cleanOptText}${transSuffix}\n`;
                 });
                 if(q.translation && q.translation.trim()) text += `DỊCH: ${q.translation.trim()}\n`;
                 if(q.explanation && q.explanation.trim()) text += `GT: ${q.explanation.trim()}\n`;

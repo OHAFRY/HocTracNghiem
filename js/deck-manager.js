@@ -77,17 +77,18 @@
                 rows.forEach((row, rIdx) => {
                     let ansInput = row.querySelector('.v-ans-text');
                     let ansText = ansInput ? ansInput.value.trim() : '';
+                    let ansTrans = ansInput ? (ansInput.getAttribute('data-trans') || '').trim() : '';
                     if(isTF) {
                         if(!ansText) return;
                         let check = row.querySelector('.v-tf-check');
                         let isChecked = check ? check.checked : false;
                         let letter = String.fromCharCode(97 + options.length);
-                        options.push({ text: `${letter}) ${ansText}`, correct: isChecked });
+                        options.push({ text: `${letter}) ${ansText}`, correct: isChecked, trans: ansTrans });
                     } else {
                         let radio = row.querySelector('input[type="radio"]');
                         let isChecked = radio ? radio.checked : false;
                         let letter = String.fromCharCode(65 + rIdx);
-                        options.push({ text: `${letter}. ${ansText}`, correct: isChecked });
+                        options.push({ text: `${letter}. ${ansText}`, correct: isChecked, trans: ansTrans });
                     }
                 });
 
