@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-28-remove-device-limit';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-29-auto-sync-version';
 const SW_BASE_PATH = new URL('./', self.location.href).pathname;
 const CORE_ASSETS = [
     './',

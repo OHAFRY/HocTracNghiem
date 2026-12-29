@@ -219,14 +219,23 @@
                     remoteBankSyncState = 'ready';
                     let wasEmpty = Object.keys(appData.sets).length === 0;
                     let updatedCount = 0;
+                    let remoteVersion = remoteData.version != null ? String(remoteData.version) : '';
+                    let editedSetIds = [];
+                    try {
+                        let lastRemoteVersion = localStorage.getItem('azota_last_remote_version') || '';
+                        if (remoteVersion && remoteVersion !== lastRemoteVersion) {
+                            localStorage.removeItem('azota_edited_base_sets');
+                            localStorage.setItem('azota_last_remote_version', remoteVersion);
+                        } else {
+                            editedSetIds = JSON.parse(localStorage.getItem('azota_edited_base_sets') || '[]');
+                        }
+                    } catch(e) {}
                     for(let id in remoteSets) {
                         DEFAULT_SETS[id] = cloneSetObj(remoteSets[id]);
                         if(deletedBaseSetIds.has(id)) continue;
                         let remoteSet = cloneSetObj(remoteSets[id]);
                         if(remoteSet && remoteSet.rawText) remoteSet.rawText = normalizeSectionSlashes(remoteSet.rawText);
                         let localSet = appData.sets[id];
-                        let editedSetIds = [];
-                        try { editedSetIds = JSON.parse(localStorage.getItem('azota_edited_base_sets') || '[]'); } catch(e) {}
                         if(localSet && editedSetIds.includes(id)) continue;
                         // Nếu bộ đề chưa có trên máy học sinh, hoặc đã được cập nhật nội dung mới
                         if(!localSet || !areSetsEqual(localSet, remoteSet)) {
