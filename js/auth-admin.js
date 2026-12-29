@@ -11,7 +11,7 @@
         // KHÓA LIÊN KẾT / TẠM DỪNG ĐỢT ÔN THI ĐẾN CK1
         // Đổi SITE_LOCKED = false khi đến đợt thi Cuối Kỳ 1 (CK1) để mở lại trang web!
         // ============================================================
-        const SITE_LOCKED = true;
+        const SITE_LOCKED = false;
         let cachedLeaderboard = [];
         let isFetchingLeaderboard = false;
         let currentAuthMode = 'login'; // 'login' or 'register'
