@@ -11,7 +11,7 @@
         // KHÓA LIÊN KẾT / TẠM DỪNG ĐỢT ÔN THI ĐẾN CK1
         // Đổi SITE_LOCKED = false khi đến đợt thi Cuối Kỳ 1 (CK1) để mở lại trang web!
         // ============================================================
-        const SITE_LOCKED = false;
+        const SITE_LOCKED = true;
         let cachedLeaderboard = [];
         let isFetchingLeaderboard = false;
         let currentAuthMode = 'login'; // 'login' or 'register'
@@ -187,15 +187,9 @@
                         <div id="lock-icon-easteregg" style="width:68px; height:68px; margin:0 auto 16px auto; background:linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(37, 99, 235, 0.35)); border:1.5px solid rgba(56, 189, 248, 0.45); border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:32px; cursor:pointer; user-select:none; box-shadow:0 8px 20px rgba(37,99,235,0.3); transition:transform 0.15s;" title="Trần Đăng Huy - 11A1">
                             🔒
                         </div>
-                        <span style="background:rgba(56, 189, 248, 0.12); color:#38bdf8; border:1px solid rgba(56, 189, 248, 0.3); padding:4px 14px; border-radius:99px; font-weight:800; font-size:12px; display:inline-block; margin-bottom:14px; letter-spacing:0.4px;">
-                            KẾT THÚC ĐỢT THI GIỮA KỲ 1 (GK1)
-                        </span>
-                        <h2 style="font-size:1.35rem; font-weight:800; color:#f8fafc; margin:0 0 8px 0; line-height:1.45;">
-                            Vì đã kết thúc thi Giữa kì 1 nên link sẽ đóng lại
+                        <h2 style="font-size:1.35rem; font-weight:800; color:#f8fafc; margin:0 0 24px 0; line-height:1.45;">
+                            Leak thì không có gì mà dùng đâu
                         </h2>
-                        <div style="font-size:14.5px; font-weight:700; color:#38bdf8; margin-bottom:24px;">
-                            - Cuối kì 1 link sẽ được mở lại -
-                        </div>
                         <div style="font-size:11.8px; color:#64748b; border-top:1px solid rgba(255,255,255,0.08); padding-top:12px;">
                             Ứng dụng lớp 11A1 • Phát triển bởi <b>Trần Đăng Huy</b>
                         </div>
