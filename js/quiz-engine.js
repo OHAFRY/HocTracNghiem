@@ -154,11 +154,11 @@
 
             questions.forEach((q, qIdx) => {
                 if(isNewSection(questions, qIdx) || (qIdx === 0 && q.sectionPassage)) renderVisualSection(q.sectionTitle, q.sectionPassage || '');
-                renderSingleVisualQuestion(qIdx, q.title, q.options, q.isTrueFalse, q.isShortAnswer ? q.answers : null, getQuestionDisplayNum(questions, qIdx), q.explanation || '');
+                renderSingleVisualQuestion(qIdx, q.title, q.options, q.isTrueFalse, q.isShortAnswer ? q.answers : null, getQuestionDisplayNum(questions, qIdx), q.explanation || '', q.translation || '');
             });
         }
 
-        function renderSingleVisualQuestion(qIdx, qTitle = "", options = [], isTrueFalse = false, saAnswers = null, displayNum = null, explanation = '') {
+        function renderSingleVisualQuestion(qIdx, qTitle = "", options = [], isTrueFalse = false, saAnswers = null, displayNum = null, explanation = '', translation = '') {
             let container = document.getElementById('visual-questions-container');
             if(container.querySelector('p')) container.innerHTML = '';
             let isSA = Array.isArray(saAnswers);
@@ -182,6 +182,7 @@
                 html += `
                     <div style="font-size: 12px; opacity: 0.7; margin-bottom: 6px;">Đáp án đúng (ngăn cách bằng <b>|</b>):</div>
                     <input type="text" class="v-sa-answer" placeholder="VD: 2,5 | 5/2" value="${escapeHtml(saAnswers.join(' | '))}">
+                    <input type="text" class="v-q-trans" placeholder="Dịch nghĩa câu hỏi (tùy chọn - tương ứng DỊCH:)" value="${escapeHtml(translation || '')}" style="margin-top:8px; font-size:12.5px;">
                     <input type="text" class="v-q-explain" placeholder="Giải thích đáp án (tùy chọn - tương ứng GT:)" value="${escapeHtml(explanation || '')}" style="margin-top:8px; font-size:12.5px;">
                 `;
                 card.innerHTML = html;
@@ -212,6 +213,7 @@
                     </div>
                 `;
             });
+            html += `<input type="text" class="v-q-trans" placeholder="Dịch nghĩa câu hỏi (tùy chọn - tương ứng DỊCH:)" value="${escapeHtml(translation || '')}" style="margin-top:8px; font-size:12.5px;">`;
             html += `<input type="text" class="v-q-explain" placeholder="Giải thích đáp án (tùy chọn - tương ứng GT:)" value="${escapeHtml(explanation || '')}" style="margin-top:8px; font-size:12.5px;">`;
             card.innerHTML = html;
             container.appendChild(card);
@@ -294,7 +296,7 @@
             }
             let builtObj = {
                 title: q.title, options: opts, isTrueFalse: !!q.isTrueFalse, isShortAnswer: !!q.isShortAnswer,
-                answers: q.answers || [], explanation: q.explanation || '', origQIndex: q.origQIndex,
+                answers: q.answers || [], explanation: q.explanation || '', translation: q.translation || '', origQIndex: q.origQIndex,
                 section: q.section || 0, sectionTitle: q.sectionTitle || null,
                 sectionShortLabel: q.sectionShortLabel || null, sectionPassage: q.sectionPassage || null,
                 srcSetId: srcSetId, srcSetName: q.srcSetName || (srcSetObj ? srcSetObj.name : null),
@@ -1216,6 +1218,7 @@
                                 </button>
                             </div>
                         </div>
+                        ${(q.translation && q.translation.trim()) ? `<div class="q-trans-box" id="q_trans_${qIndex}" style="display:none;"><b>Dịch:</b> ${richText(q.translation.trim(), qImgs)}</div>` : ''}
                         <div class="q-tip-banner" id="q_tip_banner_${qIndex}" style="display:none;"></div>
                         <div class="q-tip-drawer" id="q_tip_drawer_${qIndex}" style="display:none;">
                             <textarea class="q-note-textarea" id="q_tip_input_${qIndex}" placeholder="Nhập ghi chú ghi nhớ cố định cho câu hỏi này (tự động hiển thị ở các lần ôn tập sau)..."></textarea>
@@ -1574,6 +1577,8 @@
         }
 
         function buildInstantExplainAndTipHtml(q, qIndex) {
+            let transEl = document.getElementById(`q_trans_${qIndex}`);
+            if(transEl) transEl.style.display = 'block';
             let qImgs = getImagesForSet(q.srcSetId);
             let html = '';
             if(q.explanation && q.explanation.trim()) {
@@ -2114,7 +2119,10 @@
                 let markedTitleHtml = getZoneMarkedHtml(`q:${qIndex}:title`, richText(q.title, qImgs), annSnapshot.zoneHtmlMap);
                 let showSrcBadge = ((quizMode === 'mixed' || lastQuizOrigin === 'mixed') && q.srcSetName);
                 let srcBadge = showSrcBadge ? `<span class="q-source-badge">${escapeHtml(shortenSetBadgeName(q.srcSetName))}${q.srcOrigNum ? ` • Đề gốc câu ${q.srcOrigNum}` : ''}</span> ` : '';
-                let qTitle = `Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. ${srcBadge}${markedTitleHtml}`;
+                let transReviewHtml = (q.translation && q.translation.trim())
+                    ? `<div class="q-trans-box is-review"><b>Dịch:</b> ${richText(q.translation.trim(), qImgs)}</div>`
+                    : '';
+                let qTitle = `Câu ${getQuestionDisplayNum(activeQuizQuestions, qIndex)}. ${srcBadge}${markedTitleHtml}${transReviewHtml}`;
                 let isFull = false;
                 let earnedBefore = earned, maxBefore = maxTotal;
                 if(hasNewSectionOrPassage(activeQuizQuestions, qIndex)) {

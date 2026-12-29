@@ -4,6 +4,7 @@
         const SA_MARKER = '[]';
         const ANSWER_LINE_RE = /^\*?\s*(?:Đáp\s*án|Dap\s*an|ĐA|DA)\s*[:：=]\s*(.+)$/i;
         const EXPLANATION_LINE_RE = /^\*?\s*(?:Giải\s*thích|Giai\s*thich|GT)\s*[:：]\s*(.+)$/i;
+        const TRANSLATION_LINE_RE = /^\*?\s*(?:Dịch|Dich)\s*[:：]\s*(.+)$/i;
         const DEFAULT_SCORING = { mcq: 0.25, tf: 1, sa: 0.5 };
         const TF_PROGRESSIVE = [0, 0.1, 0.25, 0.5, 1];
         const QUESTION_TIPS_KEY = 'azota_question_tips_v1';

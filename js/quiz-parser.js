@@ -271,20 +271,25 @@
                 let titleExtra = [];
                 let options = [];
                 let explanationLines = [];
+                let translationLines = [];
+                let activeMeta = null;
 
                 if(kind === 'sa') {
                     let answers = [];
                     for(let i = 1; i < lines.length; i++) {
+                        let tm = lines[i].match(TRANSLATION_LINE_RE);
+                        if(tm) { translationLines.push(tm[1].trim()); activeMeta = 'trans'; continue; }
                         let em = lines[i].match(EXPLANATION_LINE_RE);
-                        if(em) { explanationLines.push(em[1].trim()); continue; }
-                        if(explanationLines.length > 0) { explanationLines.push(lines[i]); continue; }
+                        if(em) { explanationLines.push(em[1].trim()); activeMeta = 'exp'; continue; }
                         let am = lines[i].match(ANSWER_LINE_RE);
-                        if(am) answers.push(...splitShortAnswers(am[1]));
-                        else if(answers.length === 0) titleExtra.push(lines[i]);
+                        if(am) { answers.push(...splitShortAnswers(am[1])); activeMeta = null; continue; }
+                        if(activeMeta === 'trans') { translationLines.push(lines[i]); continue; }
+                        if(activeMeta === 'exp') { explanationLines.push(lines[i]); continue; }
+                        if(answers.length === 0) titleExtra.push(lines[i]);
                         else if(/^(\[img:[^\]]+\]\s*)+$/i.test(lines[i])) titleExtra.push(lines[i]);
                     }
                     if(answers.length > 0) {
-                        questions.push({ title: [titleLine, ...titleExtra].join('\n'), options: [], isTrueFalse: false, isShortAnswer: true, answers: answers, explanation: explanationLines.join('\n').trim() });
+                        questions.push({ title: [titleLine, ...titleExtra].join('\n'), options: [], isTrueFalse: false, isShortAnswer: true, answers: answers, explanation: explanationLines.join('\n').trim(), translation: translationLines.join('\n').trim() });
                     }
                     return;
                 }
@@ -292,13 +297,18 @@
                 if(isTrueFalse) {
                     for(let i = 1; i < lines.length; i++) {
                         let line = lines[i];
+                        let tm = line.match(TRANSLATION_LINE_RE);
+                        if(tm) { translationLines.push(tm[1].trim()); activeMeta = 'trans'; continue; }
                         let em = line.match(EXPLANATION_LINE_RE);
-                        if(em) { explanationLines.push(em[1].trim()); continue; }
+                        if(em) { explanationLines.push(em[1].trim()); activeMeta = 'exp'; continue; }
                         let isCorrect = line.startsWith('*');
                         let cleanLine = isCorrect ? line.substring(1).trim() : line;
                         if(/^[a-ea-e][\.\)]/i.test(cleanLine)) {
                             options.push({ text: cleanLine, correct: isCorrect });
-                        } else if(explanationLines.length > 0) {
+                            activeMeta = null;
+                        } else if(activeMeta === 'trans') {
+                            translationLines.push(line);
+                        } else if(activeMeta === 'exp') {
                             explanationLines.push(line);
                         } else if(options.length > 0) {
                             options[options.length - 1].text += " " + line;
@@ -313,8 +323,10 @@
                     let singleOptRe = hasUpperOpts ? /^[A-D][\.\)]/ : /^[A-Da-d][\.\)]/;
                     for(let i = 1; i < lines.length; i++) {
                         let line = lines[i];
+                        let tm = line.match(TRANSLATION_LINE_RE);
+                        if(tm) { translationLines.push(tm[1].trim()); activeMeta = 'trans'; continue; }
                         let em = line.match(EXPLANATION_LINE_RE);
-                        if(em) { explanationLines.push(em[1].trim()); continue; }
+                        if(em) { explanationLines.push(em[1].trim()); activeMeta = 'exp'; continue; }
                         let subLines = line.match(subOptRe);
                         if(subLines && subLines.length > 1 && startSubOptRe.test(line)) {
                             subLines.forEach(sub => {
@@ -323,12 +335,16 @@
                                 let cleanSub = isCorrect ? sub.substring(1).trim() : sub;
                                 options.push({ text: cleanSub, correct: isCorrect });
                             });
+                            activeMeta = null;
                         } else {
                             let isCorrect = line.startsWith('*');
                             let cleanLine = isCorrect ? line.substring(1).trim() : line;
                             if(singleOptRe.test(cleanLine)) {
                                 options.push({ text: cleanLine, correct: isCorrect });
-                            } else if(explanationLines.length > 0) {
+                                activeMeta = null;
+                            } else if(activeMeta === 'trans') {
+                                translationLines.push(line);
+                            } else if(activeMeta === 'exp') {
                                 explanationLines.push(line);
                             } else if(options.length > 0) {
                                 options[options.length - 1].text += " " + line;
@@ -340,7 +356,7 @@
                 }
 
                 if(options.length > 0) {
-                    questions.push({ title: [titleLine, ...titleExtra].join('\n'), options: options, isTrueFalse: isTrueFalse, isShortAnswer: false, explanation: explanationLines.join('\n').trim() });
+                    questions.push({ title: [titleLine, ...titleExtra].join('\n'), options: options, isTrueFalse: isTrueFalse, isShortAnswer: false, explanation: explanationLines.join('\n').trim(), translation: translationLines.join('\n').trim() });
                 }
             });
             return questions;
@@ -393,6 +409,7 @@
                 lastSection = q.section;
                 if(q.isShortAnswer) {
                     text += `${SA_MARKER}Câu ${displayNum}. ${q.title}\nĐA: ${(q.answers || []).join(' | ')}\n`;
+                    if(q.translation && q.translation.trim()) text += `DỊCH: ${q.translation.trim()}\n`;
                     if(q.explanation && q.explanation.trim()) text += `GT: ${q.explanation.trim()}\n`;
                     text += `\n`;
                     return;
@@ -405,6 +422,7 @@
                     let star = opt.correct ? "*" : "";
                     text += `${star}${letter} ${cleanOptText}\n`;
                 });
+                if(q.translation && q.translation.trim()) text += `DỊCH: ${q.translation.trim()}\n`;
                 if(q.explanation && q.explanation.trim()) text += `GT: ${q.explanation.trim()}\n`;
                 text += `\n`;
             });

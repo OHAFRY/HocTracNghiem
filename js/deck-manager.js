@@ -59,13 +59,15 @@
                 let title = titleArea ? titleArea.value.trim() : '';
                 let expInput = card.querySelector('.v-q-explain');
                 let explanation = expInput ? expInput.value.trim() : '';
+                let transInput = card.querySelector('.v-q-trans');
+                let translation = transInput ? transInput.value.trim() : '';
 
                 if(isSA) {
                     let saInput = card.querySelector('.v-sa-answer');
                     let answers = saInput ? saInput.value.split('|').map(x => x.trim()).filter(Boolean) : [];
                     if(title && answers.length === 0) missingSA++;
                     if(title || answers.length) {
-                        questions.push({ title: title, options: [], isTrueFalse: false, isShortAnswer: true, answers: answers, explanation: explanation, section: secId, sectionTitle: curTitle, sectionPassage: curPassage });
+                        questions.push({ title: title, options: [], isTrueFalse: false, isShortAnswer: true, answers: answers, explanation: explanation, translation: translation, section: secId, sectionTitle: curTitle, sectionPassage: curPassage });
                     }
                     return;
                 }
@@ -90,7 +92,7 @@
                 });
 
                 if(title || options.some(o => o.text.trim())) {
-                    questions.push({ title: title, options: options, isTrueFalse: isTF, isShortAnswer: false, explanation: explanation, section: secId, sectionTitle: curTitle, sectionPassage: curPassage });
+                    questions.push({ title: title, options: options, isTrueFalse: isTF, isShortAnswer: false, explanation: explanation, translation: translation, section: secId, sectionTitle: curTitle, sectionPassage: curPassage });
                 }
             });
             if(statsOut && typeof statsOut === 'object') statsOut.missingSA = missingSA;
