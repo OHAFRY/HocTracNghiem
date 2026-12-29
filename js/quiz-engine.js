@@ -581,6 +581,47 @@
             focusAndScrollQuizQuestion(nextIdx);
             if(window.XboxGamepad && window.XboxGamepad.isActive()) window.XboxGamepad.focusQuestion(nextIdx);
         }
+        let quizPartTabsOpen = false;
+        let quizMarkerBarOpen = false;
+
+        function isQuizPartTabsOpen() {
+            return !!quizPartTabsOpen;
+        }
+
+        function syncQuizTopBarToggles(hasMultiSecs) {
+            let tabsBar = document.getElementById('quiz-part-tabs');
+            let tabsBtn = document.getElementById('quiz-part-tabs-toggle-btn');
+            if(tabsBtn) {
+                if(hasMultiSecs !== undefined) tabsBtn.style.display = hasMultiSecs ? 'inline-flex' : 'none';
+                tabsBtn.classList.toggle('active', !!quizPartTabsOpen);
+            }
+            if(tabsBar && hasMultiSecs !== false) {
+                let hasTabs = tabsBar.children && tabsBar.children.length > 0;
+                tabsBar.style.display = (hasTabs && quizPartTabsOpen) ? 'flex' : 'none';
+            }
+            let markerBar = document.getElementById('quiz-marker-bar');
+            let markerBtn = document.getElementById('quiz-marker-toggle-btn');
+            if(markerBar) {
+                markerBar.style.display = quizMarkerBarOpen ? '' : 'none';
+                document.body.classList.toggle('mobile-marker-open', !!quizMarkerBarOpen);
+            }
+            if(markerBtn) markerBtn.classList.toggle('active', !!quizMarkerBarOpen);
+        }
+
+        function toggleQuizPartTabs(forceState) {
+            quizPartTabsOpen = (typeof forceState === 'boolean') ? forceState : !quizPartTabsOpen;
+            syncQuizTopBarToggles();
+        }
+
+        function toggleQuizMarkerBar(forceState) {
+            quizMarkerBarOpen = (typeof forceState === 'boolean') ? forceState : !quizMarkerBarOpen;
+            syncQuizTopBarToggles();
+            if(!quizMarkerBarOpen) {
+                let drawer = document.getElementById('marker-live-drawer');
+                if(drawer) drawer.style.display = 'none';
+            }
+        }
+
         function toggleDesktopSidebar(forceCollapse) {
             let scr = document.getElementById('quiz-screen');
             let lbl = document.getElementById('desktop-sidebar-toggle-label');
@@ -1325,6 +1366,10 @@
             container.innerHTML = htmlAll;
             activeQuizQuestions.forEach((_, idx) => refreshQuizTipDisplay(idx));
 
+            let partToggleBtn = document.getElementById('quiz-part-tabs-toggle-btn');
+            if(partToggleBtn) partToggleBtn.style.display = hasMultiSecs ? 'inline-flex' : 'none';
+            if(typeof syncQuizTopBarToggles === 'function') syncQuizTopBarToggles(hasMultiSecs);
+
             if(tabsBar) {
                 if(hasMultiSecs) {
                     tabsBar.innerHTML = '';
@@ -1346,7 +1391,7 @@
                     allBtn.innerText = 'Xem tất cả';
                     allBtn.onclick = () => switchQuizSectionTab('all', true);
                     tabsBar.appendChild(allBtn);
-                    tabsBar.style.display = 'flex';
+                    tabsBar.style.display = isQuizPartTabsOpen() ? 'flex' : 'none';
                 } else {
                     tabsBar.innerHTML = '';
                     tabsBar.style.display = 'none';
