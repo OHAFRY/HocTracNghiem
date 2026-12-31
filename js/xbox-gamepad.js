@@ -2052,7 +2052,9 @@
                     if (qScreen && qScreen.classList.contains('split-view-active')) {
                         let box = document.getElementById('q_box_' + activeQuizFocusIdx);
                         let grp = box ? box.closest('.quiz-section-group') : null;
-                        let target = grp ? grp.querySelector(rsScrollPassage ? '.passage-body' : '.quiz-sec-questions-col') : null;
+                        let target = rsScrollPassage
+                            ? (grp ? (Array.from(grp.querySelectorAll('.passage-box-body, .passage-box, .quiz-sec-passage-col')).find(el => el.scrollHeight > el.clientHeight + 4) || null) : null)
+                            : (grp ? grp.querySelector('.quiz-sec-questions-col') : null);
                         if (target && target.scrollHeight > target.clientHeight + 4) { target.scrollTop += speed; return; }
                     }
                 } else if (layer.type === 'flashcard') {

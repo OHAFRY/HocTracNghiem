@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-29-collapse-bars';
+const CACHE_NAME = 'hoc-trac-nghiem-v2026-12-31-gamepad-passage-scroll';
 const SW_BASE_PATH = new URL('./', self.location.href).pathname;
 const CORE_ASSETS = [
     './',
