@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoc-trac-nghiem-v2027-01-01-editor-toggle-subset';
+const CACHE_NAME = 'hoc-trac-nghiem-v2027-01-01-persist-subset';
 const SW_BASE_PATH = new URL('./', self.location.href).pathname;
 const CORE_ASSETS = [
     './',

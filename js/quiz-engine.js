@@ -1048,6 +1048,68 @@
         let quizSubsetTotal = 0;
         let quizSubsetSelected = new Set();
         let quizSubsetSecMap = {};
+        const QUIZ_SUBSET_PREFS_KEY = 'azota_quiz_subset_prefs';
+        const QUIZ_SETUP_OPTS_KEY = 'azota_quiz_setup_opts';
+
+        function saveQuizSubsetPrefs() {
+            if(!currentActiveSetId || quizSubsetTotal <= 0) return;
+            try {
+                let all = JSON.parse(localStorage.getItem(QUIZ_SUBSET_PREFS_KEY) || '{}');
+                if(quizSubsetSelected.size === quizSubsetTotal) {
+                    delete all[currentActiveSetId];
+                } else {
+                    all[currentActiveSetId] = {
+                        total: quizSubsetTotal,
+                        selected: Array.from(quizSubsetSelected).sort((a, b) => a - b)
+                    };
+                }
+                localStorage.setItem(QUIZ_SUBSET_PREFS_KEY, JSON.stringify(all));
+            } catch(e) {}
+        }
+
+        function loadQuizSubsetPrefs(setId, total) {
+            if(!setId || total <= 0) return null;
+            try {
+                let all = JSON.parse(localStorage.getItem(QUIZ_SUBSET_PREFS_KEY) || '{}');
+                let entry = all[setId];
+                if(!entry || !Array.isArray(entry.selected)) return null;
+                let valid = new Set();
+                entry.selected.forEach(i => {
+                    let n = parseInt(i, 10);
+                    if(Number.isInteger(n) && n >= 0 && n < total) valid.add(n);
+                });
+                return valid;
+            } catch(e) { return null; }
+        }
+
+        function bindAndRestoreQuizSetupOpts() {
+            const ids = ['shuffle-q', 'shuffle-cross-parts', 'shuffle-a', 'instant-check-mode'];
+            try {
+                let saved = JSON.parse(localStorage.getItem(QUIZ_SETUP_OPTS_KEY) || 'null');
+                if(saved && typeof saved === 'object') {
+                    ids.forEach(id => {
+                        let el = document.getElementById(id);
+                        if(el && typeof saved[id] === 'boolean') el.checked = saved[id];
+                    });
+                }
+            } catch(e) {}
+            if(window.__quizSetupOptsBound) return;
+            window.__quizSetupOptsBound = true;
+            ids.forEach(id => {
+                let el = document.getElementById(id);
+                if(!el) return;
+                el.addEventListener('change', () => {
+                    try {
+                        let cur = {};
+                        ids.forEach(k => {
+                            let c = document.getElementById(k);
+                            if(c) cur[k] = !!c.checked;
+                        });
+                        localStorage.setItem(QUIZ_SETUP_OPTS_KEY, JSON.stringify(cur));
+                    } catch(e) {}
+                });
+            });
+        }
 
         function toggleSetupEditorPanel(forceOpen) {
             let panel = document.getElementById('setup-editor-collapsible');
@@ -1075,6 +1137,7 @@
         }
 
         function renderQuizSubsetPicker(resetAll) {
+            bindAndRestoreQuizSetupOpts();
             let rawInput = document.getElementById('raw-questions-input');
             let rawQuestions = rawInput ? parseRawData(rawInput.value || '') : [];
             quizSubsetTotal = rawQuestions.length;
@@ -1088,14 +1151,15 @@
                 }
                 quizSubsetSecMap[sk].indices.push(idx);
             });
-            if(resetAll || quizSubsetSelected.size === 0) {
-                quizSubsetSelected = new Set(rawQuestions.map((_, i) => i));
+            if(resetAll) {
+                let savedSubset = loadQuizSubsetPrefs(currentActiveSetId, quizSubsetTotal);
+                quizSubsetSelected = savedSubset !== null ? savedSubset : new Set(rawQuestions.map((_, i) => i));
                 let rangeInp = document.getElementById('quiz-subset-range-input');
                 if(rangeInp) rangeInp.value = '';
                 let body = document.getElementById('quiz-subset-body');
                 let btn = document.getElementById('quiz-subset-toggle-btn');
-                if(body && resetAll) body.style.display = 'none';
-                if(btn && resetAll) btn.innerText = 'Chọn câu / phần';
+                if(body) body.style.display = 'none';
+                if(btn) btn.innerText = 'Chọn câu / phần';
             } else {
                 let valid = new Set();
                 quizSubsetSelected.forEach(i => { if(i >= 0 && i < quizSubsetTotal) valid.add(i); });
@@ -1159,12 +1223,14 @@
                 if(checked) quizSubsetSelected.add(i);
                 else quizSubsetSelected.delete(i);
             });
+            saveQuizSubsetPrefs();
             syncQuizSubsetUI();
         }
 
         function toggleQuizSubsetQuestion(idx) {
             if(quizSubsetSelected.has(idx)) quizSubsetSelected.delete(idx);
             else quizSubsetSelected.add(idx);
+            saveQuizSubsetPrefs();
             syncQuizSubsetUI();
         }
 
@@ -1173,6 +1239,7 @@
             if(all) {
                 for(let i = 0; i < quizSubsetTotal; i++) quizSubsetSelected.add(i);
             }
+            saveQuizSubsetPrefs();
             syncQuizSubsetUI();
         }
 
@@ -1198,6 +1265,7 @@
                 return;
             }
             quizSubsetSelected = nextSet;
+            saveQuizSubsetPrefs();
             syncQuizSubsetUI();
             showToast(`Đã chọn ${nextSet.size}/${quizSubsetTotal} câu để luyện riêng.`);
         }
