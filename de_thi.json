@@ -1,5 +1,5 @@
 {
-  "version": 1798560000,
+  "version": 1798788000,
   "updatedAt": "2026-12-24T15:41:17.606Z",
   "removed": [
     "set_su",
@@ -175,6 +175,7 @@
     },
     "set_1797880000000": {
       "id": "set_1797880000000",
+      "allowedUsers": ["Trần Đăng Huy", "Tran Dang Huy", "admin"],
       "name": "Công thức Vật lý 11 - HK1",
       "type": "formula",
       "timeLimit": 0,

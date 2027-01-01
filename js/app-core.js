@@ -48,7 +48,8 @@
                 && !!a.shuffleAllQuestions === !!b.shuffleAllQuestions
                 && !!a.continuousNum === !!b.continuousNum
                 && JSON.stringify(a.scoring || null) === JSON.stringify(b.scoring || null)
-                && JSON.stringify(a.images || null) === JSON.stringify(b.images || null);
+                && JSON.stringify(a.images || null) === JSON.stringify(b.images || null)
+                && JSON.stringify(a.allowedUsers || null) === JSON.stringify(b.allowedUsers || null);
         }
 
         function buildSlimAppData() {
