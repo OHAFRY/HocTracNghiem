@@ -437,6 +437,15 @@
             <div style="font-size: 11.5px; opacity: 0.75; margin-top: 8px;">Chuẩn thi THPT 2025: Đúng/Sai chấm lũy tiến (1 ý = 10%, 2 ý = 25%, 3 ý = 50%, 4 ý = 100% điểm).</div>
         </div>
 
+        <div class="setup-toggle-row" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <button type="button" id="toggle-setup-editor-btn" class="btn btn-secondary" onclick="toggleSetupEditorPanel()" style="padding: 9px 16px; min-height: 40px; width: auto;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <span id="toggle-setup-editor-label">Chỉnh sửa nội dung đề</span>
+            </button>
+            <span style="font-size:12px; opacity:0.7;">(Ẩn mặc định — bật khi cần sửa câu hỏi, đáp án hoặc ảnh)</span>
+        </div>
+
+        <div id="setup-editor-collapsible" style="display:none;">
         <div class="sub-tab-bar">
             <div style="display: flex; gap: 8px;">
                 <button class="btn" id="tab-btn-text" style="padding: 8px 16px; min-height: 40px;" onclick="switchEditorTab('text')">
@@ -536,8 +545,41 @@
                 </div>
             </div>
         </div>
+        </div>
 
-        <hr style="border:0; border-top:1px solid var(--panel-border); margin: 20px 0;">
+        <div class="quiz-subset-card" id="quiz-subset-card">
+            <div class="quiz-subset-head" onclick="toggleQuizSubsetBody()">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-weight:700; font-size:13.5px;">🎯 Chọn phần / câu luyện riêng</span>
+                    <span class="quiz-subset-badge" id="quiz-subset-summary">Tất cả câu</span>
+                </div>
+                <button type="button" id="quiz-subset-toggle-btn" class="pop-pen-mini-btn" onclick="event.stopPropagation(); toggleQuizSubsetBody()">Chọn câu / phần</button>
+            </div>
+            <div id="quiz-subset-body" style="display:none; margin-top:12px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                    <button type="button" class="pop-pen-mini-btn active" onclick="selectAllQuizSubset(true)">Chọn tất cả</button>
+                    <button type="button" class="pop-pen-mini-btn" onclick="selectAllQuizSubset(false)">Bỏ chọn hết</button>
+                    <span id="quiz-subset-note" style="font-size:11.5px; opacity:0.75; margin-left:auto;">Chọn ít hơn tổng số câu sẽ vào chế độ Luyện riêng (không ghi BXH).</span>
+                </div>
+                <div id="quiz-subset-sections-wrap" style="display:none; margin-bottom:10px;">
+                    <div style="font-size:12px; font-weight:700; opacity:0.8; margin-bottom:6px;">Chọn theo phần:</div>
+                    <div id="quiz-subset-sections-list" class="quiz-subset-sections-list"></div>
+                </div>
+                <div style="margin-bottom:8px;">
+                    <div style="font-size:12px; font-weight:700; opacity:0.8; margin-bottom:5px;">Hoặc nhập nhanh khoảng câu (VD: <code>1-20, 25, 30-35</code>):</div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <input type="text" id="quiz-subset-range-input" placeholder="VD: 1-20, 25, 30-35" style="flex:1; min-width:180px; margin-bottom:0; padding:7px 10px; font-size:12.5px;" onkeydown="if(event.key==='Enter'){event.preventDefault(); applyQuizSubsetRangeInput();}">
+                        <button type="button" class="pop-pen-mini-btn active" onclick="applyQuizSubsetRangeInput()">Áp dụng dãy câu</button>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size:12px; font-weight:700; opacity:0.8; margin-bottom:6px;">Hoặc bấm tick từng câu cụ thể:</div>
+                    <div id="quiz-subset-q-chips" class="quiz-subset-q-chips"></div>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--panel-border); margin: 16px 0;">
 
         <div class="options-group">
             <label><input type="checkbox" id="shuffle-q" checked> Trộn thứ tự câu hỏi (trong từng phần)</label>

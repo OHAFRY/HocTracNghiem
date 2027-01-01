@@ -1045,6 +1045,163 @@
             if(emptyEl) emptyEl.style.display = (visibleCount === 0 && activeQuizQuestions.length > 0) ? 'block' : 'none';
         }
 
+        let quizSubsetTotal = 0;
+        let quizSubsetSelected = new Set();
+        let quizSubsetSecMap = {};
+
+        function toggleSetupEditorPanel(forceOpen) {
+            let panel = document.getElementById('setup-editor-collapsible');
+            let lbl = document.getElementById('toggle-setup-editor-label');
+            let btn = document.getElementById('toggle-setup-editor-btn');
+            if(!panel) return;
+            let open = (typeof forceOpen === 'boolean') ? forceOpen : (panel.style.display === 'none');
+            panel.style.display = open ? 'block' : 'none';
+            if(lbl) lbl.innerText = open ? 'Ẩn khung chỉnh sửa đề' : 'Chỉnh sửa nội dung đề';
+            if(btn) btn.classList.toggle('active', open);
+            if(open) {
+                if(typeof setupScrollableToolbar === 'function') setupScrollableToolbar();
+                if(typeof updateLivePreview === 'function') updateLivePreview();
+            }
+        }
+
+        function toggleQuizSubsetBody(forceOpen) {
+            let body = document.getElementById('quiz-subset-body');
+            let btn = document.getElementById('quiz-subset-toggle-btn');
+            if(!body) return;
+            let open = (typeof forceOpen === 'boolean') ? forceOpen : (body.style.display === 'none');
+            body.style.display = open ? 'block' : 'none';
+            if(btn) btn.innerText = open ? 'Thu gọn' : 'Chọn câu / phần';
+            if(open && quizSubsetTotal === 0) renderQuizSubsetPicker(true);
+        }
+
+        function renderQuizSubsetPicker(resetAll) {
+            let rawInput = document.getElementById('raw-questions-input');
+            let rawQuestions = rawInput ? parseRawData(rawInput.value || '') : [];
+            quizSubsetTotal = rawQuestions.length;
+            quizSubsetSecMap = {};
+            let secOrder = [];
+            rawQuestions.forEach((q, idx) => {
+                let sk = String(q.section !== undefined ? q.section : 0);
+                if(!quizSubsetSecMap[sk]) {
+                    quizSubsetSecMap[sk] = { title: q.sectionTitle || `Phần ${secOrder.length + 1}`, indices: [] };
+                    secOrder.push(sk);
+                }
+                quizSubsetSecMap[sk].indices.push(idx);
+            });
+            if(resetAll || quizSubsetSelected.size === 0) {
+                quizSubsetSelected = new Set(rawQuestions.map((_, i) => i));
+                let rangeInp = document.getElementById('quiz-subset-range-input');
+                if(rangeInp) rangeInp.value = '';
+                let body = document.getElementById('quiz-subset-body');
+                let btn = document.getElementById('quiz-subset-toggle-btn');
+                if(body && resetAll) body.style.display = 'none';
+                if(btn && resetAll) btn.innerText = 'Chọn câu / phần';
+            } else {
+                let valid = new Set();
+                quizSubsetSelected.forEach(i => { if(i >= 0 && i < quizSubsetTotal) valid.add(i); });
+                quizSubsetSelected = valid;
+            }
+
+            let secWrap = document.getElementById('quiz-subset-sections-wrap');
+            let secList = document.getElementById('quiz-subset-sections-list');
+            if(secWrap && secList) {
+                if(secOrder.length > 1) {
+                    secWrap.style.display = 'block';
+                    secList.innerHTML = secOrder.map((sk, sIdx) => {
+                        let info = quizSubsetSecMap[sk];
+                        let cleanName = String(info.title || `Phần ${sIdx + 1}`).replace(/^\s*\[\s*\d+\s*-\s*\d+\s*\]\s*/, '');
+                        if(cleanName.length > 42) cleanName = cleanName.slice(0, 40) + '…';
+                        return `<label class="quiz-subset-sec-chip" title="${escapeHtml(info.title)}">
+                            <input type="checkbox" data-subset-sec="${escapeHtml(sk)}" onchange="toggleQuizSubsetSection('${escapeHtml(sk)}', this.checked)" checked>
+                            <span>${escapeHtml(cleanName)} <b>(${info.indices.length})</b></span>
+                        </label>`;
+                    }).join('');
+                } else {
+                    secWrap.style.display = 'none';
+                    secList.innerHTML = '';
+                }
+            }
+
+            let chipsBox = document.getElementById('quiz-subset-q-chips');
+            if(chipsBox) {
+                chipsBox.innerHTML = rawQuestions.map((_, i) =>
+                    `<button type="button" class="quiz-subset-q-chip" data-subset-q="${i}" onclick="toggleQuizSubsetQuestion(${i})">${i + 1}</button>`
+                ).join('');
+            }
+            syncQuizSubsetUI();
+        }
+
+        function syncQuizSubsetUI() {
+            let sum = document.getElementById('quiz-subset-summary');
+            if(sum) {
+                if(quizSubsetTotal === 0) sum.innerText = 'Chưa có câu nào';
+                else if(quizSubsetSelected.size === quizSubsetTotal) sum.innerText = `Tất cả (${quizSubsetTotal}/${quizSubsetTotal} câu)`;
+                else sum.innerText = `Luyện riêng: ${quizSubsetSelected.size}/${quizSubsetTotal} câu`;
+            }
+            document.querySelectorAll('#quiz-subset-q-chips .quiz-subset-q-chip').forEach(btn => {
+                let idx = parseInt(btn.getAttribute('data-subset-q'), 10);
+                btn.classList.toggle('is-selected', quizSubsetSelected.has(idx));
+            });
+            document.querySelectorAll('#quiz-subset-sections-list input[data-subset-sec]').forEach(cb => {
+                let sk = cb.getAttribute('data-subset-sec');
+                let info = quizSubsetSecMap[sk];
+                if(!info) return;
+                let picked = info.indices.filter(i => quizSubsetSelected.has(i)).length;
+                cb.checked = picked === info.indices.length && picked > 0;
+                cb.indeterminate = picked > 0 && picked < info.indices.length;
+            });
+        }
+
+        function toggleQuizSubsetSection(secKey, checked) {
+            let info = quizSubsetSecMap[secKey];
+            if(!info) return;
+            info.indices.forEach(i => {
+                if(checked) quizSubsetSelected.add(i);
+                else quizSubsetSelected.delete(i);
+            });
+            syncQuizSubsetUI();
+        }
+
+        function toggleQuizSubsetQuestion(idx) {
+            if(quizSubsetSelected.has(idx)) quizSubsetSelected.delete(idx);
+            else quizSubsetSelected.add(idx);
+            syncQuizSubsetUI();
+        }
+
+        function selectAllQuizSubset(all) {
+            quizSubsetSelected.clear();
+            if(all) {
+                for(let i = 0; i < quizSubsetTotal; i++) quizSubsetSelected.add(i);
+            }
+            syncQuizSubsetUI();
+        }
+
+        function applyQuizSubsetRangeInput() {
+            let inp = document.getElementById('quiz-subset-range-input');
+            let txt = (inp ? inp.value : '').trim();
+            if(!txt) { selectAllQuizSubset(true); return; }
+            let nextSet = new Set();
+            txt.split(/[,;.\s]+/).filter(Boolean).forEach(tok => {
+                let m = tok.match(/^(\d+)\s*[-–]\s*(\d+)$/);
+                if(m) {
+                    let a = Math.max(1, parseInt(m[1], 10));
+                    let b = Math.min(quizSubsetTotal, parseInt(m[2], 10));
+                    if(a > b) { let tmp = a; a = b; b = tmp; }
+                    for(let n = a; n <= b; n++) nextSet.add(n - 1);
+                } else if(/^\d+$/.test(tok)) {
+                    let n = parseInt(tok, 10);
+                    if(n >= 1 && n <= quizSubsetTotal) nextSet.add(n - 1);
+                }
+            });
+            if(nextSet.size === 0) {
+                showToast('Không nhận diện được số câu hợp lệ (VD: 1-20, 25).', 'error');
+                return;
+            }
+            quizSubsetSelected = nextSet;
+            syncQuizSubsetUI();
+            showToast(`Đã chọn ${nextSet.size}/${quizSubsetTotal} câu để luyện riêng.`);
+        }
+
         function startQuiz() {
             if (!requireAuth()) return;
             let paneVisual = document.getElementById('editor-visual-pane');
@@ -1079,6 +1236,17 @@
                 return;
             }
 
+            let isSubsetPractice = false;
+            let selectedRawQuestions = rawQuestions;
+            if(quizSubsetTotal === rawQuestions.length && quizSubsetSelected.size < rawQuestions.length) {
+                if(quizSubsetSelected.size === 0) {
+                    showToast("Vui lòng chọn ít nhất 1 phần hoặc 1 câu hỏi để luyện tập!", "error");
+                    return;
+                }
+                isSubsetPractice = true;
+                selectedRawQuestions = rawQuestions.filter((_, i) => quizSubsetSelected.has(i));
+            }
+
             let shuffleQ = document.getElementById('shuffle-q').checked;
             let shuffleCrossParts = !!(document.getElementById('shuffle-cross-parts') || {}).checked;
             let shuffleA = document.getElementById('shuffle-a').checked;
@@ -1087,7 +1255,7 @@
 
             let histKey = currentActiveSetId || 'single_default';
             let prevHist = loadShuffleHistory(histKey);
-            let cloned = JSON.parse(JSON.stringify(rawQuestions)).map((q, i) => ({ ...q, origQIndex: i, srcSetId: currentActiveSetId, srcSetName: currentSet.name }));
+            let cloned = JSON.parse(JSON.stringify(selectedRawQuestions)).map((q, i) => ({ ...q, origQIndex: i, srcSetId: currentActiveSetId, srcSetName: currentSet.name }));
             if(shuffleQ) cloned = shuffleWithinSections(cloned, shuffleCrossParts);
 
             activeQuizQuestions = cloned.map(q => buildActiveQuestion(q, shuffleA, prevHist ? prevHist.ansPos : null));
@@ -1108,9 +1276,14 @@
             });
 
             let hdr = document.getElementById('quiz-header-title');
-            if(hdr) hdr.innerText = (currentSet.name || 'Làm Bài Thi') + (quizInstantMode ? ' · Luyện tập tức thì' : '');
+            if(hdr) {
+                let suffix = [];
+                if(isSubsetPractice) suffix.push(`Luyện riêng ${selectedRawQuestions.length}/${rawQuestions.length} câu`);
+                if(quizInstantMode) suffix.push('Luyện tập tức thì');
+                hdr.innerText = (currentSet.name || 'Làm Bài Thi') + (suffix.length ? ' · ' + suffix.join(' · ') : '');
+            }
             lastQuizOrigin = 'single';
-            quizMode = 'full'; quizActive = true; quizStartedAt = Date.now();
+            quizMode = isSubsetPractice ? 'subset' : 'full'; quizActive = true; quizStartedAt = Date.now();
             resetQuizAnnotations(true);
             applyQuizBgPause(true);
             renderQuizUI();

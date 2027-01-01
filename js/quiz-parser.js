@@ -34,11 +34,13 @@
             let pv = document.getElementById('editor-visual-pane'); if(pv) pv.style.display = 'none';
             switchEditorTab('text', true);
             setupScrollableToolbar();
+            if(typeof toggleSetupEditorPanel === 'function') toggleSetupEditorPanel(false);
             document.getElementById('manage-screen').style.display = 'none';
             document.getElementById('setup-screen').style.display = 'block';
             loadScoringInputs(s);
             renderImagePanel();
             updateLivePreview();
+            if(typeof renderQuizSubsetPicker === 'function') renderQuizSubsetPicker(true);
             return true;
         }
 
